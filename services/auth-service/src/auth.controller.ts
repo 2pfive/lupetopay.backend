@@ -48,6 +48,7 @@ export class AuthControllers {
             );
 
         } catch (error: any) {
+            console.log("############## server errors ##########", error)
             if (error instanceof AppError) return res.status(error.statusCode).json(
                 createApiResponse(false,
                     null,
@@ -86,6 +87,7 @@ export class AuthControllers {
             );
 
         } catch (error: any) {
+            console.log("############## server errors ##########", error)
 
             if (error instanceof AppError) {
                 return res.status(error.statusCode).json(

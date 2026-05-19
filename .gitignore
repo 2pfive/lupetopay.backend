@@ -1,17 +1,17 @@
 # Dépendances
- node_modules/
+node_modules/
 
 # Prisma generated
- .prisma
- generated/
+.prisma
+generated/
 
 # build
- dist/
- build/
- 
+dist/
+build/
+
 # Env
- .env
- .env.*
+.env
+.env.*
 
 # Logs
- *.log
+*.log
