@@ -380,7 +380,7 @@ export class AuthControllers {
     async changePasswordController(req: Request, res: Response) {
         try {
             const { oldPassword, newPassword } = req.body;
-            console.log("req user",req.user);
+            // console.log("req user",req.user);
             
             if (!req.user) {
                 throw new AppError("Non authentifié", 401);

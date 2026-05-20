@@ -29,43 +29,34 @@ app.use((req, _res, next) => {
 
 app.use(router);
 
-// route test
-app.get('/roles', async (_req: Request, res: Response) => {
-    try {
-        const response = await prisma.adminRolePermission.findMany({
-            where: {
-                admin_role: {
-                    name: "admin"
-                }
-            },
-            select: {
-                admin_permission: {
-                    select: {
-                        code: true,
-                        description: true
-                    }
-                },
-                admin_role: {
-                    select: {
-                        name: true,
-                    }
-                }
-            }
-        })
-        const formatted = response.map((p: any) => {
-            return {
-                code: p.admin_permission.code,
-                description: p.admin_permission.description
-            }
-        })
-        logger.info("Roles fetched successfully");
+app.get("/health", (req: Request, res: Response) => {
+    const start = Date.now();
 
-        res.json(formatted);
+    logger.info("Health check requested", {
+        ip: req.ip,
+        userAgent: req.headers["user-agent"],
+        path: req.path,
+        method: req.method,
+    });
 
-    } catch (error) {
-        logger.error("Error fetching roles", error);
-        res.status(500).json({ message: "Error fetching roles" });
-    }
+    const healthData = {
+        status: "ok",
+        uptime: process.uptime(),
+        timestamp: new Date().toISOString(),
+        memoryUsage: process.memoryUsage(),
+        environment: process.env.NODE_ENV || "development",
+        pid: process.pid,
+    };
+
+    const duration = Date.now() - start;
+
+    logger.info("Health check completed", {
+        duration: `${duration}ms`,
+        status: healthData.status,
+        uptime: healthData.uptime,
+    });
+
+    res.status(200).json(healthData);
 });
 
 // middleware global d'erreur

@@ -14,9 +14,10 @@ export const config: Config = {
     GATEWAY_JWT_SECRET: process.env.GATEWAY_JWT_SECRET || '',
     GATEWAY_JWT_EXPIRES_IN: process.env.GATEWAY_JWT_EXPIRES_IN || '1m',
     LOG_LEVEL: process.env.LOG_lEVEL || 'info',
+    PUBLIC_KEY,
     AUTH_SERVICE_URL: process.env.AUTH_SERVICE_URL || 'http://localhost:3300',
-    PAYMENT_SERVICE: process.env.PAYMENT_SERVICE || 'http://localhost:3301',
-    PUBLIC_KEY
+    PAYMENT_SERVICE_URL: process.env.PAYMENT_SERVICE_URL || 'http://localhost:3301',
+    APP_MERCHANT_SERVICE_URL:process.env.APP_MERCHANT_SERVICE_URL || 'http://localhost:3302'
 }
 
 
@@ -78,6 +79,14 @@ export const routeMiddlewares = [
 
     {
         path: "/api/v1/payment/history",
+        middlewares: [requireAuth]
+    },
+
+    /**
+     * APPLICATION MARCHANDE 
+    */
+    {
+        path: "/api/v1/app-merchant/create",
         middlewares: [requireAuth]
     }
 ];

@@ -37,7 +37,7 @@ class ServiceProxy {
             path: '/api/v1/payment',
 
             // URL cible du micro-service
-            url: config.PAYMENT_SERVICE,
+            url: config.PAYMENT_SERVICE_URL,
 
             // Réécriture du chemin avant transmission
             // au micro-service cible
@@ -47,6 +47,13 @@ class ServiceProxy {
             name: 'payment-service',
 
             // Temps maximum d’attente avant timeout
+            timeout: 15000
+        },
+        {
+            path: '/api/v1/app-merchant',
+            url: config.APP_MERCHANT_SERVICE_URL,
+            pathRewrite: { "^/api/v1/app-merchant": "" },
+            name: "app-merchant-service",
             timeout: 15000
         }
     ];
@@ -76,7 +83,6 @@ class ServiceProxy {
                 });
 
                 if (req.user) {
-
                     proxyReq.setHeader(
                         "x-user-data",
                         JSON.stringify(req.user)

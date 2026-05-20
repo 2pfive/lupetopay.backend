@@ -1,8 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { logger } from "./lib/helper";
 import { AppError } from "@app/shared";
-import jwt from "jsonwebtoken"
-import { readFileSync } from "fs"
+
 
 
 export const errorMiddleware = (

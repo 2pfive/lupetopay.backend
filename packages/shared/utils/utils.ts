@@ -1,5 +1,6 @@
 import type { ApiResponse } from "../types/index.js";
 import { Request, Response, NextFunction } from "express";
+import chalk from "chalk";
 
 export function createApiResponse<T>(success: boolean,
     data?: T, message?: string,
@@ -30,4 +31,30 @@ export const extractUser = (
     }
 
     next();
+};
+
+export const logger = {
+    info: (message: string, meta?: any) => {
+        console.log(
+            chalk.blue(`[INFO]`) +
+            ` ${chalk.gray(new Date().toISOString())} - ${message}`,
+            meta || ""
+        );
+    },
+
+    error: (message: string, error?: any) => {
+        console.error(
+            chalk.red(`[ERROR]`) +
+            ` ${chalk.gray(new Date().toISOString())} - ${message}`
+        );
+        if (error) console.error(chalk.redBright(error));
+    },
+
+    warn: (message: string, meta?: any) => {
+        console.warn(
+            chalk.yellow(`[WARN]`) +
+            ` ${chalk.gray(new Date().toISOString())} - ${message}`,
+            meta || ""
+        );
+    }
 };

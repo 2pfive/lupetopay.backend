@@ -26,5 +26,6 @@ export interface Config {
     LOG_LEVEL: string,
     PUBLIC_KEY:string,
     AUTH_SERVICE_URL: string,
-    PAYMENT_SERVICE: string,
+    PAYMENT_SERVICE_URL: string,
+    APP_MERCHANT_SERVICE_URL:string,
 }
