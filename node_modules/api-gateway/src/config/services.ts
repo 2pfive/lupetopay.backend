@@ -68,12 +68,20 @@ class ServiceProxy {
             proxyTimeout: 10000,
             secure: false,
 
-            onProxyReq: (_proxyReq, req) => {
+            onProxyReq: (proxyReq, req) => {
                 logger.info("proxy_request", {
                     service: service.name,
                     method: req.method,
                     url: req.url
                 });
+
+                if (req.user) {
+
+                    proxyReq.setHeader(
+                        "x-user-data",
+                        JSON.stringify(req.user)
+                    );
+                }
 
                 //  NE PAS TOUCHER AU BODY 
             },

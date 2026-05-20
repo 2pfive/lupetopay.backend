@@ -1,7 +1,8 @@
-import { Request, Response, CookieOptions } from "express";
+import { Request, Response, CookieOptions, json } from "express";
 import { AuthService } from "./auth.services";
 import { CreateUserDTO } from "./types";
 import { AppError, createApiResponse } from "@app/shared"
+import { logger } from "./lib/helper";
 
 export class AuthControllers {
 
@@ -48,6 +49,7 @@ export class AuthControllers {
             );
 
         } catch (error: any) {
+            logger.error(JSON.stringify(error))
             if (error instanceof AppError) return res.status(error.statusCode).json(
                 createApiResponse(false,
                     null,
@@ -86,7 +88,7 @@ export class AuthControllers {
             );
 
         } catch (error: any) {
-
+            logger.error(JSON.stringify(error))
             if (error instanceof AppError) {
                 return res.status(error.statusCode).json(
                     createApiResponse(
@@ -137,7 +139,7 @@ export class AuthControllers {
             );
 
         } catch (error: any) {
-
+            logger.error(JSON.stringify(error))
             if (error instanceof AppError) {
                 return res.status(error.statusCode).json(
                     createApiResponse(
@@ -172,7 +174,7 @@ export class AuthControllers {
             AuthControllers.setCookie(res, "ACCESS_TOKEN", result.tokens.access)
             res.status(200).json(createApiResponse(true, "Token d'accès rafraîchi avec succès"))
         } catch (error: any) {
-
+            logger.error(JSON.stringify(error))
             if (error instanceof AppError) {
                 return res.status(error.statusCode).json(
                     createApiResponse(
@@ -228,7 +230,7 @@ export class AuthControllers {
             );
 
         } catch (error: any) {
-
+            logger.error(JSON.stringify(error))
             if (error instanceof AppError) {
                 return res.status(error.statusCode).json(
                     createApiResponse(
@@ -274,7 +276,7 @@ export class AuthControllers {
             );
 
         } catch (error: any) {
-
+            logger.error(JSON.stringify(error))
             if (error instanceof AppError) {
                 return res.status(error.statusCode).json(
                     createApiResponse(
@@ -312,7 +314,7 @@ export class AuthControllers {
             );
 
         } catch (error: any) {
-
+            logger.error(JSON.stringify(error))
             if (error instanceof AppError) {
                 return res.status(error.statusCode).json(
                     createApiResponse(
@@ -337,7 +339,8 @@ export class AuthControllers {
 
     async updateClientStatusController(req: Request, res: Response) {
         try {
-            const { account_id, status } = req.body;
+
+            const { status, account_id } = req.body;
 
             const result = await AuthService.updateClientStatus(account_id, status);
 
@@ -351,6 +354,7 @@ export class AuthControllers {
 
         } catch (error: any) {
 
+            logger.error(JSON.stringify(error))
             if (error instanceof AppError) {
                 return res.status(error.statusCode).json(
                     createApiResponse(
@@ -372,4 +376,134 @@ export class AuthControllers {
             );
         }
     }
+
+    async changePasswordController(req: Request, res: Response) {
+        try {
+            const { oldPassword, newPassword } = req.body;
+            console.log("req user",req.user);
+            
+            if (!req.user) {
+                throw new AppError("Non authentifié", 401);
+            }
+
+            const result = await AuthService.changePassword(
+                req.user.account_id,
+                oldPassword,
+                newPassword,
+                req.user.account_type
+            );
+
+            return res.status(200).json(
+                createApiResponse(
+                    true,
+                    result,
+                    "Mot de passe modifié avec succès"
+                )
+            );
+
+        } catch (error: any) {
+            logger.error(JSON.stringify(error))
+            if (error instanceof AppError) {
+                return res.status(error.statusCode).json(
+                    createApiResponse(
+                        false,
+                        null,
+                        error.message,
+                        undefined,
+                        error.name
+                    )
+                );
+            }
+
+            return res.status(500).json(
+                createApiResponse(false, null, "Internal server error")
+            );
+        }
+    }
+
+    async resetPasswordController(req: Request, res: Response) {
+        try {
+            const { account_id, token, newPassword, account_type } = req.body;
+
+            const result = await AuthService.resetPasswordWithToken(
+                account_id,
+                token,
+                newPassword,
+                account_type
+            );
+
+            return res.status(200).json(
+                createApiResponse(
+                    true,
+                    result,
+                    "Mot de passe réinitialisé avec succès"
+                )
+            );
+
+        } catch (error: any) {
+
+            logger.error(JSON.stringify(error))
+
+            if (error instanceof AppError) {
+                return res.status(error.statusCode).json(
+                    createApiResponse(
+                        false,
+                        null,
+                        error.message,
+                        undefined,
+                        error.name
+                    )
+                );
+            }
+
+            return res.status(500).json(
+                createApiResponse(false, null, "Internal server error")
+            );
+        }
+    }
+
+    async forceChangeTemporaryPasswordController(req: Request, res: Response) {
+        try {
+            const { newPassword } = req.body;
+
+            if (!req.user) {
+                throw new AppError("Non authentifié", 401);
+            }
+
+            const result = await AuthService.forceChangeTemporaryPassword(
+                req.user.account_id,
+                newPassword,
+                req.user.account_type
+            );
+
+            return res.status(200).json(
+                createApiResponse(
+                    true,
+                    result,
+                    "Mot de passe temporaire modifié avec succès"
+                )
+            );
+
+        } catch (error: any) {
+
+            logger.error(JSON.stringify(error))
+
+            if (error instanceof AppError) {
+                return res.status(error.statusCode).json(
+                    createApiResponse(
+                        false,
+                        null,
+                        error.message,
+                        undefined,
+                        error.name
+                    )
+                );
+            }
+
+            return res.status(500).json(
+                createApiResponse(false, null, "Internal server error")
+            )
+        }
+    }
+
 }

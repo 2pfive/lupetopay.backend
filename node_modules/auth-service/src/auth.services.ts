@@ -186,7 +186,7 @@ export class AuthService {
         await prisma.refreshToken.create({
             data: {
                 account_id: existing.id,
-                account_type: "administrator",
+                account_type: "admin",
                 token: tokenHash,
                 expires_at: new Date(Date.now() + 48 * 60 * 60 * 1000)
             }
@@ -196,7 +196,7 @@ export class AuthService {
             account_id: existing.id,
             roles: roles.map(r => r.admin_role.name),
             permissions,
-            account_type: "administrator"
+            account_type: "admin"
         })
 
         return {
@@ -205,7 +205,7 @@ export class AuthService {
                 email: existing.email,
                 firstname: existing.firstname,
                 lastname: existing.lastname,
-                account_type: "administrator"
+                account_type: "admin"
             },
             roles: roles.map(r => r.admin_role.name),
             permissions,
@@ -317,7 +317,7 @@ export class AuthService {
             account_id,
             roles: user_permissions.roles,
             permissions: user_permissions.permissions,
-            account_type: "administrator"
+            account_type: "admin"
         })
 
         return {
@@ -410,6 +410,13 @@ export class AuthService {
 
         if (!existing)
             throw new AppError("identifiants incorrects", 400)
+
+        if (existing.status === "INACTIVE") {
+            throw new AppError(
+                "Compte bloqué. Vous n'êtes pas autorisé à accéder à ce compte.",
+                403
+            );
+        }
 
         const same_pswd = await comparePasswords(
             existing.password_hash,
@@ -544,4 +551,194 @@ export class AuthService {
 
         return safeClient;
     }
+
+    // Changer Mot de passe, utilisateur connecté
+    static async changePassword(
+        account_id: string,
+        oldPassword: string,
+        newPassword: string,
+        account_type: "admin" | "client"
+    ) {
+        if (!account_id) throw new AppError("account_id requis", 400);
+        if (!oldPassword || !newPassword) {
+            throw new AppError("ancien et nouveau mot de passe requis", 400);
+        }
+
+        switch (account_type) {
+            case "admin": {
+                const user = await prisma.adminAccount.findUnique({
+                    where: { id: account_id }
+                });
+
+                if (!user) throw new AppError("Compte introuvable", 404);
+
+                const isValid = await comparePasswords(user.password_hash, oldPassword);
+                if (!isValid) throw new AppError("Ancien mot de passe incorrect", 400);
+
+                const updated = await prisma.adminAccount.update({
+                    where: { id: account_id },
+                    data: {
+                        password_hash: await hashPassword(newPassword),
+                        is_temporary_password: false
+                    }
+                });
+
+                const { password_hash, ...safe } = updated;
+                return safe;
+            }
+
+            case "client": {
+                const user = await prisma.clientAccount.findUnique({
+                    where: { id: account_id }
+                });
+
+                if (!user) throw new AppError("Compte introuvable", 404);
+
+                const isValid = await comparePasswords(user.password_hash, oldPassword);
+                if (!isValid) throw new AppError("Ancien mot de passe incorrect", 400);
+
+                const updated = await prisma.clientAccount.update({
+                    where: { id: account_id },
+                    data: {
+                        password_hash: await hashPassword(newPassword),
+                        is_temporary_password: false
+                    }
+                });
+
+                const { password_hash, ...safe } = updated;
+                return safe;
+            }
+
+            default:
+                throw new AppError("Type de compte invalide", 400);
+        }
+    }
+
+    // Mot de passe oublié, mot de passe temporaire
+    static async resetPasswordWithToken(
+        account_id: string,
+        token: string,
+        newPassword: string,
+        account_type: "admin" | "client"
+    ) {
+        if (!account_id || !token || !newPassword) {
+            throw new AppError("données manquantes", 400);
+        }
+
+        const hashedToken = hashToken(token);
+
+        const resetToken = await prisma.passwordResetToken.findFirst({
+            where: {
+                account_id,
+                token_hash: hashedToken,
+                account_type
+            }
+        });
+
+        if (!resetToken) throw new AppError("Token invalide", 401);
+        if (resetToken.expires_at < new Date()) {
+            throw new AppError("Token expiré", 401);
+        }
+
+        switch (account_type) {
+            case "admin": {
+                const updated = await prisma.adminAccount.update({
+                    where: { id: account_id },
+                    data: {
+                        password_hash: await hashPassword(newPassword),
+                        is_temporary_password: false
+                    }
+                });
+
+                await prisma.passwordResetToken.deleteMany({
+                    where: { account_id, account_type }
+                });
+
+                const { password_hash, ...safe } = updated;
+                return safe;
+            }
+
+            case "client": {
+                const updated = await prisma.clientAccount.update({
+                    where: { id: account_id },
+                    data: {
+                        password_hash: await hashPassword(newPassword),
+                        is_temporary_password: false
+                    }
+                });
+
+                await prisma.passwordResetToken.deleteMany({
+                    where: { account_id, account_type }
+                });
+
+                const { password_hash, ...safe } = updated;
+                return safe;
+            }
+
+            default:
+                throw new AppError("Type de compte invalide", 400);
+        }
+    }
+
+    static async forceChangeTemporaryPassword(
+        account_id: string,
+        newPassword: string,
+        account_type: "admin" | "client"
+    ) {
+        if (!account_id || !newPassword) {
+            throw new AppError("données manquantes", 400);
+        }
+
+        switch (account_type) {
+            case "admin": {
+                const user = await prisma.adminAccount.findUnique({
+                    where: { id: account_id }
+                });
+
+                if (!user) throw new AppError("Compte introuvable", 404);
+
+                if (!user.is_temporary_password) {
+                    throw new AppError("Pas un mot de passe temporaire", 400);
+                }
+
+                const updated = await prisma.adminAccount.update({
+                    where: { id: account_id },
+                    data: {
+                        password_hash: await hashPassword(newPassword),
+                        is_temporary_password: false
+                    }
+                });
+
+                const { password_hash, ...safe } = updated;
+                return safe;
+            }
+
+            case "client": {
+                const user = await prisma.clientAccount.findUnique({
+                    where: { id: account_id }
+                });
+
+                if (!user) throw new AppError("Compte introuvable", 404);
+
+                if (!user.is_temporary_password) {
+                    throw new AppError("Pas un mot de passe temporaire", 400);
+                }
+
+                const updated = await prisma.clientAccount.update({
+                    where: { id: account_id },
+                    data: {
+                        password_hash: await hashPassword(newPassword),
+                        is_temporary_password: false
+                    }
+                });
+
+                const { password_hash, ...safe } = updated;
+                return safe;
+            }
+
+            default:
+                throw new AppError("Type de compte invalide", 400);
+        }
+    }
+
 }

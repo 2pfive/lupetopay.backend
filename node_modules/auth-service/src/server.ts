@@ -7,6 +7,7 @@ import router from "./auth.router";
 import { logger } from "./lib/helper";
 import { errorMiddleware } from "./auth.middlewares";
 import cookieParser from "cookie-parser";
+import { extractUser } from "@app/shared";
 
 dotenv.config();
 
@@ -15,6 +16,7 @@ const app = express();
 app.use(cookieParser() as unknown as RequestHandler);
 app.use(express.json());
 app.use(cors());
+app.use(extractUser)
 
 // log des requêtes entrantes
 app.use((req, _res, next) => {
