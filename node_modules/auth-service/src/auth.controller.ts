@@ -1,4 +1,4 @@
-import { Request, Response, CookieOptions, json } from "express";
+import { Request, Response, CookieOptions} from "express";
 import { AuthService } from "./auth.services";
 import { CreateUserDTO } from "./types";
 import { AppError, createApiResponse } from "@app/shared"
