@@ -2,21 +2,23 @@ import dotenv from "dotenv"
 
 dotenv.config()
 
-import express, { Request, NextFunction, Response } from "express"
+import express, { Request, NextFunction, Response, RequestHandler } from "express"
 import helmet from "helmet"
 import cors from "cors"
 
 import { config } from "./config"
 import logger from "./config/logger"
 import { proxyServices, registerRouteMiddlewares } from "./config/services"
-
+import cookieParser from "cookie-parser"
 
 const app = express()
+
 
 app.use(helmet())
 app.use(cors())
 // app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser() as unknown as RequestHandler);
 
 // logging des requêtes
 app.use((req: Request, _res: Response, next: NextFunction) => {
