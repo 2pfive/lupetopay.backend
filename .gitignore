@@ -14,4 +14,9 @@ build/
 .env.*
 
 # Logs
+<<<<<<< HEAD
 *.log
+=======
+ logs/
+ *.log
+>>>>>>> 187ae487c9deddd59cfab3dd902af995b580ce73

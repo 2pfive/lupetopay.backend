@@ -11,3 +11,4 @@ export interface CreateUserDTO {
 
 export type AdminRoles='super_admin' | 'admin' | 'support'
 
+export type AccountTYpe='administrator' | 'client'

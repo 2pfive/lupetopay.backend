@@ -16,4 +16,10 @@ router.post("/client/register", controller.createClientController)
 router.post("/client/login",controller.loginClientController)
 router.patch("/client/status",controller.updateClientStatusController)
 
+// gestion des mots de passe (admin/client)
+router.patch("/change-password", controller.changePasswordController);
+router.post("/reset-password", controller.resetPasswordController);
+router.patch("/force-change-password", controller.forceChangeTemporaryPasswordController);
+
+
 export default router

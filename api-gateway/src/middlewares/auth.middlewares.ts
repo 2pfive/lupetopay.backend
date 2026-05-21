@@ -35,9 +35,9 @@ export function requirePermissions(...allowedPermissions: string[]) {
     return (req: Request, _res: Response, next: NextFunction) => {
         try {
             const user = req.user;
-
+            console.log("req user permissions middleware", req.user);
             if (!user) {
-                throw new AppError("Non authentifié", 401);
+                throw new AppError("Utilisateur non authentifié", 401);
             }
 
             const hasPermission = user.permissions.some(p =>
@@ -61,16 +61,19 @@ export const requireAuth = (req: Request, res: Response, next: NextFunction) => 
     const token = req.cookies[`ACCESS_TOKEN`] || req.headers.authorization?.split(" ")[1];;
 
     if (!token) {
-        // console.log("################### TOKEN INVALIDE OU MANQUANT #############");
+        console.log("################### TOKEN INVALIDE OU MANQUANT #############");
         return res.status(401).json({ error: 'Token manquant ou invalide' });
     }
 
     jwt.verify(token, config.PUBLIC_KEY, (err: any, decoded: any) => {
         if (err) {
+            console.log("################### TOKEN INVALIDE #############");
             return res.status(401).json({ error: 'Token invalide' });
         }
         // console.log(decoded);
         req.user = decoded.payload;
+        console.log("req user auth middleware", req.user);
+
         next();
     });
 };
@@ -82,7 +85,7 @@ export const requireRefreshToken = (
 ) => {
 
     const token =
-        req.cookies?.REFRESH_TOKEN ||
+        req.cookies[`REFRESH_TOKEN`] ||
         req.headers["x-refresh-token"];
 
     if (!token) {
