@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Merchant {
+  id                String              @id @default(uuid())
+
+  raisonSociale     String
+  secteurActivite   String
+  adresse           String
+
+  statutCompte      MerchantStatus      @default(PENDING)
+
+  dateActivation    DateTime?
+
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  demandes          MerchantRequest[]
+  kycProfile        KYCProfile?
+}
+
+model MerchantRequest {
+  id                      String                    @id @default(uuid())
+
+  merchantId              String
+  merchant                Merchant                  @relation(fields: [merchantId], references: [id])
+
+  statutValidation        ValidationStatus         @default(PENDING)
+
+  commentaireValidation   String?
+
+  validatedBy             String?
+
+  dateValidation          DateTime?
+
+  createdAt               DateTime                 @default(now())
+}
+
+model KYCProfile {
+  id                    String                @id @default(uuid())
+
+  merchantId            String                @unique
+  merchant              Merchant              @relation(fields: [merchantId], references: [id])
+
+  profileType           ProfileType
+
+  statutKYC             KYCStatus             @default(PENDING)
+
+  adresseLegale         String
+  pays                  String
+
+  dateSoumission        DateTime?
+  dateValidation        DateTime?
+
+  commentaire           String?
+
+  createdAt             DateTime              @default(now())
+
+  documents             KYCDocument[]
+}
+
+model KYCDocument {
+  id                    String              @id @default(uuid())
+
+  kycProfileId          String
+  kycProfile            KYCProfile          @relation(fields: [kycProfileId], references: [id])
+
+  typeDocument          DocumentType
+
+  numeroDocument        String
+
+  urlDocument           String
+
+  format                String
+
+  taille                Int
+
+  createdAt             DateTime            @default(now())
+}
+
+enum MerchantStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  REJECTED
+}
+
+enum ValidationStatus {
+  PENDING
+  VALIDATED
+  REJECTED
+}
+
+enum KYCStatus {
+  PENDING
+  VALIDATED
+  REJECTED
+}
+
+enum ProfileType {
+  INDIVIDUAL
+  COMPANY
+}
+
+enum DocumentType {
+  RCCM
+  ID_CARD
+  LICENSE
+  OTHER
+}
