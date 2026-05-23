@@ -12,10 +12,12 @@ const logger = winston.createLogger({
         winston.format.timestamp(),
         winston.format.errors({ stack: true }),
         winston.format.printf((info) => {
-            const { level, message, timestamp } = info;
+            const { level, message, timestamp, method, url } = info;
             const service = (info as any).service ?? config.SERVICE_NAME;
+            // console.log("meta", info);
 
-            return `[${timestamp}] [${level}] [${service}]: ${message}`;
+            return (method && url) ? `[${timestamp}] [${level}] [${service}] [${method}] [${url}]: ${message} `
+                    :`[${timestamp}] [${level}] [${service}]: ${message}`;
         })
     ),
     transports: [

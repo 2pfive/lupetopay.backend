@@ -518,3 +518,118 @@
 [2026-05-20T17:07:09.097Z] [info] [api-gateway]: server_started
 [2026-05-20T17:08:40.543Z] [debug] [api-gateway]: incoming_request
 [2026-05-20T17:08:40.588Z] [info] [app-merchant-service]: proxy_request
+[2026-05-22T04:31:16.979Z] [info] [auth-service]: proxy_registered
+[2026-05-22T04:31:16.982Z] [info] [payment-service]: proxy_registered
+[2026-05-22T04:31:16.985Z] [info] [app-merchant-service]: proxy_registered
+[2026-05-22T04:31:16.992Z] [info] [api-gateway]: server_started
+[2026-05-22T04:32:18.202Z] [debug] [api-gateway]: incoming_request
+[2026-05-22T04:32:18.208Z] [warn] [api-gateway]: Resource not found: GET /auth/health
+[2026-05-22T04:32:18.508Z] [debug] [api-gateway]: incoming_request
+[2026-05-22T04:32:18.510Z] [warn] [api-gateway]: Resource not found: GET /favicon.ico
+[2026-05-22T04:32:47.788Z] [debug] [api-gateway]: incoming_request
+[2026-05-22T04:32:47.861Z] [info] [auth-service]: proxy_request
+[2026-05-22T04:32:47.873Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-05-22T04:34:30.349Z] [info] [auth-service]: proxy_registered [undefined]
+[2026-05-22T04:34:30.356Z] [info] [payment-service]: proxy_registered [undefined]
+[2026-05-22T04:34:30.465Z] [info] [app-merchant-service]: proxy_registered [undefined]
+[2026-05-22T04:34:30.477Z] [info] [api-gateway]: server_started [undefined]
+[2026-05-22T04:34:37.371Z] [debug] [api-gateway]: incoming_request [undefined]
+[2026-05-22T04:34:37.454Z] [info] [auth-service]: proxy_request [undefined]
+[2026-05-22T04:34:37.467Z] [error] [api-gateway]: [auth-service] Proxy error:  [undefined]
+[2026-05-22T04:35:52.524Z] [info] [auth-service]: proxy_registered [undefined]
+[2026-05-22T04:35:52.546Z] [info] [payment-service]: proxy_registered [undefined]
+[2026-05-22T04:35:52.567Z] [info] [app-merchant-service]: proxy_registered [undefined]
+[2026-05-22T04:35:52.607Z] [info] [api-gateway]: server_started [undefined]
+[2026-05-22T04:36:33.988Z] [debug] [api-gateway]: incoming_request [undefined]
+[2026-05-22T04:36:34.060Z] [info] [auth-service]: proxy_request [undefined]
+[2026-05-22T04:37:43.492Z] [info] [auth-service]: proxy_registered
+[2026-05-22T04:37:43.497Z] [info] [payment-service]: proxy_registered
+[2026-05-22T04:37:43.499Z] [info] [app-merchant-service]: proxy_registered
+[2026-05-22T04:37:43.504Z] [info] [api-gateway]: server_started
+[2026-05-22T04:38:07.908Z] [debug] [api-gateway]: incoming_request
+[2026-05-22T04:38:07.988Z] [info] [auth-service]: proxy_request
+[2026-05-22T04:38:47.275Z] [info] [auth-service]: proxy_registered
+[2026-05-22T04:38:47.282Z] [info] [payment-service]: proxy_registered
+[2026-05-22T04:38:47.298Z] [info] [app-merchant-service]: proxy_registered
+[2026-05-22T04:38:47.329Z] [info] [api-gateway]: server_started
+[2026-05-22T04:39:03.981Z] [debug] [api-gateway]: incoming_request
+[2026-05-22T04:39:04.065Z] [info] [auth-service]: proxy_request
+[2026-05-22T04:40:27.251Z] [info] [auth-service]: proxy_registered - [undefined] - [undefined]
+[2026-05-22T04:40:27.255Z] [info] [payment-service]: proxy_registered - [undefined] - [undefined]
+[2026-05-22T04:40:27.256Z] [info] [app-merchant-service]: proxy_registered - [undefined] - [undefined]
+[2026-05-22T04:40:27.263Z] [info] [api-gateway]: server_started - [undefined] - [undefined]
+[2026-05-22T04:40:37.816Z] [debug] [api-gateway]: incoming_request - [GET] - [/api/v1/auth/health]
+[2026-05-22T04:40:37.877Z] [info] [auth-service]: proxy_request - [GET] - [/health]
+[2026-05-22T04:41:16.926Z] [info] [auth-service] [undefined] [undefined]: proxy_registered 
+[2026-05-22T04:41:16.955Z] [info] [payment-service] [undefined] [undefined]: proxy_registered 
+[2026-05-22T04:41:16.972Z] [info] [app-merchant-service] [undefined] [undefined]: proxy_registered 
+[2026-05-22T04:41:16.997Z] [info] [api-gateway] [undefined] [undefined]: server_started 
+[2026-05-22T04:41:24.170Z] [debug] [api-gateway] [GET] [/api/v1/auth/health]: incoming_request 
+[2026-05-22T04:41:24.237Z] [info] [auth-service] [GET] [/health]: proxy_request 
+[2026-05-22T04:42:19.034Z] [info] [auth-service] [undefined] [undefined]: proxy_registered 
+[2026-05-22T04:42:19.041Z] [info] [payment-service] [undefined] [undefined]: proxy_registered 
+[2026-05-22T04:42:19.043Z] [info] [app-merchant-service] [undefined] [undefined]: proxy_registered 
+[2026-05-22T04:42:19.051Z] [info] [api-gateway] [undefined] [undefined]: server_started 
+[2026-05-22T04:43:44.002Z] [info] [auth-service] : proxy_registered
+[2026-05-22T04:43:44.005Z] [info] [payment-service] : proxy_registered
+[2026-05-22T04:43:44.007Z] [info] [app-merchant-service] : proxy_registered
+[2026-05-22T04:43:44.015Z] [info] [api-gateway] : server_started
+[2026-05-22T04:44:00.873Z] [info] [auth-service]: proxy_registered
+[2026-05-22T04:44:00.876Z] [info] [payment-service]: proxy_registered
+[2026-05-22T04:44:00.880Z] [info] [app-merchant-service]: proxy_registered
+[2026-05-22T04:44:00.888Z] [info] [api-gateway]: server_started
+[2026-05-22T04:44:11.440Z] [debug] [api-gateway] [GET] [/api/v1/auth/health]: incoming_request 
+[2026-05-22T04:44:11.504Z] [info] [auth-service] [GET] [/health]: proxy_request 
+[2026-05-22T04:45:35.417Z] [debug] [api-gateway] [GET] [/api/v1/auth/health]: incoming_request 
+[2026-05-22T04:45:35.420Z] [info] [auth-service] [GET] [/health]: proxy_request 
+[2026-05-22T04:46:05.158Z] [debug] [api-gateway] [GET] [/api/v1/app-merchant/health]: incoming_request 
+[2026-05-22T04:46:05.164Z] [info] [app-merchant-service] [GET] [/health]: proxy_request 
+[2026-05-22T04:46:05.169Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-05-22T04:46:15.838Z] [debug] [api-gateway] [GET] [/api/v1/merchant-app/health]: incoming_request 
+[2026-05-22T04:46:15.838Z] [warn] [api-gateway]: Resource not found: GET /api/v1/merchant-app/health
+[2026-05-22T04:46:18.627Z] [debug] [api-gateway] [GET] [/api/v1/merchant-app/health]: incoming_request 
+[2026-05-22T04:46:18.628Z] [warn] [api-gateway]: Resource not found: GET /api/v1/merchant-app/health
+[2026-05-22T04:46:49.440Z] [debug] [api-gateway] [GET] [/api/v1/app-merchant/health]: incoming_request 
+[2026-05-22T04:46:49.441Z] [info] [app-merchant-service] [GET] [/health]: proxy_request 
+[2026-05-22T04:46:49.443Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-05-22T04:49:52.943Z] [info] [auth-service]: proxy_registered
+[2026-05-22T04:49:52.950Z] [info] [payment-service]: proxy_registered
+[2026-05-22T04:49:52.955Z] [info] [app-merchant-service]: proxy_registered
+[2026-05-22T04:49:52.969Z] [info] [api-gateway]: server_started
+[2026-05-22T04:50:29.186Z] [debug] [api-gateway] [GET] [/api/v1/app-merchant/health]: incoming_request 
+[2026-05-22T04:50:29.246Z] [info] [app-merchant-service] [GET] [/health]: proxy_request 
+[2026-05-22T04:50:29.263Z] [error] [api-gateway]: [app-merchant-service] Proxy error: ""
+[2026-05-22T04:51:26.062Z] [info] [auth-service]: proxy_registered
+[2026-05-22T04:51:26.066Z] [info] [payment-service]: proxy_registered
+[2026-05-22T04:51:26.068Z] [info] [app-merchant-service]: proxy_registered
+[2026-05-22T04:51:26.075Z] [info] [api-gateway]: server_started
+[2026-05-22T04:51:32.157Z] [debug] [api-gateway] [GET] [/api/v1/app-merchant/health]: incoming_request 
+[2026-05-22T04:51:32.230Z] [info] [app-merchant-service] [GET] [/health]: proxy_request 
+[2026-05-22T04:51:32.239Z] [error] [api-gateway]: [app-merchant-service] Proxy error: ""
+[2026-05-22T04:51:56.128Z] [info] [auth-service]: proxy_registered
+[2026-05-22T04:51:56.132Z] [info] [payment-service]: proxy_registered
+[2026-05-22T04:51:56.134Z] [info] [app-merchant-service]: proxy_registered
+[2026-05-22T04:51:56.141Z] [info] [api-gateway]: server_started
+[2026-05-22T04:51:59.927Z] [debug] [api-gateway] [GET] [/api/v1/app-merchant/health]: incoming_request 
+[2026-05-22T04:51:59.984Z] [info] [app-merchant-service] [GET] [/health]: proxy_request 
+[2026-05-22T04:51:59.999Z] [error] [api-gateway]: [app-merchant-service] Proxy error: {"code":"ECONNREFUSED"}
+[2026-05-22T04:52:21.338Z] [info] [auth-service]: proxy_registered
+[2026-05-22T04:52:21.348Z] [info] [payment-service]: proxy_registered
+[2026-05-22T04:52:21.352Z] [info] [app-merchant-service]: proxy_registered
+[2026-05-22T04:52:21.369Z] [info] [api-gateway]: server_started
+[2026-05-22T04:52:23.996Z] [debug] [api-gateway] [GET] [/api/v1/app-merchant/health]: incoming_request 
+[2026-05-22T04:52:24.041Z] [info] [app-merchant-service] [GET] [/health]: proxy_request 
+[2026-05-22T04:52:24.052Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-05-22T05:11:26.362Z] [debug] [api-gateway] [GET] [/api/v1/app-merchant/health]: incoming_request 
+[2026-05-22T05:11:26.366Z] [info] [app-merchant-service] [GET] [/health]: proxy_request 
+[2026-05-22T05:11:26.369Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-05-22T05:12:10.717Z] [debug] [api-gateway] [GET] [/api/v1/app-merchant/health]: incoming_request 
+[2026-05-22T05:12:10.719Z] [info] [app-merchant-service] [GET] [/health]: proxy_request 
+[2026-05-22T05:19:50.415Z] [info] [auth-service]: proxy_registered
+[2026-05-22T05:19:50.423Z] [info] [payment-service]: proxy_registered
+[2026-05-22T05:19:50.460Z] [info] [app-merchant-service]: proxy_registered
+[2026-05-22T05:19:50.482Z] [info] [api-gateway]: server_started
+[2026-05-23T13:58:10.036Z] [info] [auth-service]: proxy_registered
+[2026-05-23T13:58:10.044Z] [info] [payment-service]: proxy_registered
+[2026-05-23T13:58:10.048Z] [info] [app-merchant-service]: proxy_registered
+[2026-05-23T13:58:10.069Z] [info] [api-gateway]: server_started

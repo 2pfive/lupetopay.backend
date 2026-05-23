@@ -92,8 +92,8 @@ class ServiceProxy {
                 //  NE PAS TOUCHER AU BODY 
             },
 
-            onError: (err, _req, res: any) => {
-                logger.error(`[${service.name}] Proxy error: ${err.message}`);
+            onError: (err:any, _req, res: any) => {
+                logger.error(`[${service.name}] Proxy error: ${JSON.stringify(err.code)}`);
 
                 res.status(502).json({
                     error: "Bad Gateway",
@@ -140,10 +140,8 @@ export const proxyServices = (app: Application): void => {
 };
 
 
-export const registerRouteMiddlewares = (
-    app: Application
-) => {
-
+export const registerRouteMiddlewares = ( app: Application) => {
+    
     routeMiddlewares.forEach(route => {
         app.use(
             route.path,
