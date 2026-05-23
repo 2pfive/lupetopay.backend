@@ -11,8 +11,7 @@
   "main": "index.js",
   "scripts": {
     "dev:gateway": "npm run dev --workspace=api-gateway",
-    "dev:auth": "npm run dev --workspace=auth-service",
-    "dev:app":"npm run dev --workspace=app-merchant-service",
+    "dev:auth": "npm run dev --workspace=services/auth",
     "dev": "npm run dev:gateway"
   },
   "keywords": [],
