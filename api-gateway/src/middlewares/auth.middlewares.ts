@@ -3,79 +3,144 @@ import jwt from "jsonwebtoken";
 import { AppError } from "@app/shared";
 import { config } from "../config";
 
-
-
 export function requireRoles(...allowedRoles: string[]) {
-    return (req: Request, _res: Response, next: NextFunction) => {
+
+    return (
+        req: Request,
+        _res: Response,
+        next: NextFunction
+    ) => {
+
         try {
+
             const user = req.user;
 
             if (!user) {
-                throw new AppError("Non authentifié", 401);
+
+                throw new AppError(
+                    "Non authentifié",
+                    401
+                );
             }
 
-            const hasRole = user.roles.some(role =>
-                allowedRoles.includes(role)
+            const hasRole = user.roles.some(
+                (role: string) =>
+                    allowedRoles.includes(role)
             );
 
             if (!hasRole) {
-                throw new AppError("Accès refusé", 403);
+
+                throw new AppError(
+                    "Accès refusé",
+                    403
+                );
             }
 
             next();
 
         } catch (error) {
+
             next(error);
         }
     };
 }
 
+export function requirePermissions(
+    ...allowedPermissions: string[]
+) {
 
-export function requirePermissions(...allowedPermissions: string[]) {
-    return (req: Request, _res: Response, next: NextFunction) => {
+    return (
+        req: Request,
+        _res: Response,
+        next: NextFunction
+    ) => {
+
         try {
+
             const user = req.user;
-            console.log("req user permissions middleware", req.user);
+
+            console.log(
+                "req user permissions middleware",
+                req.user
+            );
+
             if (!user) {
-                throw new AppError("Utilisateur non authentifié", 401);
+
+                throw new AppError(
+                    "Utilisateur non authentifié",
+                    401
+                );
             }
 
-            const hasPermission = user.permissions.some(p =>
-                allowedPermissions.includes(p.code)
+            const hasPermission = user.permissions.some(
+                (p: any) =>
+                    allowedPermissions.includes(p.code)
             );
 
             if (!hasPermission) {
-                throw new AppError("Permission refusée", 403);
+
+                throw new AppError(
+                    "Permission refusée",
+                    403
+                );
             }
 
             next();
 
         } catch (error) {
+
             next(error);
         }
     };
 }
 
-export const requireAuth = (req: Request, res: Response, next: NextFunction) => {
+export const requireAuth = (
+    req: Request,
+    res: Response,
+    next: NextFunction
+) => {
 
-    const token = req.cookies[`ACCESS_TOKEN`] || req.headers.authorization?.split(" ")[1];;
+    const token =
+        req.cookies["ACCESS_TOKEN"] ||
+        req.headers.authorization?.split(" ")[1];
 
     if (!token) {
-        console.log("################### TOKEN INVALIDE OU MANQUANT #############");
-        return res.status(401).json({ error: 'Token manquant ou invalide' });
+
+        console.log(
+            "################### TOKEN INVALIDE OU MANQUANT #############"
+        );
+
+        return res.status(401).json({
+            error: "Token manquant ou invalide"
+        });
     }
 
-    jwt.verify(token, config.PUBLIC_KEY, (err: any, decoded: any) => {
-        if (err) {
-            console.log("################### TOKEN INVALIDE #############");
-            return res.status(401).json({ error: 'Token invalide' });
-        }
-        // console.log(decoded);
-        req.user = decoded.payload;
-        console.log("req user auth middleware", req.user);
+    jwt.verify(
+        token,
+        config.AUTH_JWT_SECRET,
+        (err: any, decoded: any) => {
 
-        next();
-    });
+            if (err) {
+
+                console.log(
+                    "################### TOKEN INVALIDE #############"
+                );
+
+                return res.status(401).json({
+                    error: "Token invalide"
+                });
+            }
+
+            req.user = decoded.payload;
+
+            console.log(
+                "req user auth middleware",
+                req.user
+            );
+
+            next();
+        }
+    );
 };
 
 export const requireRefreshToken = (
@@ -85,10 +150,11 @@ export const requireRefreshToken = (
 ) => {
 
     const token =
-        req.cookies[`REFRESH_TOKEN`] ||
+        req.cookies["REFRESH_TOKEN"] ||
         req.headers["x-refresh-token"];
 
     if (!token) {
+
         return res.status(401).json({
             error: "Refresh token manquant"
         });

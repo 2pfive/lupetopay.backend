@@ -40,7 +40,7 @@ export const getPartnerByIdController = async (
     try {
 
         const partner = await PartnerService.getPartnerById(
-            req.params.id
+            req.params.id as string
         );
 
         if (!partner) {
@@ -82,7 +82,7 @@ export const checkPartnerExistsController = async (
     try {
 
         const exists = await PartnerService.partnerExists(
-            req.params.id
+            req.params.id as string
         );
 
         return res.status(200).json(
@@ -92,6 +92,70 @@ export const checkPartnerExistsController = async (
                 data: {
                     exists
                 }
+            })
+        );
+
+    } catch (error) {
+
+        console.error(error);
+
+        return res.status(500).json(
+            createApiResponse({
+                success: false,
+                message: "Internal server error"
+            })
+        );
+    }
+
+};
+export const getAllPartnersController = async (
+    _req: Request,
+    res: Response
+) => {
+
+    try {
+
+        const partners = await PartnerService.getAllPartners();
+
+        return res.status(200).json(
+            createApiResponse({
+                success: true,
+                message: "Partners retrieved successfully",
+                data: partners
+            })
+        );
+
+    } catch (error) {
+
+        console.error(error);
+
+        return res.status(500).json(
+            createApiResponse({
+                success: false,
+                message: "Internal server error"
+            })
+        );
+    }
+};
+export const updatePartnerStatusController = async (
+    req: Request,
+    res: Response
+) => {
+
+    try {
+
+        const { statutCompte } = req.body;
+
+        const partner = await PartnerService.updatePartnerStatus(
+            req.params.id as string,
+            statutCompte
+        );
+
+        return res.status(200).json(
+            createApiResponse({
+                success: true,
+                message: "Partner status updated successfully",
+                data: partner
             })
         );
 

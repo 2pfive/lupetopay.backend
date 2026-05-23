@@ -27,4 +27,5 @@ export interface Config {
     PUBLIC_KEY:string,
     AUTH_SERVICE_URL: string,
     PAYMENT_SERVICE: string,
+    PARTNER_SERVICE_URL: string,
 }

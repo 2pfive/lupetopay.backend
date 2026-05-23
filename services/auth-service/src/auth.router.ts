@@ -1,25 +1,75 @@
 import { Router } from "express";
 import { AuthControllers } from "./auth.controller";
 
-const router = Router()
-const controller = new AuthControllers()
+const router = Router();
 
-// routes adminstrateurs 
-router.post('/admin/register', controller.createAdminController)
-router.post('/admin/login',controller.loginController)
-router.post('/admin/refresh',controller.refreshTokenController)
-router.post("/admin/refresh-access",controller.refreshAccessTokenController)
-router.patch("/admin/status",controller.updateAdminStatusController)
+// =========================
+// ADMIN ROUTES
+// =========================
 
-// routes client API
-router.post("/client/register", controller.createClientController)
-router.post("/client/login",controller.loginClientController)
-router.patch("/client/status",controller.updateClientStatusController)
+router.post(
+    "/admin/register",
+    AuthControllers.createAdminController
+);
 
-// gestion des mots de passe (admin/client)
-router.patch("/change-password", controller.changePasswordController);
-router.post("/reset-password", controller.resetPasswordController);
-router.patch("/force-change-password", controller.forceChangeTemporaryPasswordController);
+router.post(
+    "/admin/login",
+    AuthControllers.loginController
+);
 
+// =========================
+// TEMPORARY DISABLED ROUTES
+// =========================
 
-export default router
+// Décommente uniquement lorsque
+// les méthodes existent réellement
+// dans auth.controller.ts
+
+/*
+router.post(
+    "/admin/refresh",
+    AuthControllers.refreshTokenController
+);
+
+router.post(
+    "/admin/refresh-access",
+    AuthControllers.refreshAccessTokenController
+);
+
+router.patch(
+    "/admin/status",
+    AuthControllers.updateAdminStatusController
+);
+
+router.post(
+    "/client/register",
+    AuthControllers.createClientController
+);
+
+router.post(
+    "/client/login",
+    AuthControllers.loginClientController
+);
+
+router.patch(
+    "/client/status",
+    AuthControllers.updateClientStatusController
+);
+
+router.patch(
+    "/change-password",
+    AuthControllers.changePasswordController
+);
+
+router.post(
+    "/reset-password",
+    AuthControllers.resetPasswordController
+);
+
+router.patch(
+    "/force-change-password",
+    AuthControllers.forceChangeTemporaryPasswordController
+);
+*/
+
+export default router;

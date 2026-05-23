@@ -12,6 +12,7 @@
   "scripts": {
     "dev:gateway": "npm run dev --workspace=api-gateway",
     "dev:auth": "npm run dev --workspace=auth-service",
+    "dev:partner": "npm run dev --workspace=partener-service",
     "dev": "npm run dev:gateway"
   },
   "keywords": [],

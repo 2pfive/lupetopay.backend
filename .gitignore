@@ -2,21 +2,27 @@
 node_modules/
 
 # Prisma generated
-.prisma
+.prisma/
 generated/
 
-# build
+# Build
 dist/
 build/
 
-# Env
+# Environment
 .env
 .env.*
 
 # Logs
-<<<<<<< HEAD
+logs/
 *.log
-=======
- logs/
- *.log
->>>>>>> 187ae487c9deddd59cfab3dd902af995b580ce73
+
+# VSCode
+.vscode/
+
+# Keys
+keys/*.pem
+
+# OS
+.DS_Store
+Thumbs.db
