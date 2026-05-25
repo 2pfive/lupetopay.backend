@@ -28,4 +28,5 @@ export interface Config {
     AUTH_SERVICE_URL: string,
     PAYMENT_SERVICE_URL: string,
     APP_MERCHANT_SERVICE_URL:string,
+    PARTNER_SERVICE_URL: string,
 }
