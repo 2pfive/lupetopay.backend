@@ -4,83 +4,105 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
-model Merchant {
-  id                String              @id @default(uuid())
+model ProfilMerchant {
+  id String @id @default(uuid())
 
-  raisonSociale     String
-  secteurActivite   String
-  adresse           String
+  clientApiId String @unique
 
-  statutCompte      MerchantStatus      @default(PENDING)
+  raisonSociale   String
+  secteurActivite String
+  adresse         String
+  pays            String
 
-  dateActivation    DateTime?
+  statutCompte MerchantStatus @default(PENDING)
 
-  createdAt         DateTime            @default(now())
-  updatedAt         DateTime            @updatedAt
+  dateActivation DateTime?
 
-  demandes          MerchantRequest[]
-  kycProfile        KYCProfile?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  demandes         DemandeMarchande[]
+  merchantRequests MerchantRequest[]
+  kycProfile       KYCProfile?
+}
+
+model DemandeMarchande {
+  id String @id @default(uuid())
+
+  profilMerchantId String
+  profilMerchant   ProfilMerchant @relation(fields: [profilMerchantId], references: [id])
+
+  statut DemandeStatut @default(INITIEE)
+
+  commentaire String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model MerchantRequest {
-  id                      String                    @id @default(uuid())
+  id String @id @default(uuid())
 
-  merchantId              String
-  merchant                Merchant                  @relation(fields: [merchantId], references: [id])
+  merchantId String
 
-  statutValidation        ValidationStatus         @default(PENDING)
+  merchant ProfilMerchant @relation(fields: [merchantId], references: [id])
 
-  commentaireValidation   String?
+  statutValidation ValidationStatus @default(PENDING)
 
-  validatedBy             String?
+  commentaireValidation String?
 
-  dateValidation          DateTime?
+  validatedBy String?
 
-  createdAt               DateTime                 @default(now())
+  dateValidation DateTime?
+
+  createdAt DateTime @default(now())
 }
 
 model KYCProfile {
-  id                    String                @id @default(uuid())
+  id String @id @default(uuid())
 
-  merchantId            String                @unique
-  merchant              Merchant              @relation(fields: [merchantId], references: [id])
+  merchantId String @unique
 
-  profileType           ProfileType
+  merchant ProfilMerchant @relation(fields: [merchantId], references: [id])
 
-  statutKYC             KYCStatus             @default(PENDING)
+  profileType ProfileType
 
-  adresseLegale         String
-  pays                  String
+  statutKYC KYCStatus @default(PENDING)
 
-  dateSoumission        DateTime?
-  dateValidation        DateTime?
+  adresseLegale String
+  pays          String
 
-  commentaire           String?
+  dateSoumission DateTime?
+  dateValidation DateTime?
 
-  createdAt             DateTime              @default(now())
+  commentaire String?
 
-  documents             KYCDocument[]
+  createdAt DateTime @default(now())
+
+  documents KYCDocument[]
 }
 
 model KYCDocument {
-  id                    String              @id @default(uuid())
+  id String @id @default(uuid())
 
-  kycProfileId          String
-  kycProfile            KYCProfile          @relation(fields: [kycProfileId], references: [id])
+  kycProfileId String
 
-  typeDocument          DocumentType
+  kycProfile KYCProfile @relation(fields: [kycProfileId], references: [id])
 
-  numeroDocument        String
+  typeDocument DocumentType
 
-  urlDocument           String
+  numeroDocument String
 
-  format                String
+  urlDocument String
 
-  taille                Int
+  format String
 
-  createdAt             DateTime            @default(now())
+  taille Int
+
+  createdAt DateTime @default(now())
 }
 
 enum MerchantStatus {
@@ -100,6 +122,14 @@ enum KYCStatus {
   PENDING
   VALIDATED
   REJECTED
+}
+
+enum DemandeStatut {
+  INITIEE
+  EN_ATTENTE
+  PRESELECTIONNEE
+  RETENUE
+  REJETEE
 }
 
 enum ProfileType {
