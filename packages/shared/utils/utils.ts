@@ -1,6 +1,7 @@
 import type { ApiResponse } from "../types/index.js";
 import { Request, Response, NextFunction } from "express";
 import chalk from "chalk";
+import crypto from "crypto"
 
 export function createApiResponse<T>(success: boolean,
     data?: T, message?: string,
@@ -58,3 +59,13 @@ export const logger = {
         );
     }
 };
+
+export function generateCode(prefix = "", length = 8) {
+    const randomPart = crypto
+        .randomBytes(Math.ceil(length / 2))
+        .toString("hex")
+        .toUpperCase()
+        .slice(0, length);
+
+    return `${prefix}${randomPart}`;
+}

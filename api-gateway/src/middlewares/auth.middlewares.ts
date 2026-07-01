@@ -115,16 +115,18 @@ export const requireAuth = (
         });
     }
 
+    if (!config.PUBLIC_KEY) {
+        console.log("clé publique absente ou invalide");
+
+    }
     jwt.verify(
         token,
-        config.AUTH_JWT_SECRET,
+        config.PUBLIC_KEY,
         (err: any, decoded: any) => {
 
             if (err) {
 
-                console.log(
-                    "################### TOKEN INVALIDE #############"
-                );
+                console.log("################### TOKEN INVALIDE #############");
 
                 return res.status(401).json({
                     error: "Token invalide"

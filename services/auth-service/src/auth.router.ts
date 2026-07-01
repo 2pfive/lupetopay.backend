@@ -1,75 +1,37 @@
 import { Router } from "express";
 import { AuthControllers } from "./auth.controller";
 
-const router = Router();
+const router = Router()
+const controller = new AuthControllers()
 
-// =========================
-// ADMIN ROUTES
-// =========================
+// routes adminstrateurs 
+router.post('/admin/register', controller.createAdminController)
+router.post('/admin/login', controller.loginController)
+router.post('/admin/refresh', controller.refreshTokenController)
+router.post("/admin/refresh-access", controller.refreshAccessTokenController)
+router.patch("/admin/status", controller.updateAdminStatusController)
+router.get('/admin/me', controller.getCurrentUser)
+router.get('/admin/workspace',controller.getAllWorkspaces)
+router.get('/admin/workspace/:workspace_id',controller.getWorkspaceById)
+router.delete('/admin/workspace/:workspace_id',controller.deleteWorkspace)
 
-router.post(
-    "/admin/register",
-    AuthControllers.createAdminController
-);
 
-router.post(
-    "/admin/login",
-    AuthControllers.loginController
-);
+// routes client API
+router.post("/client/register", controller.createClientController)
+router.post("/client/login", controller.loginClientController)
+router.patch("/client/status", controller.updateClientStatusController)
+router.get('/client/me', controller.getCurrentUser)
+router.post('/client/workspace',controller.createWorkspace)
+router.post('/client/workspace/member',controller.addUserToWorkspace)
+router.get('/client/workspace/:workspace_id',controller.getWorkspaceById)
+router.delete('/client/workspace/:workspace_id/member/:account_id',controller.removeUserFromWorkspace)
 
-// =========================
-// TEMPORARY DISABLED ROUTES
-// =========================
+// gestion des mots de passe (admin/client)
+router.patch("/change-password", controller.changePasswordController);
+router.post("/reset-password", controller.resetPasswordController);
+router.patch("/force-change-password", controller.forceChangeTemporaryPasswordController);
 
-// Décommente uniquement lorsque
-// les méthodes existent réellement
-// dans auth.controller.ts
 
-/*
-router.post(
-    "/admin/refresh",
-    AuthControllers.refreshTokenController
-);
 
-router.post(
-    "/admin/refresh-access",
-    AuthControllers.refreshAccessTokenController
-);
 
-router.patch(
-    "/admin/status",
-    AuthControllers.updateAdminStatusController
-);
-
-router.post(
-    "/client/register",
-    AuthControllers.createClientController
-);
-
-router.post(
-    "/client/login",
-    AuthControllers.loginClientController
-);
-
-router.patch(
-    "/client/status",
-    AuthControllers.updateClientStatusController
-);
-
-router.patch(
-    "/change-password",
-    AuthControllers.changePasswordController
-);
-
-router.post(
-    "/reset-password",
-    AuthControllers.resetPasswordController
-);
-
-router.patch(
-    "/force-change-password",
-    AuthControllers.forceChangeTemporaryPasswordController
-);
-*/
-
-export default router;
+export default router

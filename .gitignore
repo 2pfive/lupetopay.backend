@@ -14,16 +14,14 @@ build/
 .env.*
 
 # Logs
-<<<<<<< HEAD
  logs/
  *.log
 
 
- api-gateway/node_modules/
+api-gateway/node_modules/
+
 node_modules
-=======
-logs/
-*.log
+
 
 # VSCode
 .vscode/
@@ -34,4 +32,3 @@ keys/*.pem
 # OS
 .DS_Store
 Thumbs.db
->>>>>>> 5b69216146d88848b6e84c1d1d52ca18f58e5498

@@ -1,50 +1,84 @@
 import { comparePasswords, generateTemporaryPassword, hashPassword, validateCreateUser } from "./lib/helper";
 import { generateRefreshToken, generateToken, hashToken } from "./lib/jsonwebtoken";
 import { prisma } from "./lib/prisma.client";
-import { CreateUserDTO } from "./types";
-import { AppError } from "@app/shared"
+import { CreateUserDTO, CreateWorkspaceDTO } from "./types";
+import { AppError, generateCode } from "@app/shared"
 
 export class AuthService {
 
-    static async getUserPermissions(account_id: string) {
+    static async getUserPermissions(
+        account_id: string,
+        account_type: "admin" | "client"
+    ) {
 
-        const roles = await prisma.adminAccountRole.findMany({
-            where: {
-                admin_account_id: account_id
-            },
-            include: {
-                admin_role: true
-            }
-        })
+        if (account_type === "admin") {
+
+            const roles = await prisma.adminAccountRole.findMany({
+                where: { admin_account_id: account_id },
+                include: { admin_role: true }
+            });
+
+            const permissionsArrays = await Promise.all(
+                roles.map(async (r) => {
+                    const res = await prisma.adminRolePermission.findMany({
+                        where: { admin_role_id: r.admin_role_id },
+                        select: {
+                            admin_permission: {
+                                select: {
+                                    code: true,
+                                    description: true
+                                }
+                            }
+                        }
+                    });
+
+                    return res.map(p => ({
+                        code: p.admin_permission.code,
+                        description: p.admin_permission.description
+                    }));
+                })
+            );
+
+            return {
+                roles: roles.map(r => r.admin_role.name),
+                permissions: permissionsArrays.flat()
+            };
+        }
+
+        // =========================
+        // CLIENT
+        // =========================
+
+        const roles = await prisma.clientAccountRole.findMany({
+            where: { client_account_id: account_id },
+            include: { client_role: true }
+        });
 
         const permissionsArrays = await Promise.all(
             roles.map(async (r) => {
-
-                const res = await prisma.adminRolePermission.findMany({
-                    where: {
-                        admin_role_id: r.admin_role_id
-                    },
+                const res = await prisma.clientRolePermission.findMany({
+                    where: { client_role_id: r.client_role_id },
                     select: {
-                        admin_permission: {
+                        client_permission: {
                             select: {
                                 code: true,
                                 description: true
                             }
                         }
                     }
-                })
+                });
 
                 return res.map(p => ({
-                    code: p.admin_permission.code,
-                    description: p.admin_permission.description
-                }))
+                    code: p.client_permission.code,
+                    description: p.client_permission.description
+                }));
             })
-        )
+        );
 
         return {
-            roles,
+            roles: roles.map(r => r.client_role.name),
             permissions: permissionsArrays.flat()
-        }
+        };
     }
 
     static async createAdmin(admin: CreateUserDTO) {
@@ -205,13 +239,14 @@ export class AuthService {
                 email: existing.email,
                 firstname: existing.firstname,
                 lastname: existing.lastname,
+                telephone: existing.telephone,
                 account_type: "admin"
             },
             roles: roles.map(r => r.admin_role.name),
             permissions,
             tokens: {
                 access: access_token,
-                token
+                refresh: token
             }
         }
     }
@@ -279,7 +314,7 @@ export class AuthService {
         }
     }
 
-    static async refreshAccessToken(account_id: string, oldToken: string) {
+    static async refreshAccessToken(account_id: string, oldToken: string,account_type:"admin"|"client"="client") {
         if (!account_id) {
             throw new AppError("account_id requis", 400)
         }
@@ -308,7 +343,7 @@ export class AuthService {
         }
 
         // récupération des permissions
-        const user_permissions = await AuthService.getUserPermissions(account_id)
+        const user_permissions = await AuthService.getUserPermissions(account_id,account_type)
         // console.log("############# permissions #############",user_permissions);
 
         // générer un nouveau token d'accès
@@ -487,7 +522,7 @@ export class AuthService {
             permissions,
             tokens: {
                 access: access_token,
-                token
+                refresh: token
             }
         }
     }
@@ -741,4 +776,277 @@ export class AuthService {
         }
     }
 
+    // récupérer les données de session de l'utilisateur courant 
+    static async getCurrentUser(account_id: string, account_type: 'admin' | 'client') {
+        if (!account_id) throw new AppError("account_id manquant", 400)
+        switch (account_type) {
+
+            case "admin": {
+                const user = await prisma.adminAccount.findUnique({
+                    where: { id: account_id },
+                })
+                if (!user) throw new AppError("Compte introuvable", 404)
+
+                const { password_hash, is_temporary_password, ...safe } = user
+                return safe
+            }
+            case "client": {
+                const user = await prisma.clientAccount.findUnique({
+                    where: { id: account_id }
+                })
+
+                if (!user) throw new AppError("Compte introuvable", 404)
+                const { password_hash, is_temporary_password, ...safe } = user
+                return safe
+            }
+        }
+    }
+
+    static async createWorkspace(workspace: CreateWorkspaceDTO) {
+        if (!workspace.name) throw new AppError("nom du workspace requis", 400)
+        if (!workspace.onwer_id) throw new AppError("id du propriétaire requis", 400)
+
+        const existing_client = await prisma.clientAccount.findUnique({
+            where: { id: workspace.onwer_id }
+        })
+
+        if (!existing_client) throw new AppError("Compte client introuvable", 404)
+
+        const existing_workspace = await prisma.workspace.findFirst({
+            where: {
+                owner_id: workspace.onwer_id
+            }
+        })
+
+        if (existing_workspace) throw new AppError("User already owner of an existing workspace", 400)
+
+        const code = generateCode("WORK-", 8)
+
+        console.log("code workspace", code);
+        const new_workspace = await prisma.workspace.create({
+            data: {
+                owner_id: workspace.onwer_id,
+                name: workspace.name,
+                code
+            }
+        })
+
+        return new_workspace
+    }
+
+    static async addUserToWorkspace(workspaceId: string, accountId: string) {
+        if (!workspaceId) throw new AppError("workspaceId requis", 400);
+        if (!accountId) throw new AppError("accountId requis", 400);
+
+        // vérifier workspace
+        const workspace = await prisma.workspace.findUnique({
+            where: { id: workspaceId }
+        });
+
+        if (!workspace) throw new AppError("Workspace introuvable", 404);
+
+        if (workspace.owner_id === accountId) {
+            throw new AppError("Action invalide : le propriétaire appartient automatiquement au workspace", 400);
+        }
+
+        // vérifier user
+        const user = await prisma.clientAccount.findUnique({
+            where: { id: accountId }
+        });
+
+        if (!user) throw new AppError("Utilisateur introuvable", 404);
+
+        // vérifier si déjà membre
+        const existingMember = await prisma.workspaceMember.findUnique({
+            where: {
+                workspace_id_account_id: {
+                    workspace_id: workspaceId,
+                    account_id: accountId
+                }
+            }
+        });
+
+        if (existingMember) {
+            throw new AppError("Utilisateur déjà membre du workspace", 400);
+        }
+
+        return await prisma.workspaceMember.create({
+            data: {
+                workspace_id: workspaceId,
+                account_id: accountId
+            }
+        });
+    }
+
+    static async getWorkspaceById(workspaceId: string) {
+        if (!workspaceId) throw new AppError("workspaceId requis", 400);
+
+        const workspace = await prisma.workspace.findUnique({
+            where: { id: workspaceId },
+            select: {
+                id: true,
+                name: true,
+                code: true,
+
+                owner: {
+                    select: {
+                        email: true,
+                        firstname: true,
+                        lastname: true,
+                        roles: {
+                            select: {
+                                client_role: {
+                                    select: {
+                                        name: true
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+
+                members: {
+                    select: {
+                        account: {
+                            select: {
+                                email: true,
+                                firstname: true,
+                                lastname: true,
+
+                                roles: {
+                                    select: {
+                                        client_role: {
+                                            select: {
+                                                name: true
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        if (!workspace) throw new AppError("Workspace introuvable", 404);
+
+        // normalisation des rôles
+        return {
+            ...workspace,
+            owner: {
+                ...workspace.owner,
+                role: workspace.owner.roles.map(r => r.client_role.name)[0],
+                roles: undefined
+            },
+            members: workspace.members.map(m => ({
+                account: {
+                    email: m.account.email,
+                    firstname: m.account.firstname,
+                    lastname: m.account.lastname,
+                    role: m.account.roles.map(r => r.client_role.name)[0],
+                    roles: undefined
+                }
+            }))
+        };
+    }
+
+    static async getAllWorkspaces() {
+        return await prisma.workspace.findMany({
+            include: {
+                owner: {
+                    select: {
+                        firstname: true,
+                        lastname: true,
+                        telephone: true,
+                        email: true,
+                        status: true,
+                        roles: true
+                    }
+                },
+                members: {
+                    select: {
+                        account: {
+                            select: {
+                                firstname: true,
+                                lastname: true,
+                                telephone: true,
+                                email: true,
+                                status: true,
+                                roles: true
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    static async removeUserFromWorkspace(workspaceId: string, accountId: string, currentUserId?: string) {
+        if (!workspaceId) throw new AppError("workspaceId requis", 400);
+        if (!accountId) throw new AppError("accountId requis", 400);
+
+        // 1. Vérifier workspace
+        const workspace = await prisma.workspace.findUnique({
+            where: { id: workspaceId }
+        });
+
+        if (!workspace) {
+            throw new AppError("Workspace introuvable", 404);
+        }
+
+        // Empêcher de retirer le owner
+        if (workspace.owner_id === accountId) {
+            throw new AppError("Impossible de retirer le propriétaire du workspace", 400);
+        }
+
+        // Vérifier si membre existe
+        const member = await prisma.workspaceMember.findUnique({
+            where: {
+                workspace_id_account_id: {
+                    workspace_id: workspaceId,
+                    account_id: accountId
+                }
+            }
+        });
+
+        if (!member) {
+            throw new AppError("Membre introuvable dans ce workspace", 404);
+        }
+
+        // // Vérifier permissions de l'action
+        // if (currentUserId) {
+        //     const isOwner = workspace.owner_id === currentUserId;
+
+        //     if (!isOwner) {
+        //         throw new AppError("Seul le propriétaire peut retirer un membre", 403);
+        //     }
+        // }
+
+        // Suppression
+        return await prisma.workspaceMember.delete({
+            where: {
+                workspace_id_account_id: {
+                    workspace_id: workspaceId,
+                    account_id: accountId
+                }
+            }
+        });
+    }
+
+    static async deleteWorkspace(workspaceId: string) {
+        if (!workspaceId) throw new AppError("workspaceId requis", 400);
+
+        const workspace = await prisma.workspace.findUnique({
+            where: { id: workspaceId }
+        });
+
+        if (!workspace) {
+            throw new AppError("Workspace introuvable", 404);
+        }
+
+        return await prisma.workspace.delete({
+            where: { id: workspaceId }
+        });
+    }
 }

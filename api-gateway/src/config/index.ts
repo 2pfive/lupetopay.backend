@@ -5,7 +5,8 @@ import path from "path";
 import {
     requireAuth,
     requirePermissions,
-    requireRefreshToken
+    requireRefreshToken,
+    requireRoles
 } from "../middlewares/auth.middlewares";
 
 const PUBLIC_KEY = fs.readFileSync(
@@ -13,19 +14,20 @@ const PUBLIC_KEY = fs.readFileSync(
         process.cwd(),
         "keys/admin_lupeto_pay_key_public.pem"
     ),
-    "utf8"
+    'utf-8'
 );
 
 export const config: Config = {
     SERVICE_NAME: require("../../package.json").name,
     PORT: Number(process.env.PORT) || 3000,
-    DEFAULT_TIMEOUT: Number( process.env.DEFAULT_TIMEOUT || "30000"  ),
+    DEFAULT_TIMEOUT: Number(process.env.DEFAULT_TIMEOUT || 30000),
     AUTH_JWT_SECRET: process.env.AUTH_JWT_SECRET || "default-gateway-key",
     GATEWAY_JWT_SECRET: process.env.GATEWAY_JWT_SECRET || "",
     GATEWAY_JWT_EXPIRES_IN: process.env.GATEWAY_JWT_EXPIRES_IN || "1m",
     LOG_LEVEL: process.env.LOG_LEVEL || "info",
-    AUTH_SERVICE_URL: process.env.AUTH_SERVICE_URL ||"http://localhost:3300",
-    PAYMENT_SERVICE_URL: process.env.PAYMENT_SERVICE_URL ||"http://localhost:3301",
+    AUTH_SERVICE_URL: process.env.AUTH_SERVICE_URL || "http://localhost:3300",
+    PAYMENT_SERVICE_URL: process.env.PAYMENT_SERVICE_URL || "http://localhost:3301",
+    APP_MERCHANT_SERVICE_URL: process.env.APP_MERCHANT_SERVICE_URL || "http://localhost:3302",
     PARTNER_SERVICE_URL: process.env.PARTNER_SERVICE_URL || "http://localhost:3400",
     PUBLIC_KEY
 };
@@ -46,7 +48,7 @@ export const routeMiddlewares = [
     },
 
     {
-        path: "/api/v1/auth/me",
+        path: "/api/v1/auth/admin/me",
         middlewares: [requireAuth]
     },
 
@@ -65,6 +67,44 @@ export const routeMiddlewares = [
         ]
     },
 
+    /**
+     * 
+     * WORKSPACE
+     */
+    {
+        path: "/api/v1/auth/client/workspace",
+        middlewares: [
+            requireAuth
+        ]
+    },
+    {
+        path: "/api/v1/auth/client/workspace/:workspace_id",
+        middlewares: [
+            requireAuth,
+            requirePermissions("workspace:read_one", "workspace_member:rea")
+        ]
+    },
+    {
+        path: "/api/v1/auth/client/workspace/member",
+        middlewares: [
+            requireAuth,
+            requirePermissions("workspace:read_one", "workspace_member:add")
+        ]
+    },
+    ,
+    {
+        path: "/api/v1/auth/client/workspace/:workspace_id/member/account_id",
+        middlewares: [
+            requireAuth,
+            requirePermissions("workspace:read_one", "workspace_member:delete")
+        ]
+    },
+
+    /**
+    * 
+    * RESET PSWD
+    * 
+    */
     {
         path: "/api/v1/auth/change-password",
         middlewares: [
@@ -112,10 +152,25 @@ export const routeMiddlewares = [
     /**
      * PARTNER
      */
+    /**
+    * Protection lecture partenaires
+    */
     {
         path: "/api/v1/partners",
         middlewares: [
-            requireAuth
+            requireAuth,
+            requireRoles("super_admin")
+        ]
+    },
+
+    /**
+     * Protection modification statut partenaire
+     */
+    {
+        path: "/api/v1/partners/:id/status",
+        middlewares: [
+            requireAuth,
+            requireRoles("super_admin")
         ]
     }
 ];

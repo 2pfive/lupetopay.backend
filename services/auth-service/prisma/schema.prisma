@@ -85,6 +85,16 @@ model AdminRolePermission {
 // ======================================================
 //
 
+model Workspace {
+  id       String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name     String        @db.VarChar(50)
+  code     String        @db.VarChar(20)
+  owner_id String        @db.Uuid @unique
+  owner    ClientAccount @relation("WorkspaceOwner", fields: [owner_id], references: [id], onDelete: Cascade)
+
+  members WorkspaceMember[]
+}
+
 model ClientAccount {
   id                    String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   email                 String              @unique
@@ -97,8 +107,24 @@ model ClientAccount {
   updated_at            DateTime            @updatedAt
   is_temporary_password Boolean             @default(false)
   roles                 ClientAccountRole[]
+  owned_workspace       Workspace?          @relation("WorkspaceOwner")
+
+  workspaces WorkspaceMember[]
 
   @@map("client_accounts")
+}
+
+model WorkspaceMember {
+  workspace_id String @db.Uuid
+  account_id   String @db.Uuid
+
+  workspace Workspace     @relation(fields: [workspace_id], references: [id], onDelete: Cascade)
+  account   ClientAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+
+  joined_at DateTime @default(now())
+
+  @@id([workspace_id, account_id])
+  @@map("workspace_members")
 }
 
 model ClientRole {

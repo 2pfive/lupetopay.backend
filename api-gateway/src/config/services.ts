@@ -1,44 +1,10 @@
 import { Application, RequestHandler } from "express";
 import { createProxyMiddleware, Options } from "http-proxy-middleware";
 
-import { config } from ".";
 import logger from "./logger";
-
+import { routeMiddlewares } from ".";
+import { config } from ".";
 import { ServiceConfig } from "../types";
-
-import {
-    requireAuth,
-    requireRoles
-} from "../middlewares/auth.middlewares";
-
-/**
- * Middlewares appliqués
- * sur certaines routes.
- */
-export const routeMiddlewares = [
-
-    /**
-     * Protection lecture partenaires
-     */
-    {
-        path: "/api/v1/partners",
-        middlewares: [
-            requireAuth,
-            requireRoles("super_admin")
-        ]
-    },
-
-    /**
-     * Protection modification statut partenaire
-     */
-    {
-        path: "/api/v1/partners/:id/status",
-        middlewares: [
-            requireAuth,
-            requireRoles("super_admin")
-        ]
-    }
-];
 
 /**
  * Classe responsable de la configuration
@@ -97,15 +63,11 @@ class ServiceProxy {
          */
         {
             path: "/api/v1/partners",
-
             url: config.PARTNER_SERVICE_URL,
-
             pathRewrite: {
                 "^/api/v1/partners": ""
             },
-
             name: "partner-service",
-
             timeout: 10000
         }
     ];

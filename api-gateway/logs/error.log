@@ -18,3 +18,15 @@
 [2026-05-22T04:51:59.999Z] [error] [api-gateway]: [app-merchant-service] Proxy error: {"code":"ECONNREFUSED"}
 [2026-05-22T04:52:24.052Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
 [2026-05-22T05:11:26.369Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-06-20T21:12:42.584Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-06-20T21:12:42.585Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-06-20T21:16:00.629Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-06-20T21:16:00.629Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-06-20T21:20:17.025Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-06-20T21:20:17.026Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-07-01T22:45:42.094Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-07-01T22:54:35.092Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-07-01T22:55:41.445Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-07-01T22:57:48.282Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-07-01T23:22:41.605Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-07-01T23:23:04.451Z] [error] [api-gateway]: Unhandled error Permission refusée

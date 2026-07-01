@@ -2,6 +2,8 @@ import bcrypt from "bcrypt"
 import { config } from "../config/config"
 import { CreateUserDTO } from "../types";
 import crypto from "crypto";
+import { createApiResponse,AppError } from "@app/shared";
+import {Response} from "express"
 
 export const validateCreateUser = (data: CreateUserDTO) => {
     const errors: string[] = [];
@@ -48,6 +50,29 @@ export const generateTemporaryPassword = (length = 10): string => {
         .slice(0, length);
 };
 
+export const handleApiResponseError = (error: any, res: Response) => {
+    logger.error(JSON.stringify(error))
+    if (error instanceof AppError) {
+
+        return res.status(error.statusCode).json(
+            createApiResponse(
+                false,
+                null,
+                error.message,
+                undefined,
+                error.name
+            )
+        );
+    }
+
+    return res.status(500).json(
+        createApiResponse(
+            false,
+            null,
+            "Internal server error"
+        )
+    );
+}
 
 export const logger = {
     info: (message: string, meta?: any) => {

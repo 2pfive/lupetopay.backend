@@ -2,7 +2,6 @@ import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
 import { Request, Response, RequestHandler } from "express";
-import { prisma } from "./lib/prisma.client";
 import router from "./auth.router";
 import { logger } from "./lib/helper";
 import { errorMiddleware } from "./auth.middlewares";
@@ -28,6 +27,14 @@ app.use((req, _res, next) => {
 });
 
 app.use(router);
+
+// 404 handler (routes inexistantes, ressouces introuvables)
+app.use((req: Request, res: Response) => {
+    logger.warn(`Resource not found: ${req.method} ${req.url}`)
+    res.status(404).json({
+        message: 'url not found'
+    })
+})
 
 app.get("/health", (req: Request, res: Response) => {
     const start = Date.now();

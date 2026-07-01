@@ -11,6 +11,7 @@ import logger from "./config/logger"
 import { proxyServices, registerRouteMiddlewares } from "./config/services"
 import cookieParser from "cookie-parser"
 
+
 const app = express()
 
 
@@ -58,14 +59,23 @@ app.use((req, _res, next) => {
     next();
 });
 
-// Gestionnaire d'erreurs non géré
-app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     logger.error('Unhandled error', {
         message: err.message,
         stack: err.stack
     });
 
-    res.status(500).json({
+    // erreur métier (AppError)
+    if (err.statusCode) {
+        return res.status(err.statusCode).json({
+            success: false,
+            message: err.message
+        });
+    }
+
+    // erreur inconnue (bug serveur)
+    return res.status(500).json({
+        success: false,
         message: 'Internal server error'
     });
 });

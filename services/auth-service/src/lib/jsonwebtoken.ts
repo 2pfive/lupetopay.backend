@@ -1,15 +1,16 @@
 import jwt from "jsonwebtoken"
 import crypto from "crypto"
 import { config } from "../config/config"
+import { AppError } from "@app/shared"
 
 export const generateToken = async (payload: any) => {
-
-    const passphrase = process.env.PASSPHRASE
-    console.log(passphrase);
 
     const encryptedKey = config.admin_private_key
     // console.log(encryptedKey);
 
+    if(!config.jwt_secret_key){
+        throw new AppError('passphrase absent',400)
+    }
     const privateKey = crypto.createPrivateKey({
         key: encryptedKey,
         format: 'pem',

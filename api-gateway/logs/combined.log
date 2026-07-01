@@ -645,3 +645,473 @@
 [2026-05-25T12:59:45.552Z] [info] [payment-service]: proxy_registered
 [2026-05-25T12:59:45.555Z] [info] [app-merchant-service]: proxy_registered
 [2026-05-25T12:59:45.563Z] [info] [api-gateway]: server_started
+[2026-05-25T13:32:10.948Z] [info] [auth-service]: proxy_registered
+[2026-05-25T13:32:10.951Z] [info] [payment-service]: proxy_registered
+[2026-05-25T13:32:10.952Z] [info] [app-merchant-service]: proxy_registered
+[2026-05-25T13:32:10.953Z] [info] [partner-service]: proxy_registered
+[2026-05-25T13:32:10.965Z] [info] [api-gateway]: server_started
+[2026-05-29T23:11:16.984Z] [info] [auth-service]: proxy_registered
+[2026-05-29T23:11:16.991Z] [info] [payment-service]: proxy_registered
+[2026-05-29T23:11:16.994Z] [info] [app-merchant-service]: proxy_registered
+[2026-05-29T23:11:16.999Z] [info] [partner-service]: proxy_registered
+[2026-05-29T23:11:17.014Z] [info] [api-gateway]: server_started
+[2026-06-20T15:42:06.174Z] [info] [auth-service]: proxy_registered
+[2026-06-20T15:42:06.180Z] [info] [payment-service]: proxy_registered
+[2026-06-20T15:42:06.183Z] [info] [app-merchant-service]: proxy_registered
+[2026-06-20T15:42:06.186Z] [info] [partner-service]: proxy_registered
+[2026-06-20T15:42:06.195Z] [info] [api-gateway]: server_started
+[2026-06-20T16:00:14.613Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/login]: incoming_request 
+[2026-06-20T16:00:14.740Z] [info] [auth-service] [POST] [/admin/login]: proxy_request 
+[2026-06-20T16:01:26.517Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/register]: incoming_request 
+[2026-06-20T16:01:26.523Z] [info] [auth-service] [POST] [/admin/register]: proxy_request 
+[2026-06-20T16:01:58.426Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/login]: incoming_request 
+[2026-06-20T16:01:58.449Z] [info] [auth-service] [POST] [/admin/login]: proxy_request 
+[2026-06-20T16:02:26.670Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh-access]: incoming_request 
+[2026-06-20T16:02:26.673Z] [info] [auth-service] [POST] [/admin/refresh-access]: proxy_request 
+[2026-06-20T16:03:42.013Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh]: incoming_request 
+[2026-06-20T16:03:42.016Z] [info] [auth-service] [POST] [/admin/refresh]: proxy_request 
+[2026-06-20T16:04:17.387Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh]: incoming_request 
+[2026-06-20T16:04:17.390Z] [info] [auth-service] [POST] [/admin/refresh]: proxy_request 
+[2026-06-20T16:04:43.755Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh-access]: incoming_request 
+[2026-06-20T16:04:43.758Z] [info] [auth-service] [POST] [/admin/refresh-access]: proxy_request 
+[2026-06-20T16:05:47.460Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/register]: incoming_request 
+[2026-06-20T16:05:47.484Z] [info] [auth-service] [POST] [/client/register]: proxy_request 
+[2026-06-20T16:06:00.392Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-06-20T16:06:00.394Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-06-20T16:06:37.793Z] [debug] [api-gateway] [PATCH] [/api/v1/auth/client/status]: incoming_request 
+[2026-06-20T16:06:37.796Z] [info] [auth-service] [PATCH] [/client/status]: proxy_request 
+[2026-06-20T16:06:47.240Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-06-20T16:06:47.242Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-06-20T21:08:39.437Z] [info] [auth-service]: proxy_registered
+[2026-06-20T21:08:39.441Z] [info] [payment-service]: proxy_registered
+[2026-06-20T21:08:39.443Z] [info] [app-merchant-service]: proxy_registered
+[2026-06-20T21:08:39.446Z] [info] [partner-service]: proxy_registered
+[2026-06-20T21:08:39.457Z] [info] [api-gateway]: server_started
+[2026-06-20T21:10:42.054Z] [info] [auth-service]: proxy_registered
+[2026-06-20T21:10:42.057Z] [info] [payment-service]: proxy_registered
+[2026-06-20T21:10:42.060Z] [info] [app-merchant-service]: proxy_registered
+[2026-06-20T21:10:42.062Z] [info] [partner-service]: proxy_registered
+[2026-06-20T21:10:42.071Z] [info] [api-gateway]: server_started
+[2026-06-20T21:11:58.967Z] [debug] [api-gateway] [GET] [/api/v1/billing/account]: incoming_request 
+[2026-06-20T21:11:58.968Z] [warn] [api-gateway]: Resource not found: GET /api/v1/billing/account
+[2026-06-20T21:12:42.335Z] [debug] [api-gateway] [GET] [/api/v1/auth/]: incoming_request 
+[2026-06-20T21:12:42.439Z] [info] [auth-service] [GET] [/]: proxy_request 
+[2026-06-20T21:12:42.584Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-06-20T21:12:42.585Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-06-20T21:16:00.624Z] [debug] [api-gateway] [GET] [/api/v1/auth/client]: incoming_request 
+[2026-06-20T21:16:00.626Z] [info] [auth-service] [GET] [/client]: proxy_request 
+[2026-06-20T21:16:00.629Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-06-20T21:16:00.629Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-06-20T21:20:16.971Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T21:20:16.986Z] [info] [auth-service] [GET] [/admin/me]: proxy_request 
+[2026-06-20T21:20:17.025Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-06-20T21:20:17.026Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-06-20T21:21:02.521Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T21:21:02.523Z] [info] [auth-service] [GET] [/admin/me]: proxy_request 
+[2026-06-20T22:16:32.814Z] [info] [auth-service]: proxy_registered
+[2026-06-20T22:16:32.818Z] [info] [payment-service]: proxy_registered
+[2026-06-20T22:16:32.822Z] [info] [app-merchant-service]: proxy_registered
+[2026-06-20T22:16:32.829Z] [info] [partner-service]: proxy_registered
+[2026-06-20T22:16:32.840Z] [info] [api-gateway]: server_started
+[2026-06-20T22:19:51.224Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T22:19:51.287Z] [info] [auth-service] [GET] [/admin/me]: proxy_request 
+[2026-06-20T22:22:05.583Z] [info] [auth-service]: proxy_registered
+[2026-06-20T22:22:05.599Z] [info] [payment-service]: proxy_registered
+[2026-06-20T22:22:05.603Z] [info] [app-merchant-service]: proxy_registered
+[2026-06-20T22:22:05.610Z] [info] [partner-service]: proxy_registered
+[2026-06-20T22:22:05.631Z] [info] [api-gateway]: server_started
+[2026-06-20T22:22:08.530Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T22:22:08.576Z] [info] [auth-service] [GET] [/admin/me]: proxy_request 
+[2026-06-20T22:22:10.915Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T22:22:10.917Z] [info] [auth-service] [GET] [/admin/me]: proxy_request 
+[2026-06-20T22:22:47.395Z] [info] [auth-service]: proxy_registered
+[2026-06-20T22:22:47.400Z] [info] [payment-service]: proxy_registered
+[2026-06-20T22:22:47.402Z] [info] [app-merchant-service]: proxy_registered
+[2026-06-20T22:22:47.406Z] [info] [partner-service]: proxy_registered
+[2026-06-20T22:22:47.423Z] [info] [api-gateway]: server_started
+[2026-06-20T22:23:13.462Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T22:23:13.505Z] [info] [auth-service] [GET] [/admin/me]: proxy_request 
+[2026-06-20T22:23:42.277Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T22:23:42.282Z] [info] [auth-service] [GET] [/admin/me]: proxy_request 
+[2026-06-20T22:26:47.055Z] [info] [auth-service]: proxy_registered
+[2026-06-20T22:26:47.088Z] [info] [payment-service]: proxy_registered
+[2026-06-20T22:26:47.094Z] [info] [app-merchant-service]: proxy_registered
+[2026-06-20T22:26:47.124Z] [info] [partner-service]: proxy_registered
+[2026-06-20T22:26:47.137Z] [info] [api-gateway]: server_started
+[2026-06-20T22:27:05.984Z] [info] [auth-service]: proxy_registered
+[2026-06-20T22:27:05.989Z] [info] [payment-service]: proxy_registered
+[2026-06-20T22:27:05.991Z] [info] [app-merchant-service]: proxy_registered
+[2026-06-20T22:27:05.992Z] [info] [partner-service]: proxy_registered
+[2026-06-20T22:27:06.000Z] [info] [api-gateway]: server_started
+[2026-06-20T22:27:18.466Z] [info] [auth-service]: proxy_registered
+[2026-06-20T22:27:18.469Z] [info] [payment-service]: proxy_registered
+[2026-06-20T22:27:18.471Z] [info] [app-merchant-service]: proxy_registered
+[2026-06-20T22:27:18.473Z] [info] [partner-service]: proxy_registered
+[2026-06-20T22:27:18.480Z] [info] [api-gateway]: server_started
+[2026-06-20T22:27:21.801Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T22:29:11.417Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/login]: incoming_request 
+[2026-06-20T22:29:11.459Z] [info] [auth-service] [POST] [/admin/login]: proxy_request 
+[2026-06-20T22:30:30.085Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/login]: incoming_request 
+[2026-06-20T22:30:30.087Z] [info] [auth-service] [POST] [/admin/login]: proxy_request 
+[2026-06-20T22:30:37.999Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/login]: incoming_request 
+[2026-06-20T22:30:38.001Z] [info] [auth-service] [POST] [/admin/login]: proxy_request 
+[2026-06-20T22:33:04.066Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/login]: incoming_request 
+[2026-06-20T22:33:04.068Z] [info] [auth-service] [POST] [/admin/login]: proxy_request 
+[2026-06-20T22:37:41.988Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/login]: incoming_request 
+[2026-06-20T22:37:41.991Z] [info] [auth-service] [POST] [/admin/login]: proxy_request 
+[2026-06-20T22:39:17.567Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T22:39:32.400Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T22:40:48.876Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T22:41:46.436Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T22:41:56.688Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/login]: incoming_request 
+[2026-06-20T22:41:56.689Z] [info] [auth-service] [POST] [/admin/login]: proxy_request 
+[2026-06-20T22:43:29.776Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T22:44:13.239Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T22:44:16.965Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T22:47:08.058Z] [info] [auth-service]: proxy_registered
+[2026-06-20T22:47:08.062Z] [info] [payment-service]: proxy_registered
+[2026-06-20T22:47:08.065Z] [info] [app-merchant-service]: proxy_registered
+[2026-06-20T22:47:08.068Z] [info] [partner-service]: proxy_registered
+[2026-06-20T22:47:08.076Z] [info] [api-gateway]: server_started
+[2026-06-20T22:47:12.059Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T22:50:04.696Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/login]: incoming_request 
+[2026-06-20T22:50:04.823Z] [info] [auth-service] [POST] [/admin/login]: proxy_request 
+[2026-06-20T22:51:40.381Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/login]: incoming_request 
+[2026-06-20T22:51:40.384Z] [info] [auth-service] [POST] [/admin/login]: proxy_request 
+[2026-06-20T22:53:45.730Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/login]: incoming_request 
+[2026-06-20T22:53:45.732Z] [info] [auth-service] [POST] [/admin/login]: proxy_request 
+[2026-06-20T22:54:17.322Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/login]: incoming_request 
+[2026-06-20T22:54:17.324Z] [info] [auth-service] [POST] [/admin/login]: proxy_request 
+[2026-06-20T22:55:05.871Z] [info] [auth-service]: proxy_registered
+[2026-06-20T22:55:05.875Z] [info] [payment-service]: proxy_registered
+[2026-06-20T22:55:05.878Z] [info] [app-merchant-service]: proxy_registered
+[2026-06-20T22:55:05.883Z] [info] [partner-service]: proxy_registered
+[2026-06-20T22:55:05.894Z] [info] [api-gateway]: server_started
+[2026-06-20T22:55:09.590Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/login]: incoming_request 
+[2026-06-20T22:55:09.650Z] [info] [auth-service] [POST] [/admin/login]: proxy_request 
+[2026-06-20T22:55:35.074Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T22:56:52.360Z] [info] [auth-service]: proxy_registered
+[2026-06-20T22:56:52.367Z] [info] [payment-service]: proxy_registered
+[2026-06-20T22:56:52.370Z] [info] [app-merchant-service]: proxy_registered
+[2026-06-20T22:56:52.372Z] [info] [partner-service]: proxy_registered
+[2026-06-20T22:56:52.377Z] [info] [api-gateway]: server_started
+[2026-06-20T22:57:17.530Z] [info] [auth-service]: proxy_registered
+[2026-06-20T22:57:17.626Z] [info] [payment-service]: proxy_registered
+[2026-06-20T22:57:17.629Z] [info] [app-merchant-service]: proxy_registered
+[2026-06-20T22:57:17.637Z] [info] [partner-service]: proxy_registered
+[2026-06-20T22:57:17.650Z] [info] [api-gateway]: server_started
+[2026-06-20T22:57:21.638Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T22:57:37.800Z] [info] [auth-service]: proxy_registered
+[2026-06-20T22:57:37.805Z] [info] [payment-service]: proxy_registered
+[2026-06-20T22:57:37.807Z] [info] [app-merchant-service]: proxy_registered
+[2026-06-20T22:57:37.808Z] [info] [partner-service]: proxy_registered
+[2026-06-20T22:57:37.815Z] [info] [api-gateway]: server_started
+[2026-06-20T22:57:41.627Z] [info] [auth-service]: proxy_registered
+[2026-06-20T22:57:41.633Z] [info] [payment-service]: proxy_registered
+[2026-06-20T22:57:41.635Z] [info] [app-merchant-service]: proxy_registered
+[2026-06-20T22:57:41.642Z] [info] [partner-service]: proxy_registered
+[2026-06-20T22:57:41.649Z] [info] [api-gateway]: server_started
+[2026-06-20T23:00:00.157Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T23:00:13.580Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T23:00:35.842Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/login]: incoming_request 
+[2026-06-20T23:00:35.892Z] [info] [auth-service] [POST] [/admin/login]: proxy_request 
+[2026-06-20T23:00:47.141Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T23:02:05.916Z] [info] [auth-service]: proxy_registered
+[2026-06-20T23:02:05.922Z] [info] [payment-service]: proxy_registered
+[2026-06-20T23:02:05.933Z] [info] [app-merchant-service]: proxy_registered
+[2026-06-20T23:02:05.938Z] [info] [partner-service]: proxy_registered
+[2026-06-20T23:02:05.962Z] [info] [api-gateway]: server_started
+[2026-06-20T23:02:11.300Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T23:03:13.259Z] [info] [auth-service]: proxy_registered
+[2026-06-20T23:03:13.266Z] [info] [payment-service]: proxy_registered
+[2026-06-20T23:03:13.269Z] [info] [app-merchant-service]: proxy_registered
+[2026-06-20T23:03:13.270Z] [info] [partner-service]: proxy_registered
+[2026-06-20T23:03:13.282Z] [info] [api-gateway]: server_started
+[2026-06-20T23:05:58.129Z] [info] [auth-service]: proxy_registered
+[2026-06-20T23:05:58.132Z] [info] [payment-service]: proxy_registered
+[2026-06-20T23:05:58.135Z] [info] [app-merchant-service]: proxy_registered
+[2026-06-20T23:05:58.139Z] [info] [partner-service]: proxy_registered
+[2026-06-20T23:05:58.145Z] [info] [api-gateway]: server_started
+[2026-06-20T23:06:13.606Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T23:11:57.564Z] [info] [auth-service]: proxy_registered
+[2026-06-20T23:11:57.567Z] [info] [payment-service]: proxy_registered
+[2026-06-20T23:11:57.568Z] [info] [app-merchant-service]: proxy_registered
+[2026-06-20T23:11:57.570Z] [info] [partner-service]: proxy_registered
+[2026-06-20T23:11:57.578Z] [info] [api-gateway]: server_started
+[2026-06-20T23:12:21.431Z] [info] [auth-service]: proxy_registered
+[2026-06-20T23:12:21.439Z] [info] [payment-service]: proxy_registered
+[2026-06-20T23:12:21.441Z] [info] [app-merchant-service]: proxy_registered
+[2026-06-20T23:12:21.442Z] [info] [partner-service]: proxy_registered
+[2026-06-20T23:12:21.447Z] [info] [api-gateway]: server_started
+[2026-06-20T23:12:25.206Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T23:12:38.202Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/login]: incoming_request 
+[2026-06-20T23:12:38.248Z] [info] [auth-service] [POST] [/admin/login]: proxy_request 
+[2026-06-20T23:13:00.311Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T23:13:00.325Z] [info] [auth-service] [GET] [/admin/me]: proxy_request 
+[2026-06-20T23:53:15.876Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T23:53:39.924Z] [debug] [api-gateway] [POST] [/api/v1/auth/login]: incoming_request 
+[2026-06-20T23:53:39.931Z] [info] [auth-service] [POST] [/login]: proxy_request 
+[2026-06-20T23:53:52.453Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/login]: incoming_request 
+[2026-06-20T23:53:52.454Z] [info] [auth-service] [POST] [/admin/login]: proxy_request 
+[2026-06-20T23:54:04.440Z] [debug] [api-gateway] [GET] [/api/v1/auth/admin/me]: incoming_request 
+[2026-06-20T23:54:04.450Z] [info] [auth-service] [GET] [/admin/me]: proxy_request 
+[2026-06-24T00:22:34.758Z] [info] [auth-service]: proxy_registered
+[2026-06-24T00:22:34.761Z] [info] [payment-service]: proxy_registered
+[2026-06-24T00:22:34.763Z] [info] [app-merchant-service]: proxy_registered
+[2026-06-24T00:22:34.764Z] [info] [partner-service]: proxy_registered
+[2026-06-24T00:22:34.771Z] [info] [api-gateway]: server_started
+[2026-06-24T01:10:24.538Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace]: incoming_request 
+[2026-06-24T01:10:24.669Z] [info] [auth-service] [POST] [/client/workspace]: proxy_request 
+[2026-06-24T01:11:15.006Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace]: incoming_request 
+[2026-06-24T01:11:15.008Z] [info] [auth-service] [POST] [/client/workspace]: proxy_request 
+[2026-06-24T01:11:23.991Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-06-24T01:11:23.994Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-06-24T01:12:50.240Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-06-24T01:12:50.241Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-06-24T01:13:46.060Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-06-24T01:13:46.062Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-06-24T01:14:14.704Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-06-24T01:14:14.706Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-06-24T01:14:34.269Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-06-24T01:14:34.270Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-06-24T01:14:43.353Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-06-24T01:14:43.355Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-06-24T01:14:57.078Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-06-24T01:14:57.081Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-06-24T01:25:27.427Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace]: incoming_request 
+[2026-06-24T01:25:27.429Z] [info] [auth-service] [GET] [/client/workspace]: proxy_request 
+[2026-06-24T01:25:53.192Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace]: incoming_request 
+[2026-06-24T01:25:53.197Z] [info] [auth-service] [GET] [/client/workspace]: proxy_request 
+[2026-06-24T01:26:44.595Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace]: incoming_request 
+[2026-06-24T01:26:44.598Z] [info] [auth-service] [GET] [/client/workspace]: proxy_request 
+[2026-06-24T01:31:01.976Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace]: incoming_request 
+[2026-06-24T01:31:01.979Z] [info] [auth-service] [GET] [/client/workspace]: proxy_request 
+[2026-06-24T01:34:29.083Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace]: incoming_request 
+[2026-06-24T01:34:29.085Z] [info] [auth-service] [POST] [/client/workspace]: proxy_request 
+[2026-06-24T01:36:06.227Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-06-24T01:36:06.228Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-06-24T01:37:26.315Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-06-24T01:37:26.318Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-06-24T01:37:46.655Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-06-24T01:37:46.656Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-06-24T01:42:24.903Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-06-24T01:42:24.904Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-06-24T01:45:58.756Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-06-24T01:45:58.757Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-01T21:05:29.441Z] [info] [auth-service]: proxy_registered
+[2026-07-01T21:05:29.444Z] [info] [payment-service]: proxy_registered
+[2026-07-01T21:05:29.446Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-01T21:05:29.452Z] [info] [partner-service]: proxy_registered
+[2026-07-01T21:05:29.460Z] [info] [api-gateway]: server_started
+[2026-07-01T21:08:38.089Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace]: incoming_request 
+[2026-07-01T21:08:38.138Z] [info] [auth-service] [POST] [/client/workspace]: proxy_request 
+[2026-07-01T21:10:12.059Z] [info] [auth-service]: proxy_registered
+[2026-07-01T21:10:12.072Z] [info] [payment-service]: proxy_registered
+[2026-07-01T21:10:12.080Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-01T21:10:12.084Z] [info] [partner-service]: proxy_registered
+[2026-07-01T21:10:12.097Z] [info] [api-gateway]: server_started
+[2026-07-01T21:10:21.903Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace]: incoming_request 
+[2026-07-01T21:10:56.990Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace]: incoming_request 
+[2026-07-01T21:11:01.434Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-01T21:11:01.477Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-01T21:11:39.741Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-01T21:11:39.743Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-01T21:11:50.568Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace]: incoming_request 
+[2026-07-01T21:11:50.572Z] [info] [auth-service] [POST] [/client/workspace]: proxy_request 
+[2026-07-01T21:12:44.319Z] [debug] [api-gateway] [GET] [/api/v1/auth/roles]: incoming_request 
+[2026-07-01T21:12:44.320Z] [info] [auth-service] [GET] [/roles]: proxy_request 
+[2026-07-01T21:16:50.239Z] [info] [auth-service]: proxy_registered
+[2026-07-01T21:16:50.244Z] [info] [payment-service]: proxy_registered
+[2026-07-01T21:16:50.246Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-01T21:16:50.247Z] [info] [partner-service]: proxy_registered
+[2026-07-01T21:16:50.254Z] [info] [api-gateway]: server_started
+[2026-07-01T21:17:50.277Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace]: incoming_request 
+[2026-07-01T21:17:50.332Z] [info] [auth-service] [POST] [/client/workspace]: proxy_request 
+[2026-07-01T21:31:46.604Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace]: incoming_request 
+[2026-07-01T21:32:00.374Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh-access]: incoming_request 
+[2026-07-01T21:32:00.381Z] [info] [auth-service] [POST] [/admin/refresh-access]: proxy_request 
+[2026-07-01T21:32:51.800Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh-access]: incoming_request 
+[2026-07-01T21:32:51.802Z] [info] [auth-service] [POST] [/admin/refresh-access]: proxy_request 
+[2026-07-01T21:32:58.902Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace]: incoming_request 
+[2026-07-01T21:32:58.919Z] [info] [auth-service] [POST] [/client/workspace]: proxy_request 
+[2026-07-01T21:35:49.174Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace]: incoming_request 
+[2026-07-01T21:35:49.178Z] [info] [auth-service] [POST] [/client/workspace]: proxy_request 
+[2026-07-01T21:35:58.645Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace]: incoming_request 
+[2026-07-01T21:35:58.647Z] [info] [auth-service] [POST] [/client/workspace]: proxy_request 
+[2026-07-01T21:36:29.396Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace]: incoming_request 
+[2026-07-01T21:36:29.411Z] [info] [auth-service] [POST] [/client/workspace]: proxy_request 
+[2026-07-01T21:37:04.707Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace]: incoming_request 
+[2026-07-01T21:37:04.710Z] [info] [auth-service] [POST] [/client/workspace]: proxy_request 
+[2026-07-01T21:37:17.520Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace]: incoming_request 
+[2026-07-01T21:37:17.539Z] [info] [auth-service] [POST] [/client/workspace]: proxy_request 
+[2026-07-01T22:20:37.987Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/login]: incoming_request 
+[2026-07-01T22:20:38.129Z] [info] [auth-service] [POST] [/admin/login]: proxy_request 
+[2026-07-01T22:21:01.953Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/login]: incoming_request 
+[2026-07-01T22:21:01.955Z] [info] [auth-service] [POST] [/admin/login]: proxy_request 
+[2026-07-01T22:23:01.022Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-01T22:23:01.030Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-01T22:23:55.116Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/register]: incoming_request 
+[2026-07-01T22:23:55.126Z] [info] [auth-service] [POST] [/client/register]: proxy_request 
+[2026-07-01T22:25:00.337Z] [info] [auth-service]: proxy_registered
+[2026-07-01T22:25:00.346Z] [info] [payment-service]: proxy_registered
+[2026-07-01T22:25:00.353Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-01T22:25:00.354Z] [info] [partner-service]: proxy_registered
+[2026-07-01T22:25:00.361Z] [info] [api-gateway]: server_started
+[2026-07-01T22:25:29.247Z] [info] [auth-service]: proxy_registered
+[2026-07-01T22:25:29.250Z] [info] [payment-service]: proxy_registered
+[2026-07-01T22:25:29.251Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-01T22:25:29.253Z] [info] [partner-service]: proxy_registered
+[2026-07-01T22:25:29.258Z] [info] [api-gateway]: server_started
+[2026-07-01T22:28:13.695Z] [info] [auth-service]: proxy_registered
+[2026-07-01T22:28:13.698Z] [info] [payment-service]: proxy_registered
+[2026-07-01T22:28:13.698Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-01T22:28:13.699Z] [info] [partner-service]: proxy_registered
+[2026-07-01T22:28:13.705Z] [info] [api-gateway]: server_started
+[2026-07-01T22:28:32.633Z] [info] [auth-service]: proxy_registered
+[2026-07-01T22:28:32.637Z] [info] [payment-service]: proxy_registered
+[2026-07-01T22:28:32.640Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-01T22:28:32.653Z] [info] [partner-service]: proxy_registered
+[2026-07-01T22:28:32.664Z] [info] [api-gateway]: server_started
+[2026-07-01T22:29:09.339Z] [info] [auth-service]: proxy_registered
+[2026-07-01T22:29:09.343Z] [info] [payment-service]: proxy_registered
+[2026-07-01T22:29:09.345Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-01T22:29:09.346Z] [info] [partner-service]: proxy_registered
+[2026-07-01T22:29:09.351Z] [info] [api-gateway]: server_started
+[2026-07-01T22:29:30.728Z] [info] [auth-service]: proxy_registered
+[2026-07-01T22:29:30.731Z] [info] [payment-service]: proxy_registered
+[2026-07-01T22:29:30.733Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-01T22:29:30.735Z] [info] [partner-service]: proxy_registered
+[2026-07-01T22:29:30.742Z] [info] [api-gateway]: server_started
+[2026-07-01T22:45:13.847Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: incoming_request 
+[2026-07-01T22:45:22.065Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh-access]: incoming_request 
+[2026-07-01T22:45:22.108Z] [info] [auth-service] [POST] [/admin/refresh-access]: proxy_request 
+[2026-07-01T22:45:42.077Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: incoming_request 
+[2026-07-01T22:45:42.094Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-07-01T22:47:23.703Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-01T22:47:23.705Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-01T22:47:59.340Z] [info] [auth-service]: proxy_registered
+[2026-07-01T22:47:59.343Z] [info] [payment-service]: proxy_registered
+[2026-07-01T22:47:59.345Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-01T22:47:59.346Z] [info] [partner-service]: proxy_registered
+[2026-07-01T22:47:59.358Z] [info] [api-gateway]: server_started
+[2026-07-01T22:48:01.932Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-01T22:48:01.983Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-01T22:48:08.490Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: incoming_request 
+[2026-07-01T22:48:08.541Z] [info] [auth-service] [GET] [/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: proxy_request 
+[2026-07-01T22:51:08.551Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: incoming_request 
+[2026-07-01T22:51:08.560Z] [info] [auth-service] [GET] [/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: proxy_request 
+[2026-07-01T22:54:05.666Z] [info] [auth-service]: proxy_registered
+[2026-07-01T22:54:05.669Z] [info] [payment-service]: proxy_registered
+[2026-07-01T22:54:05.673Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-01T22:54:05.674Z] [info] [partner-service]: proxy_registered
+[2026-07-01T22:54:05.682Z] [info] [api-gateway]: server_started
+[2026-07-01T22:54:06.919Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: incoming_request 
+[2026-07-01T22:54:06.984Z] [info] [auth-service] [GET] [/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: proxy_request 
+[2026-07-01T22:54:14.748Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: incoming_request 
+[2026-07-01T22:54:14.758Z] [info] [auth-service] [GET] [/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: proxy_request 
+[2026-07-01T22:54:28.632Z] [info] [auth-service]: proxy_registered
+[2026-07-01T22:54:28.649Z] [info] [payment-service]: proxy_registered
+[2026-07-01T22:54:28.651Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-01T22:54:28.659Z] [info] [partner-service]: proxy_registered
+[2026-07-01T22:54:28.675Z] [info] [api-gateway]: server_started
+[2026-07-01T22:54:35.056Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: incoming_request 
+[2026-07-01T22:54:35.092Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-07-01T22:54:44.985Z] [info] [auth-service]: proxy_registered
+[2026-07-01T22:54:44.995Z] [info] [payment-service]: proxy_registered
+[2026-07-01T22:54:45.023Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-01T22:54:45.025Z] [info] [partner-service]: proxy_registered
+[2026-07-01T22:54:45.034Z] [info] [api-gateway]: server_started
+[2026-07-01T22:54:51.711Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: incoming_request 
+[2026-07-01T22:54:51.771Z] [info] [auth-service] [GET] [/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: proxy_request 
+[2026-07-01T22:54:54.477Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: incoming_request 
+[2026-07-01T22:54:54.485Z] [info] [auth-service] [GET] [/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: proxy_request 
+[2026-07-01T22:54:59.714Z] [info] [auth-service]: proxy_registered
+[2026-07-01T22:54:59.722Z] [info] [payment-service]: proxy_registered
+[2026-07-01T22:54:59.724Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-01T22:54:59.726Z] [info] [partner-service]: proxy_registered
+[2026-07-01T22:54:59.787Z] [info] [api-gateway]: server_started
+[2026-07-01T22:55:41.418Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: incoming_request 
+[2026-07-01T22:55:41.445Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-07-01T22:57:35.302Z] [info] [auth-service]: proxy_registered
+[2026-07-01T22:57:35.304Z] [info] [payment-service]: proxy_registered
+[2026-07-01T22:57:35.305Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-01T22:57:35.306Z] [info] [partner-service]: proxy_registered
+[2026-07-01T22:57:35.311Z] [info] [api-gateway]: server_started
+[2026-07-01T22:57:48.256Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: incoming_request 
+[2026-07-01T22:57:48.282Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-07-01T22:58:13.785Z] [info] [auth-service]: proxy_registered
+[2026-07-01T22:58:13.794Z] [info] [payment-service]: proxy_registered
+[2026-07-01T22:58:13.804Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-01T22:58:13.808Z] [info] [partner-service]: proxy_registered
+[2026-07-01T22:58:13.822Z] [info] [api-gateway]: server_started
+[2026-07-01T22:58:20.573Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: incoming_request 
+[2026-07-01T22:58:20.625Z] [info] [auth-service] [GET] [/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: proxy_request 
+[2026-07-01T22:59:29.275Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace/member]: incoming_request 
+[2026-07-01T22:59:29.288Z] [info] [auth-service] [POST] [/client/workspace/member]: proxy_request 
+[2026-07-01T23:00:09.575Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace/member]: incoming_request 
+[2026-07-01T23:00:09.591Z] [info] [auth-service] [POST] [/client/workspace/member]: proxy_request 
+[2026-07-01T23:00:12.193Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace/member]: incoming_request 
+[2026-07-01T23:00:12.222Z] [info] [auth-service] [POST] [/client/workspace/member]: proxy_request 
+[2026-07-01T23:00:27.525Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace/member]: incoming_request 
+[2026-07-01T23:00:27.543Z] [info] [auth-service] [POST] [/client/workspace/member]: proxy_request 
+[2026-07-01T23:00:32.847Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-01T23:00:32.848Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-01T23:00:38.052Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-01T23:00:38.055Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-01T23:01:29.800Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace/member]: incoming_request 
+[2026-07-01T23:01:29.812Z] [info] [auth-service] [POST] [/client/workspace/member]: proxy_request 
+[2026-07-01T23:02:15.392Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace/member]: incoming_request 
+[2026-07-01T23:02:15.405Z] [info] [auth-service] [POST] [/client/workspace/member]: proxy_request 
+[2026-07-01T23:02:29.410Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace/member]: incoming_request 
+[2026-07-01T23:02:29.420Z] [info] [auth-service] [POST] [/client/workspace/member]: proxy_request 
+[2026-07-01T23:03:03.046Z] [info] [auth-service]: proxy_registered
+[2026-07-01T23:03:03.052Z] [info] [payment-service]: proxy_registered
+[2026-07-01T23:03:03.053Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-01T23:03:03.054Z] [info] [partner-service]: proxy_registered
+[2026-07-01T23:03:03.061Z] [info] [api-gateway]: server_started
+[2026-07-01T23:05:24.534Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-01T23:05:24.579Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-01T23:06:24.124Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-01T23:06:24.127Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-01T23:07:21.364Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-01T23:07:21.366Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-01T23:07:32.977Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: incoming_request 
+[2026-07-01T23:07:32.995Z] [info] [auth-service] [GET] [/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: proxy_request 
+[2026-07-01T23:08:02.478Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace/member]: incoming_request 
+[2026-07-01T23:08:02.507Z] [info] [auth-service] [POST] [/client/workspace/member]: proxy_request 
+[2026-07-01T23:11:04.462Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace/member]: incoming_request 
+[2026-07-01T23:11:04.474Z] [info] [auth-service] [POST] [/client/workspace/member]: proxy_request 
+[2026-07-01T23:11:30.828Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace/member]: incoming_request 
+[2026-07-01T23:11:30.842Z] [info] [auth-service] [POST] [/client/workspace/member]: proxy_request 
+[2026-07-01T23:11:45.576Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace/member]: incoming_request 
+[2026-07-01T23:11:45.584Z] [info] [auth-service] [POST] [/client/workspace/member]: proxy_request 
+[2026-07-01T23:11:55.414Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: incoming_request 
+[2026-07-01T23:11:55.421Z] [info] [auth-service] [GET] [/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: proxy_request 
+[2026-07-01T23:17:03.025Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: incoming_request 
+[2026-07-01T23:17:03.031Z] [info] [auth-service] [GET] [/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: proxy_request 
+[2026-07-01T23:18:24.995Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: incoming_request 
+[2026-07-01T23:18:25.004Z] [info] [auth-service] [GET] [/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: proxy_request 
+[2026-07-01T23:18:52.406Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: incoming_request 
+[2026-07-01T23:18:52.411Z] [info] [auth-service] [GET] [/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: proxy_request 
+[2026-07-01T23:21:14.758Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: incoming_request 
+[2026-07-01T23:21:14.766Z] [info] [auth-service] [GET] [/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: proxy_request 
+[2026-07-01T23:21:52.142Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: incoming_request 
+[2026-07-01T23:21:52.147Z] [info] [auth-service] [GET] [/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: proxy_request 
+[2026-07-01T23:22:30.375Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: incoming_request 
+[2026-07-01T23:22:35.765Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh-access]: incoming_request 
+[2026-07-01T23:22:35.767Z] [info] [auth-service] [POST] [/admin/refresh-access]: proxy_request 
+[2026-07-01T23:22:41.587Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: incoming_request 
+[2026-07-01T23:22:41.605Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-07-01T23:22:53.672Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh-access]: incoming_request 
+[2026-07-01T23:22:53.673Z] [info] [auth-service] [POST] [/admin/refresh-access]: proxy_request 
+[2026-07-01T23:23:04.447Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: incoming_request 
+[2026-07-01T23:23:04.451Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-07-01T23:30:26.564Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh-access]: incoming_request 
+[2026-07-01T23:30:26.566Z] [info] [auth-service] [POST] [/admin/refresh-access]: proxy_request 
+[2026-07-01T23:30:37.536Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: incoming_request 
+[2026-07-01T23:30:37.541Z] [info] [auth-service] [GET] [/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: proxy_request 
+[2026-07-01T23:36:40.307Z] [info] [auth-service]: proxy_registered
+[2026-07-01T23:36:40.315Z] [info] [payment-service]: proxy_registered
+[2026-07-01T23:36:40.317Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-01T23:36:40.318Z] [info] [partner-service]: proxy_registered
+[2026-07-01T23:36:40.323Z] [info] [api-gateway]: server_started

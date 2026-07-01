@@ -1,5 +1,11 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
@@ -7,80 +13,80 @@ datasource db {
 }
 
 model Merchant {
-  id                String              @id @default(uuid())
+  id String @id @default(uuid())
 
-  raisonSociale     String
-  secteurActivite   String
-  adresse           String
+  raisonSociale   String
+  secteurActivite String
+  adresse         String
 
-  statutCompte      MerchantStatus      @default(PENDING)
+  statutCompte MerchantStatus @default(PENDING)
 
-  dateActivation    DateTime?
+  dateActivation DateTime?
 
-  createdAt         DateTime            @default(now())
-  updatedAt         DateTime            @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  demandes          MerchantRequest[]
-  kycProfile        KYCProfile?
+  demandes   MerchantRequest[]
+  kycProfile KYCProfile?
 }
 
 model MerchantRequest {
-  id                      String                    @id @default(uuid())
+  id String @id @default(uuid())
 
-  merchantId              String
-  merchant                Merchant                  @relation(fields: [merchantId], references: [id])
+  merchantId String
+  merchant   Merchant @relation(fields: [merchantId], references: [id])
 
-  statutValidation        ValidationStatus         @default(PENDING)
+  statutValidation ValidationStatus @default(PENDING)
 
-  commentaireValidation   String?
+  commentaireValidation String?
 
-  validatedBy             String?
+  validatedBy String?
 
-  dateValidation          DateTime?
+  dateValidation DateTime?
 
-  createdAt               DateTime                 @default(now())
+  createdAt DateTime @default(now())
 }
 
 model KYCProfile {
-  id                    String                @id @default(uuid())
+  id String @id @default(uuid())
 
-  merchantId            String                @unique
-  merchant              Merchant              @relation(fields: [merchantId], references: [id])
+  merchantId String   @unique
+  merchant   Merchant @relation(fields: [merchantId], references: [id])
 
-  profileType           ProfileType
+  profileType ProfileType
 
-  statutKYC             KYCStatus             @default(PENDING)
+  statutKYC KYCStatus @default(PENDING)
 
-  adresseLegale         String
-  pays                  String
+  adresseLegale String
+  pays          String
 
-  dateSoumission        DateTime?
-  dateValidation        DateTime?
+  dateSoumission DateTime?
+  dateValidation DateTime?
 
-  commentaire           String?
+  commentaire String?
 
-  createdAt             DateTime              @default(now())
+  createdAt DateTime @default(now())
 
-  documents             KYCDocument[]
+  documents KYCDocument[]
 }
 
 model KYCDocument {
-  id                    String              @id @default(uuid())
+  id String @id @default(uuid())
 
-  kycProfileId          String
-  kycProfile            KYCProfile          @relation(fields: [kycProfileId], references: [id])
+  kycProfileId String
+  kycProfile   KYCProfile @relation(fields: [kycProfileId], references: [id])
 
-  typeDocument          DocumentType
+  typeDocument DocumentType
 
-  numeroDocument        String
+  numeroDocument String
 
-  urlDocument           String
+  urlDocument String
 
-  format                String
+  format String
 
-  taille                Int
+  taille Int
 
-  createdAt             DateTime            @default(now())
+  createdAt DateTime @default(now())
 }
 
 enum MerchantStatus {
