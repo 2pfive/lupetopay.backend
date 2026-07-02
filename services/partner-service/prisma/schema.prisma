@@ -12,12 +12,15 @@ datasource db {
   provider = "postgresql"
 }
 
-model Merchant {
+model ProfilMerchant {
   id String @id @default(uuid())
+
+  clientApiId String @unique
 
   raisonSociale   String
   secteurActivite String
   adresse         String
+  pays            String
 
   statutCompte MerchantStatus @default(PENDING)
 
@@ -26,15 +29,31 @@ model Merchant {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  demandes   MerchantRequest[]
-  kycProfile KYCProfile?
+  demandes         DemandeMarchande[]
+  merchantRequests MerchantRequest[]
+  kycProfile       KYCProfile?
+}
+
+model DemandeMarchande {
+  id String @id @default(uuid())
+
+  profilMerchantId String
+  profilMerchant   ProfilMerchant @relation(fields: [profilMerchantId], references: [id])
+
+  statut DemandeStatut @default(INITIEE)
+
+  commentaire String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model MerchantRequest {
   id String @id @default(uuid())
 
   merchantId String
-  merchant   Merchant @relation(fields: [merchantId], references: [id])
+
+  merchant ProfilMerchant @relation(fields: [merchantId], references: [id])
 
   statutValidation ValidationStatus @default(PENDING)
 
@@ -50,8 +69,9 @@ model MerchantRequest {
 model KYCProfile {
   id String @id @default(uuid())
 
-  merchantId String   @unique
-  merchant   Merchant @relation(fields: [merchantId], references: [id])
+  merchantId String @unique
+
+  merchant ProfilMerchant @relation(fields: [merchantId], references: [id])
 
   profileType ProfileType
 
@@ -74,7 +94,8 @@ model KYCDocument {
   id String @id @default(uuid())
 
   kycProfileId String
-  kycProfile   KYCProfile @relation(fields: [kycProfileId], references: [id])
+
+  kycProfile KYCProfile @relation(fields: [kycProfileId], references: [id])
 
   typeDocument DocumentType
 
@@ -106,6 +127,14 @@ enum KYCStatus {
   PENDING
   VALIDATED
   REJECTED
+}
+
+enum DemandeStatut {
+  INITIEE
+  EN_ATTENTE
+  PRESELECTIONNEE
+  RETENUE
+  REJETEE
 }
 
 enum ProfileType {
