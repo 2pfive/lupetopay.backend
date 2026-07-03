@@ -1,5 +1,6 @@
 import { Application, RequestHandler } from "express";
-import { createProxyMiddleware, Options } from "http-proxy-middleware";
+import { createProxyMiddleware } from "http-proxy-middleware";
+import type { Options } from "http-proxy-middleware";
 
 import logger from "./logger";
 import { routeMiddlewares } from ".";

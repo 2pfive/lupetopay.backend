@@ -1,4 +1,4 @@
-import { ProfileType } from "@prisma/client";
+import { ProfileType } from "../generated/prisma/enums";
 
 export interface CreateKYCProfileDTO {
     merchantId: string;

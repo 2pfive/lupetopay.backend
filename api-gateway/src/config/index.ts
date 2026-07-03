@@ -81,7 +81,7 @@ export const routeMiddlewares = [
         path: "/api/v1/auth/client/workspace/:workspace_id",
         middlewares: [
             requireAuth,
-            requirePermissions("workspace:read_one", "workspace_member:rea")
+            requirePermissions("workspace:read_one", "workspace_member:read")
         ]
     },
     {
@@ -90,7 +90,7 @@ export const routeMiddlewares = [
             requireAuth,
             requirePermissions("workspace:read_one", "workspace_member:add")
         ]
-    },
+    }
     ,
     {
         path: "/api/v1/auth/client/workspace/:workspace_id/member/account_id",
@@ -149,9 +149,7 @@ export const routeMiddlewares = [
         middlewares: [requireAuth]
     },
 
-    /**
-     * PARTNER
-     */
+   
     /**
     * Protection lecture partenaires
     */

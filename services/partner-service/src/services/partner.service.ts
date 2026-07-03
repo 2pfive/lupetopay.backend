@@ -1,7 +1,7 @@
 import { prisma } from "../lib/prisma.client";
-import { MerchantStatus } from "@prisma/client";
+import { MerchantStatus } from "../generated/prisma/enums";
 import { CreateProfilMerchantDTO } from "../dto/create-profil-merchant.dto";
-import { KYCStatus, DemandeStatut } from "@prisma/client";
+import { KYCStatus, DemandeStatut } from "../generated/prisma/enums";
 import { CreateKYCProfileDTO } from "../dto/create-kyc-profile.dto";
 import { UploadDocumentDTO } from "../dto/upload-document.dto";
 
