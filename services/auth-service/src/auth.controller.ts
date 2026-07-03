@@ -611,4 +611,28 @@ export class AuthControllers {
             handleApiResponseError(error, res);
         }
     }
+
+
+    async clientExistsController(req: Request, res: Response) {
+        try {
+            const { account_id } = req.params;
+
+            if (!account_id) {
+                throw new AppError("accountId requis", 400);
+            }
+
+            const exists = await AuthService.clientExists(account_id as string);
+
+            return res.status(200).json(
+                createApiResponse(
+                    true,
+                    { exists, account_id },
+                    exists ? "Client trouvé" : "Client non trouvé"
+                )
+            );
+
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
 }

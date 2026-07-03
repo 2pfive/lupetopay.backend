@@ -314,7 +314,7 @@ export class AuthService {
         }
     }
 
-    static async refreshAccessToken(account_id: string, oldToken: string,account_type:"admin"|"client"="client") {
+    static async refreshAccessToken(account_id: string, oldToken: string, account_type: "admin" | "client" = "client") {
         if (!account_id) {
             throw new AppError("account_id requis", 400)
         }
@@ -343,7 +343,7 @@ export class AuthService {
         }
 
         // récupération des permissions
-        const user_permissions = await AuthService.getUserPermissions(account_id,account_type)
+        const user_permissions = await AuthService.getUserPermissions(account_id, account_type)
         // console.log("############# permissions #############",user_permissions);
 
         // générer un nouveau token d'accès
@@ -1048,5 +1048,18 @@ export class AuthService {
         return await prisma.workspace.delete({
             where: { id: workspaceId }
         });
+    }
+
+    static async clientExists(accountId: string): Promise<boolean> {
+        if (!accountId) {
+            throw new AppError("accountId requis", 400);
+        }
+
+        const client = await prisma.clientAccount.findUnique({
+            where: { id: accountId },
+            select: { id: true } // On sélectionne uniquement l'id pour être léger
+        });
+
+        return client !== null;
     }
 }

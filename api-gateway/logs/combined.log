@@ -1127,3 +1127,45 @@
 [2026-07-02T00:33:22.240Z] [info] [auth-service] [DELETE] [/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1/member/83343098-7148-49e2-be13-7781471a5fe6]: proxy_request 
 [2026-07-02T00:33:27.862Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace/member]: incoming_request 
 [2026-07-02T00:33:27.877Z] [info] [auth-service] [POST] [/client/workspace/member]: proxy_request 
+[2026-07-03T04:06:47.157Z] [info] [auth-service]: proxy_registered
+[2026-07-03T04:06:47.170Z] [info] [payment-service]: proxy_registered
+[2026-07-03T04:06:47.175Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-03T04:06:47.178Z] [info] [partner-service]: proxy_registered
+[2026-07-03T04:06:47.205Z] [info] [api-gateway]: server_started
+[2026-07-03T04:14:16.669Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: incoming_request 
+[2026-07-03T04:14:32.223Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-03T04:14:32.267Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-03T04:14:51.251Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: incoming_request 
+[2026-07-03T04:14:51.483Z] [info] [auth-service] [GET] [/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: proxy_request 
+[2026-07-03T04:16:09.812Z] [debug] [api-gateway] [GET] [/api/v1/partner/health]: incoming_request 
+[2026-07-03T04:16:09.813Z] [warn] [api-gateway]: Resource not found: GET /api/v1/partner/health
+[2026-07-03T04:18:14.545Z] [debug] [api-gateway] [GET] [/api/v1/partners/health]: incoming_request 
+[2026-07-03T04:18:14.580Z] [info] [partner-service] [GET] [/health]: proxy_request 
+[2026-07-03T04:34:09.179Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace]: incoming_request 
+[2026-07-03T04:34:16.355Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh-access]: incoming_request 
+[2026-07-03T04:34:16.358Z] [info] [auth-service] [POST] [/admin/refresh-access]: proxy_request 
+[2026-07-03T04:34:24.055Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace]: incoming_request 
+[2026-07-03T04:34:24.110Z] [info] [auth-service] [POST] [/client/workspace]: proxy_request 
+[2026-07-03T04:34:56.973Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/]: incoming_request 
+[2026-07-03T04:34:57.003Z] [info] [auth-service] [GET] [/client/workspace/]: proxy_request 
+[2026-07-03T04:35:02.843Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: incoming_request 
+[2026-07-03T04:35:03.026Z] [info] [auth-service] [GET] [/client/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1]: proxy_request 
+[2026-07-03T04:35:20.514Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace/member]: incoming_request 
+[2026-07-03T04:35:20.673Z] [info] [auth-service] [POST] [/client/workspace/member]: proxy_request 
+[2026-07-03T04:35:35.639Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace/member]: incoming_request 
+[2026-07-03T04:35:35.770Z] [info] [auth-service] [POST] [/client/workspace/member]: proxy_request 
+[2026-07-03T04:36:03.412Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace/member]: incoming_request 
+[2026-07-03T04:36:03.566Z] [info] [auth-service] [POST] [/client/workspace/member]: proxy_request 
+[2026-07-03T04:39:54.064Z] [debug] [api-gateway] [PATCH] [/api/v1/auth/change-password]: incoming_request 
+[2026-07-03T04:39:54.098Z] [info] [auth-service] [PATCH] [/change-password]: proxy_request 
+[2026-07-03T05:45:13.658Z] [info] [auth-service]: proxy_registered
+[2026-07-03T05:45:13.663Z] [info] [payment-service]: proxy_registered
+[2026-07-03T05:45:13.667Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-03T05:45:13.669Z] [info] [partner-service]: proxy_registered
+[2026-07-03T05:45:13.679Z] [info] [api-gateway]: server_started
+[2026-07-03T05:47:37.819Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/verify/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2]: incoming_request 
+[2026-07-03T05:47:37.854Z] [info] [auth-service] [GET] [/client/verify/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2]: proxy_request 
+[2026-07-03T05:48:03.354Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/verify/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a3]: incoming_request 
+[2026-07-03T05:48:03.357Z] [info] [auth-service] [GET] [/client/verify/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a3]: proxy_request 
+[2026-07-03T05:48:11.647Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/verify/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2]: incoming_request 
+[2026-07-03T05:48:11.651Z] [info] [auth-service] [GET] [/client/verify/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2]: proxy_request 

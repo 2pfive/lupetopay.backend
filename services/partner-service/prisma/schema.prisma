@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -12,103 +7,163 @@ datasource db {
   provider = "postgresql"
 }
 
+//
+// ======================================================
+// PARTNER (CLIENT API INTERNE)
+// ======================================================
+//
+
 model ProfilMerchant {
   id String @id @default(uuid())
 
-  clientApiId String @unique
+  client_api_id String @unique
 
-  raisonSociale   String
-  secteurActivite String
-  adresse         String
-  pays            String
+  raison_sociale   String
+  secteur_activite String
+  adresse          String
+  pays             String
 
-  statutCompte MerchantStatus @default(PENDING)
+  statut_compte MerchantStatus @default(PENDING)
 
-  dateActivation DateTime?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  demandes         DemandeMarchande[]
-  merchantRequests MerchantRequest[]
-  kycProfile       KYCProfile?
+  kyc_profile KYCProfile?
+  demandes    DemandeMarchande[]
 }
 
-model DemandeMarchande {
-  id String @id @default(uuid())
-
-  profilMerchantId String
-  profilMerchant   ProfilMerchant @relation(fields: [profilMerchantId], references: [id])
-
-  statut DemandeStatut @default(INITIEE)
-
-  commentaire String?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model MerchantRequest {
-  id String @id @default(uuid())
-
-  merchantId String
-
-  merchant ProfilMerchant @relation(fields: [merchantId], references: [id])
-
-  statutValidation ValidationStatus @default(PENDING)
-
-  commentaireValidation String?
-
-  validatedBy String?
-
-  dateValidation DateTime?
-
-  createdAt DateTime @default(now())
-}
+//
+// ======================================================
+// KYC (CENTRAL BUSINESS LOGIC)
+// ======================================================
+//
 
 model KYCProfile {
   id String @id @default(uuid())
 
-  merchantId String @unique
+  merchant_id String         @unique
+  merchant    ProfilMerchant @relation(fields: [merchant_id], references: [id])
 
-  merchant ProfilMerchant @relation(fields: [merchantId], references: [id])
+  type ProfileType
 
-  profileType ProfileType
+  status KYCStatus @default(PENDING)
 
-  statutKYC KYCStatus @default(PENDING)
+  policy_id String?
+  policy    KycPolicy? @relation(fields: [policy_id], references: [id])
 
-  adresseLegale String
-  pays          String
+  step KYCStep @default(DOCUMENTS)
 
-  dateSoumission DateTime?
-  dateValidation DateTime?
+  retry_count Int @default(0)
 
-  commentaire String?
-
-  createdAt DateTime @default(now())
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
 
   documents KYCDocument[]
+  attempts  KYCAttempt[]
 }
+
+//
+// ======================================================
+// KYC ATTEMPTS (RETRY / HISTORY)
+// ======================================================
+//
+
+model KYCAttempt {
+  id String @id @default(uuid())
+
+  kyc_id      String
+  kyc_profile KYCProfile @relation(fields: [kyc_id], references: [id])
+
+  status AttemptStatus
+
+  error_reason String?
+
+  snapshot Json
+
+  created_at DateTime @default(now())
+}
+
+//
+// ======================================================
+// KYC DOCUMENTS (FLEXIBLE COMME ALPACA STYLE)
+// ======================================================
+//
 
 model KYCDocument {
   id String @id @default(uuid())
 
-  kycProfileId String
+  kyc_id      String
+  kyc_profile KYCProfile @relation(fields: [kyc_id], references: [id])
 
-  kycProfile KYCProfile @relation(fields: [kycProfileId], references: [id])
+  type DocumentType
 
-  typeDocument DocumentType
+  data Json
 
-  numeroDocument String
+  status String?
 
-  urlDocument String
-
-  format String
-
-  taille Int
-
-  createdAt DateTime @default(now())
+  created_at DateTime @default(now())
 }
+
+//
+// ======================================================
+// DEMANDE MARCHANDE (GO PROD FLOW)
+// ======================================================
+//
+
+model DemandeMarchande {
+  id String @id @default(uuid())
+
+  merchant_id String
+  merchant    ProfilMerchant @relation(fields: [merchant_id], references: [id])
+
+  status DemandeStatut @default(INITIEE)
+
+  failure_reason String?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+
+/**
+ */
+model KycPolicy {
+  id String @id @default(uuid())
+
+  type ProfileType
+
+  name        String
+  description String?
+
+  is_active Boolean @default(true)
+
+  created_at DateTime @default(now())
+
+  requirements KycRequirement[]
+  kyc_profiles KYCProfile[]
+}
+
+model KycRequirement {
+  id String @id @default(uuid())
+
+  policy_id String
+  policy    KycPolicy @relation(fields: [policy_id], references: [id])
+
+  document_type DocumentType
+
+  required Boolean @default(true)
+
+  label String
+
+  validation_config Json?
+
+  created_at DateTime @default(now())
+}
+
+//
+// ======================================================
+// ENUMS
+// ======================================================
+//
 
 enum MerchantStatus {
   PENDING
@@ -117,24 +172,18 @@ enum MerchantStatus {
   REJECTED
 }
 
-enum ValidationStatus {
-  PENDING
-  VALIDATED
-  REJECTED
+enum DemandeStatut {
+  INITIEE
+  EN_ATTENTE
+  VALIDEE
+  REJETEE
 }
 
 enum KYCStatus {
   PENDING
+  IN_REVIEW
   VALIDATED
   REJECTED
-}
-
-enum DemandeStatut {
-  INITIEE
-  EN_ATTENTE
-  PRESELECTIONNEE
-  RETENUE
-  REJETEE
 }
 
 enum ProfileType {
@@ -142,9 +191,24 @@ enum ProfileType {
   COMPANY
 }
 
+enum KYCStep {
+  DOCUMENTS
+  IDENTITY
+  RISK_CHECK
+  APPROVAL
+}
+
+enum AttemptStatus {
+  SUCCESS
+  FAILED
+}
+
 enum DocumentType {
-  RCCM
   ID_CARD
-  LICENSE
-  OTHER
+  SELFIE
+  PROOF_OF_ADDRESS
+  RCCM
+  TAX_ID
+  ARTICLES_OF_ASSOCIATION
+  UBO_DECLARATION
 }

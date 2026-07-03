@@ -11,9 +11,9 @@ router.post('/admin/refresh', controller.refreshTokenController)
 router.post("/admin/refresh-access", controller.refreshAccessTokenController)
 router.patch("/admin/status", controller.updateAdminStatusController)
 router.get('/admin/me', controller.getCurrentUser)
-router.get('/admin/workspace',controller.getAllWorkspaces)
-router.get('/admin/workspace/:workspace_id',controller.getWorkspaceById)
-router.delete('/admin/workspace/:workspace_id',controller.deleteWorkspace)
+router.get('/admin/workspace', controller.getAllWorkspaces)
+router.get('/admin/workspace/:workspace_id', controller.getWorkspaceById)
+router.delete('/admin/workspace/:workspace_id', controller.deleteWorkspace)
 
 
 // routes client API
@@ -21,10 +21,11 @@ router.post("/client/register", controller.createClientController)
 router.post("/client/login", controller.loginClientController)
 router.patch("/client/status", controller.updateClientStatusController)
 router.get('/client/me', controller.getCurrentUser)
-router.post('/client/workspace',controller.createWorkspace)
-router.post('/client/workspace/member',controller.addUserToWorkspace)
-router.get('/client/workspace/:workspace_id',controller.getWorkspaceById)
-router.delete('/client/workspace/:workspace_id/member/:account_id',controller.removeUserFromWorkspace)
+router.post('/client/workspace', controller.createWorkspace)
+router.post('/client/workspace/member', controller.addUserToWorkspace)
+router.get('/client/workspace/:workspace_id', controller.getWorkspaceById)
+router.delete('/client/workspace/:workspace_id/member/:account_id', controller.removeUserFromWorkspace)
+router.get('/client/verify/:account_id', controller.clientExistsController)
 
 // gestion des mots de passe (admin/client)
 router.patch("/change-password", controller.changePasswordController);
