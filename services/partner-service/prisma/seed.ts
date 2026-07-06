@@ -1,111 +1,176 @@
 import { prisma } from "../src/lib/prisma.client";
-import { ProfileType } from "../src/generated/prisma/enums";
-import { DocumentType } from "../src/generated/prisma/enums";
+import { ProfileType, DocumentType, RequirementType } from "../src/generated/prisma/enums";
 
 async function main() {
-    console.log("🌱 Seeding KYC system...");
+    console.log("🌱 Seeding KYC system (HYBRID MODEL)...");
 
     // ======================================================
-    // 1. CLEAN (OPTIONNEL EN DEV)
+    // CLEAN DEV
     // ======================================================
     await prisma.kycRequirement.deleteMany();
     await prisma.kycPolicy.deleteMany();
 
     // ======================================================
-    // 2. INDIVIDUAL TEMPLATE
+    // INDIVIDUAL POLICY
     // ======================================================
-    const individualTemplate = await prisma.kycPolicy.create({
+    const individualPolicy = await prisma.kycPolicy.create({
         data: {
-            type: ProfileType.INDIVIDUAL as ProfileType,
-            name: "KYC Individual",
-            description: "KYC for individual clients",
+            type: ProfileType.INDIVIDUAL,
+            name: "KYC Particulier",
+            description: "Vérification des clients particuliers",
+            is_active: true,
+
             requirements: {
                 create: [
+                    // 1. DOCUMENT ONLY
                     {
-                        document_type: DocumentType.ID_CARD as DocumentType,
-                        required: true,
-                        label: "National ID Card",
+                        label: "Pièce d'identité nationale",
+                        type: RequirementType.HYBRID,
+                        is_required: true,
+                        allow_documents: true,
+                        allow_text: false,
+                        allow_json: true,
+                        document_types: [DocumentType.ID_CARD],
                         validation_config: {
                             minAge: 18,
-                            requiredFields: ["number", "name", "dob"],
-                        },
+                            requiredFields: ["number", "name", "dob"]
+                        }
                     },
+
+                    // 2. HYBRID (document + metadata)
                     {
-                        document_type: DocumentType.PROOF_OF_ADDRESS as DocumentType,
-                        required: true,
-                        label: "Proof of Address",
+                        label: "Justificatif de domicile",
+                        type: RequirementType.HYBRID,
+                        is_required: true,
+                        allow_documents: true,
+                        allow_text: true,
+                        allow_json: true,
+                        document_types: [DocumentType.PROOF_OF_ADDRESS],
                         validation_config: {
                             maxAgeDays: 90,
-                        },
+                            acceptedFormats: ["pdf", "jpg", "png"]
+                        }
                     },
+
+                    // 3. DOCUMENT ONLY
                     {
-                        document_type: DocumentType.SELFIE as DocumentType,
-                        required: true,
-                        label: "Selfie for face verification",
+                        label: "Selfie de vérification biométrique",
+                        type: RequirementType.DOCUMENT_ONLY,
+                        is_required: true,
+                        allow_documents: true,
+                        allow_text: false,
+                        allow_json: false,
+                        document_types: [DocumentType.SELFIE],
                         validation_config: {
-                            faceMatch: true,
-                        },
+                            faceMatch: true
+                        }
                     },
-                ],
-            },
-        },
+
+                    // 4. TEXT ONLY (exemple nouveau modèle)
+                    {
+                        label: "Numéro de téléphone vérifié",
+                        type: RequirementType.TEXT_ONLY,
+                        is_required: true,
+                        allow_documents: false,
+                        allow_text: true,
+                        allow_json: false,
+                        validation_config: {
+                            regex: "^\\+?[0-9]{8,15}$"
+                        }
+                    }
+                ]
+            }
+        }
     });
 
     // ======================================================
-    // 3. COMPANY TEMPLATE
+    // COMPANY POLICY
     // ======================================================
-    const companyTemplate = await prisma.kycPolicy.create({
+    const companyPolicy = await prisma.kycPolicy.create({
         data: {
-            type: ProfileType.COMPANY as ProfileType,
-            name: "KYC Company",
-            description: "KYC for corporate/business clients",
+            type: ProfileType.COMPANY,
+            name: "KYC Entreprise",
+            description: "Vérification des entreprises et sociétés",
+            is_active: true,
 
             requirements: {
                 create: [
+                    // 1. DOCUMENT ONLY
                     {
-                        document_type: DocumentType.RCCM as DocumentType,
-                        required: true,
-                        label: "Company Registration (RCCM)",
+                        label: "Registre de commerce (RCCM)",
+                        type: RequirementType.DOCUMENT_ONLY,
+                        is_required: true,
+                        allow_documents: true,
+                        allow_text: false,
+                        allow_json: false,
+                        document_types: [DocumentType.RCCM],
                         validation_config: {
-                            mustBeActive: true,
-                        },
+                            mustBeActive: true
+                        }
                     },
+
+                    // 2. HYBRID
                     {
-                        document_type: DocumentType.TAX_ID as DocumentType,
-                        required: true,
-                        label: "Tax Identification Number",
-                        validation_config: {},
+                        label: "Numéro fiscal entreprise",
+                        type: RequirementType.HYBRID,
+                        is_required: true,
+                        allow_documents: false,
+                        allow_text: true,
+                        allow_json: true,
+                        validation_config: {
+                            format: "alphanumeric",
+                            minLength: 8
+                        }
                     },
+
+                    // 3. DOCUMENT ONLY
                     {
-                        document_type: DocumentType.ARTICLES_OF_ASSOCIATION as DocumentType,
-                        required: true,
-                        label: "Articles of Association",
-                        validation_config: {},
+                        label: "Statuts juridiques",
+                        type: RequirementType.DOCUMENT_ONLY,
+                        is_required: true,
+                        allow_documents: true,
+                        allow_text: false,
+                        allow_json: false,
+                        document_types: [DocumentType.ARTICLES_OF_ASSOCIATION]
                     },
+
+                    // 4. HYBRID (UBO = texte + json structuré)
                     {
-                        document_type: DocumentType.UBO_DECLARATION as DocumentType,
-                        required: true,
-                        label: "Ultimate Beneficial Owners Declaration",
+                        label: "Bénéficiaires effectifs (UBO)",
+                        type: RequirementType.HYBRID,
+                        is_required: true,
+                        allow_documents: false,
+                        allow_text: true,
+                        allow_json: true,
                         validation_config: {
                             minUBO: 1,
-                        },
+                            requiredJsonSchema: {
+                                fields: ["name", "percentage", "nationality"]
+                            }
+                        }
                     },
+
+                    // 5. DOCUMENT ONLY
                     {
-                        document_type: DocumentType.PROOF_OF_ADDRESS as DocumentType,
-                        required: true,
-                        label: "Company Proof of Address",
+                        label: "Justificatif de siège social",
+                        type: RequirementType.DOCUMENT_ONLY,
+                        is_required: true,
+                        allow_documents: true,
+                        allow_text: false,
+                        allow_json: false,
+                        document_types: [DocumentType.PROOF_OF_ADDRESS],
                         validation_config: {
-                            maxAgeDays: 90,
-                        },
-                    },
-                ],
-            },
-        },
+                            maxAgeDays: 90
+                        }
+                    }
+                ]
+            }
+        }
     });
 
-    console.log("✅ KYC Templates created:");
-    console.log(" - INDIVIDUAL:", individualTemplate.id);
-    console.log(" - COMPANY:", companyTemplate.id);
+    console.log("✅ Seed KYC terminé (modèle hybride)");
+    console.log("INDIVIDUAL POLICY:", individualPolicy.id);
+    console.log("COMPANY POLICY:", companyPolicy.id);
 }
 
 main()

@@ -7,5 +7,6 @@ export interface CreateProfilMerchantDTO {
     adresseLegale: string;
     pays: string;
     profileType: ProfileType;
+
 }
 

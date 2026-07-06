@@ -23,13 +23,10 @@ model ProfilMerchant {
   adresse          String
   pays             String
 
-  statut_compte MerchantStatus @default(PENDING)
-
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
   kyc_profile KYCProfile?
-  demandes    DemandeMarchande[]
 }
 
 //
@@ -51,15 +48,14 @@ model KYCProfile {
   policy_id String?
   policy    KycPolicy? @relation(fields: [policy_id], references: [id])
 
-  step KYCStep @default(DOCUMENTS)
-
-  retry_count Int @default(0)
+  step KYCStep @default(DOCUMENT_COLLECTION)
 
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
-  documents KYCDocument[]
-  attempts  KYCAttempt[]
+  attempts                KYCAttempt[]
+  demandeMarchandes       DemandeMarchande[]
+  requirement_submissions KYCRequirementSubmission[]
 }
 
 //
@@ -92,14 +88,11 @@ model KYCAttempt {
 model KYCDocument {
   id String @id @default(uuid())
 
-  kyc_id      String
-  kyc_profile KYCProfile @relation(fields: [kyc_id], references: [id])
+  submission_id String
 
-  type DocumentType
+  submission KYCRequirementSubmission @relation(fields: [submission_id], references: [id])
 
   data Json
-
-  status String?
 
   created_at DateTime @default(now())
 }
@@ -113,15 +106,18 @@ model KYCDocument {
 model DemandeMarchande {
   id String @id @default(uuid())
 
-  merchant_id String
-  merchant    ProfilMerchant @relation(fields: [merchant_id], references: [id])
-
   status DemandeStatut @default(INITIEE)
 
-  failure_reason String?
+  assigned_admin_id String?
 
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
+
+  kyc_id String
+
+  kyc KYCProfile @relation(fields: [kyc_id], references: [id])
+
+  histories DemandeMarchandeHistory[]
 }
 
 /**
@@ -142,19 +138,73 @@ model KycPolicy {
   kyc_profiles KYCProfile[]
 }
 
+// Instance statique des documents requis du KYC
 model KycRequirement {
   id String @id @default(uuid())
 
   policy_id String
   policy    KycPolicy @relation(fields: [policy_id], references: [id])
 
-  document_type DocumentType
-
-  required Boolean @default(true)
-
   label String
 
+  type RequirementType
+
+  is_required Boolean @default(true)
+
+  allow_documents Boolean @default(false)
+  allow_text      Boolean @default(false)
+  allow_json      Boolean @default(false)
+
+  document_types DocumentType[] // optionnel si type = document ou hybride
+
   validation_config Json?
+
+  created_at DateTime @default(now())
+
+  submissions KYCRequirementSubmission[]
+}
+
+// Instance de suivie durant tout le cycle de vie de la soumission d'un document
+model KYCRequirementSubmission {
+  id String @id @default(uuid())
+
+  kyc_id String
+  kyc    KYCProfile @relation(fields: [kyc_id], references: [id])
+
+  requirement_id String
+  requirement    KycRequirement @relation(fields: [requirement_id], references: [id])
+
+  text_value String?
+  json_value Json?
+
+  status RequirementSubmissionStatus @default(PENDING)
+
+  reviewer_comment String?
+  reviewed_by      String?
+  reviewed_at      DateTime?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  documents KYCDocument[]
+
+  @@unique([kyc_id, requirement_id])
+}
+
+model DemandeMarchandeHistory {
+  id String @id @default(uuid())
+
+  demande_id String
+  demande    DemandeMarchande @relation(fields: [demande_id], references: [id], onDelete: Cascade)
+
+  action DemandeAction
+
+  previous_status DemandeStatut?
+  new_status      DemandeStatut
+
+  comment String?
+
+  admin_id String
 
   created_at DateTime @default(now())
 }
@@ -173,10 +223,10 @@ enum MerchantStatus {
 }
 
 enum DemandeStatut {
-  INITIEE
-  EN_ATTENTE
-  VALIDEE
-  REJETEE
+  INITIEE // la demande vient d'être créée.
+  EN_ATTENTE // la demande est acceptée mais attend la fin du KYC.
+  VALIDEE // le KYC est validé, le marchand est accepté.
+  REJETEE // la demande est définitivement refusée.
 }
 
 enum KYCStatus {
@@ -192,10 +242,10 @@ enum ProfileType {
 }
 
 enum KYCStep {
-  DOCUMENTS
-  IDENTITY
-  RISK_CHECK
-  APPROVAL
+  DOCUMENT_COLLECTION
+  DOCUMENT_VERIFICATION
+  COMPLIANCE_REVIEW
+  FINAL_DECISION
 }
 
 enum AttemptStatus {
@@ -211,4 +261,27 @@ enum DocumentType {
   TAX_ID
   ARTICLES_OF_ASSOCIATION
   UBO_DECLARATION
+}
+
+enum DemandeAction {
+  CREATED
+  REVIEW_STARTED
+  REQUEST_APPROVED
+  REQUEST_REJECTED
+  COMMENT_ADDED
+  KYC_REQUESTED
+  KYC_COMPLETED
+}
+
+enum RequirementSubmissionStatus {
+  PENDING
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+enum RequirementType {
+  DOCUMENT_ONLY
+  TEXT_ONLY
+  HYBRID
 }

@@ -2,6 +2,7 @@ import type { ApiResponse } from "../types/index.js";
 import { Request, Response, NextFunction } from "express";
 import chalk from "chalk";
 import crypto from "crypto"
+import { AppError } from "../errorsHandlers/index";
 
 export function createApiResponse<T>(success: boolean,
     data?: T, message?: string,
@@ -68,4 +69,28 @@ export function generateCode(prefix = "", length = 8) {
         .slice(0, length);
 
     return `${prefix}${randomPart}`;
+}
+
+export const handleApiResponseError = (error: any, res: Response) => {
+    logger.error(JSON.stringify(error))
+    if (error instanceof AppError) {
+
+        return res.status(error.statusCode).json(
+            createApiResponse(
+                false,
+                null,
+                error.message,
+                undefined,
+                error.name
+            )
+        );
+    }
+
+    return res.status(500).json(
+        createApiResponse(
+            false,
+            null,
+            "Internal server error"
+        )
+    );
 }

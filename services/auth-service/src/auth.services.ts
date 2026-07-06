@@ -1057,9 +1057,20 @@ export class AuthService {
 
         const client = await prisma.clientAccount.findUnique({
             where: { id: accountId },
-            select: { id: true } // On sélectionne uniquement l'id pour être léger
+            select: { id: true }
         });
 
         return client !== null;
+    }
+    
+    static async adminExists(accountId: string): Promise<boolean> {
+        if (!accountId) throw new AppError("accountId requis", 400);
+
+        const admin = await prisma.adminAccount.findUnique({
+            where: { id: accountId },
+            select: { id: true }
+        })
+
+        return admin !== null
     }
 }

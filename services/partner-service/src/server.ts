@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import path from "path";
+import { extractUser } from "@app/shared";
 
 import partnerRoutes from "./routes/partner.routes";
 dotenv.config();
@@ -14,6 +15,8 @@ app.use("/uploads", express.static(
     path.join(__dirname, "../uploads")
 )
 );
+
+app.use(extractUser)
 
 app.get("/health", (_, res) => {
     res.status(200).json({
@@ -28,7 +31,7 @@ app.get("/health", (_, res) => {
 |--------------------------------------------------------------------------
 */
 
-app.use("/partners", partnerRoutes);
+app.use(partnerRoutes);
 
 const PORT = process.env.PORT || 3400;
 
