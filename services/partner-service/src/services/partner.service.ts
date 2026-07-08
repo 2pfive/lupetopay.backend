@@ -258,10 +258,11 @@ export class PartnerService {
 
                         requirement_submissions: {
                             include: {
+                                requirement: true,
                                 documents: {
                                     orderBy: {
                                         created_at: "desc"
-                                    }
+                                    },
                                 }
                             }
                         },
@@ -295,6 +296,19 @@ export class PartnerService {
             account_id: merchant.client_api_id,
             merchant_id: merchant.id,
             ...merchant,
+            kyc_profile: {
+                ...merchant.kyc_profile,
+                requirement_submissions:
+                    merchant.kyc_profile.requirement_submissions.map(submission => ({
+                        id: submission.id,
+                        requirement_id: submission.requirement_id,
+                        label: submission.requirement.label,
+                        status: submission.status,
+                        text_value: submission.text_value,
+                        json_value: submission.json_value,
+                        documents: submission.documents
+                    }))
+            },
             client_api_id: undefined,
             id: undefined
         };
@@ -303,7 +317,7 @@ export class PartnerService {
     static async submitKYC(account_id: string, kyc_dto: KycSubmissionDto[]) {
         if (!account_id) throw new AppError('account_id requis', 400)
         if (kyc_dto.length == 0) throw new AppError('none requirement kyc provided', 400)
-            
+
         return prisma.$transaction(async (tx) => {
 
             // récupérer le KYC

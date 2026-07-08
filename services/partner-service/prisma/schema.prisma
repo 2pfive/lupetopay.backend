@@ -236,6 +236,7 @@ enum DemandeStatut {
 enum KYCStatus {
   PENDING
   IN_REVIEW
+  ACTION_REQUIRED
   VALIDATED
   REJECTED
 }

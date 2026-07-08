@@ -1493,3 +1493,22 @@
 [2026-07-08T10:50:05.777Z] [info] [partner-service] [GET] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/onboarding]: proxy_request 
 [2026-07-08T10:59:23.153Z] [debug] [api-gateway] [GET] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/onboarding]: incoming_request 
 [2026-07-08T10:59:23.187Z] [info] [partner-service] [GET] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/onboarding]: proxy_request 
+[2026-07-08T11:36:51.432Z] [debug] [api-gateway] [GET] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/onboarding]: incoming_request 
+[2026-07-08T11:37:00.071Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-08T11:37:00.096Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-08T11:37:11.207Z] [debug] [api-gateway] [GET] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/onboarding]: incoming_request 
+[2026-07-08T11:37:11.248Z] [info] [partner-service] [GET] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/onboarding]: proxy_request 
+[2026-07-08T12:07:05.109Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace]: incoming_request 
+[2026-07-08T12:10:24.850Z] [debug] [api-gateway] [POST] [/api/v1%7D/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-08T12:10:24.972Z] [warn] [api-gateway]: Resource not found: POST /api/v1%7D/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc
+[2026-07-08T12:11:10.849Z] [debug] [api-gateway] [POST] [/api/v1%7D/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-08T12:11:10.850Z] [warn] [api-gateway]: Resource not found: POST /api/v1%7D/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc
+[2026-07-08T12:40:49.653Z] [debug] [api-gateway] [GET] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/onboarding]: incoming_request 
+[2026-07-08T12:42:02.702Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-08T12:42:02.969Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-08T12:42:17.424Z] [debug] [api-gateway] [GET] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/onboarding]: incoming_request 
+[2026-07-08T12:42:17.555Z] [info] [partner-service] [GET] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/onboarding]: proxy_request 
+[2026-07-08T16:51:56.131Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-08T16:51:56.467Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-08T16:52:10.100Z] [debug] [api-gateway] [GET] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/onboarding]: incoming_request 
+[2026-07-08T16:52:10.201Z] [info] [partner-service] [GET] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/onboarding]: proxy_request 
