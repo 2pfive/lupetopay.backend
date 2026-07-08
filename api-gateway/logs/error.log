@@ -30,3 +30,15 @@
 [2026-07-01T22:57:48.282Z] [error] [api-gateway]: Unhandled error Permission refusée
 [2026-07-01T23:22:41.605Z] [error] [api-gateway]: Unhandled error Permission refusée
 [2026-07-01T23:23:04.451Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-07-07T12:59:02.225Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-07-07T12:59:02.227Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-07-07T12:59:40.525Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-07-07T12:59:40.525Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-07-07T12:59:46.682Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-07-07T12:59:46.683Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-07-07T12:59:48.430Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-07-07T12:59:48.430Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-07-07T12:59:49.983Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-07-07T12:59:49.984Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-07-07T14:02:12.918Z] [error] [api-gateway]: [partner-service] Proxy error: "ECONNREFUSED"
+[2026-07-07T14:02:12.919Z] [error] [api-gateway]: [partner-service] Proxy error: 

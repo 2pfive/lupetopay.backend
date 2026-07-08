@@ -1,10 +1,12 @@
 import multer from "multer";
 import path from "path";
 
+export const uploadsDir = path.join(__dirname, "../../uploads");
+
 const storage = multer.diskStorage({
 
     destination: (_req, _file, cb) => {
-        cb(null, "uploads/");
+        cb(null, uploadsDir);
     },
 
     filename: (_req, file, cb) => {

@@ -5,7 +5,9 @@ import { CreateProfilMerchantDTO } from "../dto/create-profil-merchant.dto";
 import { CreateKYCProfileDTO } from "../dto/create-kyc-profile.dto";
 import { UploadDocumentDTO } from "../dto/upload-document.dto";
 import { AppError, handleApiResponseError } from "@app/shared";
-
+import { KycSubmissionDto } from "../dto/submission-kyc.dto";
+import { DocumentType } from "../generated/prisma/enums";
+import { json, text } from "node:stream/consumers";
 
 
 export class PartnerController {
@@ -83,50 +85,97 @@ export class PartnerController {
     }
 
     async submitKYC(req: Request, res: Response) {
-
         try {
+            // if (!req.user) throw new AppError('Non authentifié', 401);
+            // const account_id = req.user.account_id;
 
-            if (!req.user) throw new AppError('Non authentifé', 401)
+            /**
+             * 1. Structure initiale FIXE basée sur DocumentType
+             */
+            console.log('=== REQUÊTE REÇUE ===');
+            console.log('Headers content-type:', req.headers['content-type']);
+            console.log('req.body:', JSON.stringify(req.body, null, 2));
+            console.log('req.files:', req.files);
 
-            const account_id = req.user.account_id;
+            const payloadMap: Record<DocumentType, KycSubmissionDto> =
+                Object.values(DocumentType).reduce((acc, type) => {
+                    acc[type] = {
+                        requirement_id: type,
+                        text: "",
+                        json: {},
+                        documents: []
+                    };
+                    return acc;
+                }, {} as Record<DocumentType, KycSubmissionDto>);
 
-            const files = req.files as Express.Multer.File[];
+            /**
+             * 2. Remplissage avec les valeurs text/json si disponibles
+             */
+            // ✅ AJOUTER CETTE VÉRIFICATION
+            if (req.body && req.body.values) {
+                try {
+                    const values = typeof req.body.values === 'string'
+                        ? JSON.parse(req.body.values)
+                        : req.body.values;
 
-            const requirements = JSON.parse(req.body.requirements);
-            const payload = requirements.map((item: any) => {
+                    for (const [type, value] of Object.entries(values)) {
+                        const docType = type as DocumentType;
+                        if (payloadMap[docType]) {
+                            payloadMap[docType] = {
+                                ...payloadMap[docType],
+                                text: (value as any)?.text || payloadMap[docType].text,
+                                json: (value as any)?.json || payloadMap[docType].json
+                            };
+                        }
+                    }
+                } catch (error) {
+                    console.error('Erreur lors du parsing de values:', error);
+                }
+            }
 
-                const attachedFiles = files
-                    .filter(file =>
-                        file.fieldname === item.requirement_id
-                    )
-                    .map(file => ({
-                        originalName: file.originalname,
+            /**
+             * 3. Remplissage avec les fichiers si disponibles
+             */
+            const files = (req.files as Express.Multer.File[]) ?? [];
+
+            for (const file of files) {
+                const docType = file.fieldname as DocumentType;
+
+                if (payloadMap[docType]) {
+                    payloadMap[docType].documents.push({
+                        originalname: file.originalname,
                         filename: file.filename,
                         path: file.path,
-                        mimeType: file.mimetype,
+                        mimetype: file.mimetype,
                         size: file.size
-                    }));
+                    });
+                } else {
+                    console.warn(`Type de document non reconnu: ${file.fieldname}`);
+                }
+            }
 
-                return {
-                    requirement_id: item.requirement_id,
-                    text: item.text,
-                    json: item.json,
-                    documents: attachedFiles
-                };
+            /**
+             * 4. Construction du payload final
+             */
+            const payload = Object.entries(payloadMap).map(([documentType, item]) => ({
+                document_type: documentType,
+                requirement_id: item.requirement_id,
+                text: item.text || "",
+                json: item.json || {},
+                documents: item.documents || []
+            }));
 
-            });
+            console.log('Payload envoyé:', JSON.stringify(payload, null, 2));
 
-            const result = await PartnerService.submitKYC(
-                account_id,
-                payload
-            );
             res.status(201).json(createApiResponse({
-                success:true,
-                message:"soumission kyc effectuée avec succès",
-                data:result
-            }))
+                success: true,
+                message: "Soumission KYC effectuée avec succès",
+                data: payload
+            }));
+
         } catch (error: any) {
-            handleApiResponseError(error,res)
+            console.error('Erreur dans submitKYC:', error);
+            handleApiResponseError(error, res);
         }
     }
 }

@@ -1347,3 +1347,133 @@
 [2026-07-06T23:31:53.324Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
 [2026-07-06T23:32:46.239Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
 [2026-07-06T23:32:47.563Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T09:01:49.612Z] [info] [auth-service]: proxy_registered
+[2026-07-07T09:01:49.615Z] [info] [payment-service]: proxy_registered
+[2026-07-07T09:01:49.618Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-07T09:01:49.620Z] [info] [partner-service]: proxy_registered
+[2026-07-07T09:01:49.628Z] [info] [api-gateway]: server_started
+[2026-07-07T12:59:02.116Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-07T12:59:02.208Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-07T12:59:02.225Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-07-07T12:59:02.227Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-07-07T12:59:40.519Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-07T12:59:40.522Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-07T12:59:40.525Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-07-07T12:59:40.525Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-07-07T12:59:46.675Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-07T12:59:46.677Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-07T12:59:46.682Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-07-07T12:59:46.683Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-07-07T12:59:48.425Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-07T12:59:48.427Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-07T12:59:48.430Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-07-07T12:59:48.430Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-07-07T12:59:49.977Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-07T12:59:49.978Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-07T12:59:49.983Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-07-07T12:59:49.984Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-07-07T13:00:34.578Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-07T13:00:34.580Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-07T13:01:05.693Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T13:01:05.858Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T13:01:58.206Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T13:01:58.279Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T13:10:46.257Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T13:10:46.325Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T13:13:52.875Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T13:13:52.911Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T13:13:57.919Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T13:13:57.970Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T13:20:58.366Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T13:21:11.187Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-07T13:21:11.190Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-07T13:21:36.960Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T13:21:37.002Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T13:21:55.536Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T13:21:55.576Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T13:23:44.095Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T13:23:44.121Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T13:25:20.438Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T13:25:20.478Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T13:25:44.824Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T13:25:44.850Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T13:36:20.498Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T13:36:39.150Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-07T13:36:39.151Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-07T13:36:50.820Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T13:36:50.849Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T13:37:51.502Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T13:37:51.527Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T13:48:12.934Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T13:48:12.963Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T13:50:26.102Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T13:50:26.191Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T13:51:27.754Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T13:51:27.804Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T13:51:53.340Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T13:52:01.835Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-07T13:52:01.837Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-07T13:52:17.522Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T13:52:17.561Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T13:52:34.228Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T13:52:34.256Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T13:53:33.995Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T13:53:34.023Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T13:54:19.757Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T13:54:19.795Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T14:02:12.698Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T14:02:12.818Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T14:02:12.918Z] [error] [api-gateway]: [partner-service] Proxy error: "ECONNREFUSED"
+[2026-07-07T14:02:12.919Z] [error] [api-gateway]: [partner-service] Proxy error: 
+[2026-07-07T14:02:20.815Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T14:02:20.867Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T14:06:24.573Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T14:06:24.611Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T14:09:15.481Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T14:12:55.880Z] [info] [auth-service]: proxy_registered
+[2026-07-07T14:12:55.888Z] [info] [payment-service]: proxy_registered
+[2026-07-07T14:12:55.894Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-07T14:12:55.895Z] [info] [partner-service]: proxy_registered
+[2026-07-07T14:12:55.903Z] [info] [api-gateway]: server_started
+[2026-07-07T14:13:04.021Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T14:13:04.088Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T14:13:12.691Z] [info] [auth-service]: proxy_registered
+[2026-07-07T14:13:12.695Z] [info] [payment-service]: proxy_registered
+[2026-07-07T14:13:12.697Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-07T14:13:12.699Z] [info] [partner-service]: proxy_registered
+[2026-07-07T14:13:12.708Z] [info] [api-gateway]: server_started
+[2026-07-07T14:13:20.439Z] [info] [auth-service]: proxy_registered
+[2026-07-07T14:13:20.445Z] [info] [payment-service]: proxy_registered
+[2026-07-07T14:13:20.446Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-07T14:13:20.448Z] [info] [partner-service]: proxy_registered
+[2026-07-07T14:13:20.457Z] [info] [api-gateway]: server_started
+[2026-07-07T14:13:28.701Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T14:13:44.303Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-07T14:13:44.352Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-07T14:14:01.450Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T14:14:01.527Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T14:19:57.715Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T14:19:57.738Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T14:22:54.179Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T14:22:54.208Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T14:27:08.207Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T14:27:08.271Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T14:27:39.846Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T14:27:39.872Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T15:49:07.078Z] [info] [auth-service]: proxy_registered
+[2026-07-07T15:49:07.084Z] [info] [payment-service]: proxy_registered
+[2026-07-07T15:49:07.086Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-07T15:49:07.089Z] [info] [partner-service]: proxy_registered
+[2026-07-07T15:49:07.096Z] [info] [api-gateway]: server_started
+[2026-07-07T15:52:15.840Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-07T15:52:15.884Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-07T15:52:25.250Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T15:52:25.331Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T16:00:18.930Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T16:00:18.970Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T16:02:11.256Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T16:02:11.328Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T16:03:30.729Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T16:03:30.775Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 
+[2026-07-07T16:03:56.429Z] [debug] [api-gateway] [POST] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: incoming_request 
+[2026-07-07T16:03:56.470Z] [info] [partner-service] [POST] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/kyc]: proxy_request 

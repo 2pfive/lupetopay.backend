@@ -156,8 +156,7 @@ export const routeMiddlewares = [
     {
         path: "/api/v1/partners",
         middlewares: [
-            requireAuth,
-            requireRoles("super_admin")
+            requireAuth
         ]
     },
 

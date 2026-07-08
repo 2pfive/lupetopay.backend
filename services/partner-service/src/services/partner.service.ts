@@ -303,7 +303,7 @@ export class PartnerService {
     static async submitKYC(account_id: string, kyc_dto: KycSubmissionDto[]) {
         if (!account_id) throw new AppError('account_id requis', 400)
         if (kyc_dto.length == 0) throw new AppError('none requirement kyc provided', 400)
-
+            
         return prisma.$transaction(async (tx) => {
 
             // récupérer le KYC
@@ -331,7 +331,7 @@ export class PartnerService {
 
             // traitement des soumissions
             for (const dto of kyc_dto) {
-                const requirement = requirements.find(r => r.id == dto.requirement_id)
+                const requirement = requirements.find(r => r.label == dto.requirement_id)
 
                 if (!requirement) {
                     throw new AppError(`Requirement invalide: ${dto.requirement_id}`, 400);
