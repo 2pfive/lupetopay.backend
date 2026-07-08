@@ -1,7 +1,7 @@
 import { prisma } from "../lib/prisma.client";
 import { AppError } from "@app/shared";
 import { CreateProfilMerchantDTO } from "../dto/create-profil-merchant.dto";
-import { DemandeStatut } from "../generated/prisma/enums";
+import { DemandeStatut, DocumentType } from "../generated/prisma/enums";
 import { ReviewMerchantRequestDTO } from "../dto/review-merchant-request.dto";
 import axios from "axios";
 import { config } from "../lib/config";
@@ -329,18 +329,23 @@ export class PartnerService {
 
             const requirements = kyc.policy?.requirements || []
 
+            const results = [];
+
             // traitement des soumissions
             for (const dto of kyc_dto) {
-                const requirement = requirements.find(r => r.label == dto.requirement_id)
+                const requirement = requirements.find(r =>
+                    r.document_types.includes(dto.requirement_id as DocumentType) ||
+                    r.code === dto.requirement_id
+                )
 
                 if (!requirement) {
                     throw new AppError(`Requirement invalide: ${dto.requirement_id}`, 400);
                 }
 
                 // validation du type de contenu
-                const hasText = dto.text !== undefined
-                const hasJson = dto.json !== undefined
-                const hasDocs = dto.documents?.length;
+                const hasText = !!dto.text
+                const hasJson = !!dto.json && Object.keys(dto.json).length > 0
+                const hasDocs = !!dto.documents?.length;
 
                 if (!hasText && !hasJson && !hasDocs) {
                     throw new AppError(
@@ -390,20 +395,21 @@ export class PartnerService {
                     );
                 }
 
-                await tx.kYCProfile.update({
-                    where: { id: kyc.id },
-                    data: {
-                        step: "DOCUMENT_VERIFICATION",
-                        status: "IN_REVIEW"
-                    }
-                });
-
-                return {
-                    kyc,
-                    submission
-                }
+                results.push(submission);
             }
 
+            await tx.kYCProfile.update({
+                where: { id: kyc.id },
+                data: {
+                    step: "DOCUMENT_VERIFICATION",
+                    status: "IN_REVIEW"
+                }
+            });
+
+            return {
+                kyc,
+                submissions: results
+            }
         })
     }
 }

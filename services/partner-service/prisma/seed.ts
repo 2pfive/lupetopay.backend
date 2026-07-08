@@ -69,6 +69,7 @@ async function main() {
                     // 4. TEXT ONLY (exemple nouveau modèle)
                     {
                         label: "Numéro de téléphone vérifié",
+                        code: "PHONE_NUMBER",
                         type: RequirementType.TEXT_ONLY,
                         is_required: true,
                         allow_documents: false,

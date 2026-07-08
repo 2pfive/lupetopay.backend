@@ -86,40 +86,42 @@ export class PartnerController {
 
     async submitKYC(req: Request, res: Response) {
         try {
-            // if (!req.user) throw new AppError('Non authentifié', 401);
-            // const account_id = req.user.account_id;
+            const { account_id } = req.params;
+            if (!account_id) throw new AppError("account_id requis", 400);
 
             /**
-             * 1. Structure initiale FIXE basée sur DocumentType
+             * 1. Structure initiale FIXE basée sur DocumentType,
+             * complétée par les codes de requirements sans document_types
+             * (ex: requirements TEXT_ONLY comme le numéro de téléphone)
              */
-            console.log('=== REQUÊTE REÇUE ===');
-            console.log('Headers content-type:', req.headers['content-type']);
-            console.log('req.body:', JSON.stringify(req.body, null, 2));
-            console.log('req.files:', req.files);
+            const CUSTOM_REQUIREMENT_CODES = ["PHONE_NUMBER"] as const;
 
-            const payloadMap: Record<DocumentType, KycSubmissionDto> =
-                Object.values(DocumentType).reduce((acc, type) => {
-                    acc[type] = {
-                        requirement_id: type,
+            const payloadMap: Record<string, KycSubmissionDto> =
+                [...Object.values(DocumentType), ...CUSTOM_REQUIREMENT_CODES].reduce((acc, key) => {
+                    acc[key] = {
+                        requirement_id: key,
                         text: "",
                         json: {},
                         documents: []
                     };
                     return acc;
-                }, {} as Record<DocumentType, KycSubmissionDto>);
-
+                }, {} as Record<string, KycSubmissionDto>);
+            
+            console.log("payload map",payloadMap);
+            
             /**
              * 2. Remplissage avec les valeurs text/json si disponibles
              */
-            // ✅ AJOUTER CETTE VÉRIFICATION
+            // AJOUTER CETTE VÉRIFICATION
             if (req.body && req.body.values) {
                 try {
                     const values = typeof req.body.values === 'string'
                         ? JSON.parse(req.body.values)
                         : req.body.values;
-
+                    console.log("values 👀👀👀👀👀",values);
+                    
                     for (const [type, value] of Object.entries(values)) {
-                        const docType = type as DocumentType;
+                        const docType = type;
                         if (payloadMap[docType]) {
                             payloadMap[docType] = {
                                 ...payloadMap[docType],
@@ -139,10 +141,11 @@ export class PartnerController {
             const files = (req.files as Express.Multer.File[]) ?? [];
 
             for (const file of files) {
-                const docType = file.fieldname as DocumentType;
+                const docType = file.fieldname;
+                const entry = payloadMap[docType];
 
-                if (payloadMap[docType]) {
-                    payloadMap[docType].documents.push({
+                if (entry) {
+                    entry.documents?.push({
                         originalname: file.originalname,
                         filename: file.filename,
                         path: file.path,
@@ -157,24 +160,35 @@ export class PartnerController {
             /**
              * 4. Construction du payload final
              */
-            const payload = Object.entries(payloadMap).map(([documentType, item]) => ({
-                document_type: documentType,
-                requirement_id: item.requirement_id,
-                text: item.text || "",
-                json: item.json || {},
-                documents: item.documents || []
-            }));
+            const payload = Object.entries(payloadMap)
+                .map(([documentType, item]) => ({
+                    document_type: documentType,
+                    requirement_id: item.requirement_id,
+                    text: item.text || "",
+                    json: item.json || {},
+                    documents: item.documents || []
+                }))
+                // ne soumettre que les exigences réellement renseignées
+                // (texte, json ou documents), sinon la validation de policy
+                // rejette les types non applicables au profil du marchand
+                .filter(item =>
+                    item.text ||
+                    Object.keys(item.json).length > 0 ||
+                    item.documents.length > 0
+                );
 
-            console.log('Payload envoyé:', JSON.stringify(payload, null, 2));
+            console.log("payload",payload);
+            
+            const result = await PartnerService.submitKYC(account_id as string, payload);
 
             res.status(201).json(createApiResponse({
                 success: true,
                 message: "Soumission KYC effectuée avec succès",
-                data: payload
+                data: result
             }));
 
         } catch (error: any) {
-            console.error('Erreur dans submitKYC:', error);
+            // console.error('Erreur dans submitKYC:', error);
             handleApiResponseError(error, res);
         }
     }

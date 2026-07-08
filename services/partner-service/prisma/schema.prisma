@@ -147,6 +147,10 @@ model KycRequirement {
 
   label String
 
+  // Identifiant stable indépendant de DocumentType, utilisé pour matcher
+  // les requirements TEXT_ONLY/HYBRID sans document_types (ex: "PHONE_NUMBER")
+  code String? @unique
+
   type RequirementType
 
   is_required Boolean @default(true)
