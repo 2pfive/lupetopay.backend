@@ -1,11 +1,13 @@
 import { prisma } from "../lib/prisma.client";
 import { AppError } from "@app/shared";
 import { CreateProfilMerchantDTO } from "../dto/create-profil-merchant.dto";
-import { DemandeStatut, DocumentType } from "../generated/prisma/enums";
+import { DemandeStatut, DocumentType, RequirementSubmissionStatus, KYCStatus, KYCStep } from "../generated/prisma/enums";
 import { ReviewMerchantRequestDTO } from "../dto/review-merchant-request.dto";
 import axios from "axios";
 import { config } from "../lib/config";
 import { KycSubmissionDto } from "../dto/submission-kyc.dto";
+import { computeKycProfileStatus, computeKycStep } from "../utils/kyc-status.util";
+import { snapshotKycAttempt } from "../utils/kyc-attempt.util";
 
 // Classe de validation
 class CreateProfilMerchantValidator {
@@ -227,6 +229,91 @@ export class PartnerService {
         });
     }
 
+    /**
+     * Décision finale et définitive sur la demande marchande (go/no-go prod).
+     * VALIDEE n'est autorisé que si le dossier KYC est déjà VALIDATED ;
+     * REJETEE clôture aussi le dossier KYC pour rester cohérent.
+     */
+    static async finalizeMerchantRequest(dto: ReviewMerchantRequestDTO) {
+        if (!dto.demande_id) throw new AppError("demande_id requis", 400)
+        if (!dto.status) throw new AppError("nouveau statut de la demande requis", 400)
+        if (!dto.admin_id) throw new AppError("admin_id requis", 400)
+
+        if (dto.status !== DemandeStatut.VALIDEE && dto.status !== DemandeStatut.REJETEE) {
+            throw new AppError("status doit être VALIDEE ou REJETEE", 400);
+        }
+
+        return prisma.$transaction(async (tx) => {
+
+            const request = await tx.demandeMarchande.findUnique({
+                where: {
+                    id: dto.demande_id
+                },
+                include: {
+                    kyc: true
+                }
+            });
+
+            if (!request) {
+                throw new AppError("Demande introuvable.", 404);
+            }
+
+            if (request.status !== DemandeStatut.EN_ATTENTE) {
+                throw new AppError(
+                    "Cette demande n'est pas en attente de décision finale.",
+                    409
+                );
+            }
+
+            if (dto.status === DemandeStatut.VALIDEE && request.kyc.status !== KYCStatus.VALIDATED) {
+                throw new AppError(
+                    "Le dossier KYC doit être validé avant d'accepter définitivement cette demande.",
+                    409
+                );
+            }
+
+            const previousStatus = request.status;
+
+            const updatedRequest = await tx.demandeMarchande.update({
+                where: {
+                    id: dto.demande_id
+                },
+                data: {
+                    status: dto.status,
+                }
+            });
+
+            //Historique de la demande
+
+            await tx.demandeMarchandeHistory.create({
+                data: {
+                    demande_id: request.id,
+                    admin_id: dto.admin_id,
+                    action:
+                        dto.status === DemandeStatut.REJETEE ? "REQUEST_REJECTED" : "KYC_COMPLETED",
+                    previous_status: previousStatus,
+                    new_status: dto.status,
+                    comment: dto.comment
+                }
+            })
+
+            // rejet définitif de la demande => clôture cohérente du dossier KYC (règle 9)
+            if (dto.status === DemandeStatut.REJETEE && request.kyc.status !== KYCStatus.REJECTED) {
+                await tx.kYCProfile.update({
+                    where: {
+                        id: request.kyc_id
+                    },
+                    data: {
+                        status: KYCStatus.REJECTED,
+                        step: KYCStep.FINAL_DECISION
+                    }
+                });
+            }
+
+            return updatedRequest;
+        });
+    }
+
     static async getMerchantOnboarding(clientApiId: string) {
 
         if (!clientApiId) {
@@ -314,6 +401,43 @@ export class PartnerService {
         };
     }
 
+    /**
+     * Historique complet des tentatives de soumission d'un client API
+     * (KYCAttempt), du plus récent au plus ancien.
+     */
+    static async getKycAttempts(clientApiId: string) {
+        if (!clientApiId) {
+            throw new AppError("clientApiId requis", 400);
+        }
+
+        const merchant = await prisma.profilMerchant.findUnique({
+            where: { client_api_id: clientApiId },
+            include: {
+                kyc_profile: {
+                    include: {
+                        attempts: {
+                            orderBy: { created_at: "desc" }
+                        }
+                    }
+                }
+            }
+        });
+
+        if (!merchant) {
+            throw new AppError("Profil marchand introuvable.", 404);
+        }
+
+        if (!merchant.kyc_profile) {
+            throw new AppError("Dossier KYC introuvable.", 404);
+        }
+
+        return {
+            account_id: merchant.client_api_id,
+            kyc_id: merchant.kyc_profile.id,
+            attempts: merchant.kyc_profile.attempts
+        };
+    }
+
     static async submitKYC(account_id: string, kyc_dto: KycSubmissionDto[]) {
         if (!account_id) throw new AppError('account_id requis', 400)
         if (kyc_dto.length == 0) throw new AppError('none requirement kyc provided', 400)
@@ -373,7 +497,35 @@ export class PartnerService {
                 if (hasJson && !requirement.allow_json) throw new AppError(`${requirement.label} n'accepte pas de JSON`, 400)
                 if (hasDocs && !requirement.allow_documents) throw new AppError(`${requirement.label} n'accepte pas de pièces jointes`, 400)
 
-                // upsert 
+                const existing = await tx.kYCRequirementSubmission.findUnique({
+                    where: {
+                        kyc_id_requirement_id: {
+                            kyc_id: kyc.id,
+                            requirement_id: requirement.id
+                        }
+                    },
+                    include: { documents: true }
+                });
+
+                // un requirement déjà validé ne peut plus être modifié par le client
+                if (existing?.status === RequirementSubmissionStatus.APPROVED) {
+                    throw new AppError(
+                        `${requirement.label} est déjà validé et ne peut plus être modifié.`,
+                        409
+                    );
+                }
+
+                const isCorrection = existing?.status === RequirementSubmissionStatus.REJECTED;
+
+                // les nouveaux documents remplacent les anciens (règle 5)
+                if (existing?.documents?.length && hasDocs) {
+                    await tx.kYCDocument.deleteMany({
+                        where: { submission_id: existing.id }
+                    });
+                }
+
+                // upsert : resoumission d'un requirement rejeté => statut redevient
+                // SUBMITTED et les commentaires du reviewer sont effacés (règle 5)
                 const submission = await tx.kYCRequirementSubmission.upsert({
                     where: {
                         kyc_id_requirement_id: {
@@ -384,15 +536,17 @@ export class PartnerService {
                     update: {
                         text_value: dto.text,
                         json_value: dto.json,
-                        status: "SUBMITTED"
+                        status: RequirementSubmissionStatus.SUBMITTED,
+                        reviewer_comment: null,
+                        reviewed_by: null,
+                        reviewed_at: null
                     },
                     create: {
                         kyc_id: kyc.id,
                         requirement_id: requirement.id,
                         text_value: dto.text,
                         json_value: dto.json,
-                        status: "SUBMITTED"
-
+                        status: RequirementSubmissionStatus.SUBMITTED
                     }
                 })
 
@@ -409,19 +563,48 @@ export class PartnerService {
                     );
                 }
 
+                // KYCAttempt trace chaque soumission client (initiale ou correction) —
+                // jamais les décisions admin (règle : historique des tentatives du client)
+                await snapshotKycAttempt(tx, {
+                    kyc_id: kyc.id,
+                    snapshot: {
+                        event: isCorrection ? "CLIENT_RESUBMIT" : "CLIENT_SUBMIT",
+                        requirement_id: requirement.id,
+                        submission: {
+                            text_value: submission.text_value,
+                            json_value: submission.json_value,
+                            status: submission.status
+                        },
+                        documents: dto.documents ?? [],
+                        previous_submission: isCorrection ? existing : null,
+                        previous_documents: isCorrection ? existing.documents : null,
+                        actor: { type: "client", id: account_id }
+                    }
+                });
+
                 results.push(submission);
             }
 
-            await tx.kYCProfile.update({
+            // recalcule du status global à partir de TOUTES les submissions du dossier
+            // (pas seulement celles de ce batch), jamais figé en dur (règles 6/7/8)
+            const allSubmissions = await tx.kYCRequirementSubmission.findMany({
+                where: { kyc_id: kyc.id }
+            });
+
+            const requiredRequirements = requirements.filter(r => r.is_required);
+            const newStatus = computeKycProfileStatus(kyc.status, requiredRequirements, allSubmissions);
+            const newStep = computeKycStep(newStatus);
+
+            const updatedProfile = await tx.kYCProfile.update({
                 where: { id: kyc.id },
                 data: {
-                    step: "DOCUMENT_VERIFICATION",
-                    status: "IN_REVIEW"
+                    step: newStep,
+                    status: newStatus
                 }
             });
 
             return {
-                kyc,
+                kyc: updatedProfile,
                 submissions: results
             }
         })
