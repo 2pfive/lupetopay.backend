@@ -29,6 +29,7 @@ export const config: Config = {
     PAYMENT_SERVICE_URL: process.env.PAYMENT_SERVICE_URL || "http://localhost:3301",
     APP_MERCHANT_SERVICE_URL: process.env.APP_MERCHANT_SERVICE_URL || "http://localhost:3302",
     PARTNER_SERVICE_URL: process.env.PARTNER_SERVICE_URL || "http://localhost:3400",
+    NOTIFICATION_SERVICE_URL:process.env.NOTIFICATION_SERVICE_URL || "http:localhost:3303", 
     PUBLIC_KEY
 };
 

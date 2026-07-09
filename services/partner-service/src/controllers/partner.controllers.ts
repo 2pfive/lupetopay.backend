@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { PartnerService } from "../services/partner.service";
+import { KycReviewService } from "../services/kyc-review.service";
 import { createApiResponse } from "../utils/apiResponse";
 import { CreateProfilMerchantDTO } from "../dto/create-profil-merchant.dto";
 import { CreateKYCProfileDTO } from "../dto/create-kyc-profile.dto";
@@ -66,6 +67,30 @@ export class PartnerController {
         }
     }
 
+    async finalizeMerchantRequest(req: Request, res: Response) {
+        try {
+            if (!req.body) throw new AppError("invalid request's body", 400)
+            if (!req.user?.account_id) throw new AppError("Non authentifié", 401)
+
+            if (req.user.account_type !== 'admin') throw new AppError("type de compte non autorisé à faire ce type de requête", 403)
+
+            const { status, comment } = req.body
+            const { demande_id } = req.params
+
+            const result = await PartnerService.finalizeMerchantRequest({
+                status, demande_id: demande_id as string, comment, admin_id: req.user.account_id
+            })
+
+            res.status(200).json(createApiResponse({
+                success: true,
+                data: result,
+                message: "décision finale enregistrée avec succès"
+            }))
+        } catch (error: any) {
+            handleApiResponseError(error, res)
+        }
+    }
+
     async getMerchantRequestOnboarding(req: Request, res: Response) {
         const { client_api_id } = req.params
         if (!client_api_id) throw new AppError('id client api requis', 400)
@@ -80,6 +105,26 @@ export class PartnerController {
         } catch (error: any) {
             console.log("erreur", error);
 
+            handleApiResponseError(error, res)
+        }
+    }
+
+    async getKycAttempts(req: Request, res: Response) {
+        try {
+            if (!req.user?.account_id) throw new AppError("Non authentifié", 401);
+            if (req.user.account_type !== 'admin') throw new AppError("type de compte non autorisé à faire ce type de requête", 403);
+
+            const { client_api_id } = req.params;
+            if (!client_api_id) throw new AppError('id client api requis', 400)
+
+            const result = await PartnerService.getKycAttempts(client_api_id as string)
+
+            res.status(200).json(createApiResponse({
+                success: true,
+                message: "opération réussie",
+                data: result
+            }))
+        } catch (error: any) {
             handleApiResponseError(error, res)
         }
     }
@@ -189,6 +234,56 @@ export class PartnerController {
 
         } catch (error: any) {
             // console.error('Erreur dans submitKYC:', error);
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async reviewRequirementSubmission(req: Request, res: Response) {
+        try {
+            if (!req.user?.account_id) throw new AppError("Non authentifié", 401);
+            if (req.user.account_type !== 'admin') throw new AppError("type de compte non autorisé à faire ce type de requête", 403);
+
+            const { kyc_id, requirement_id } = req.params;
+            const { decision, reviewer_comment } = req.body;
+
+            const result = await KycReviewService.reviewRequirementSubmission({
+                kyc_id: kyc_id as string,
+                requirement_id: requirement_id as string,
+                decision,
+                reviewer_comment,
+                admin_id: req.user.account_id
+            });
+
+            res.status(200).json(createApiResponse({
+                success: true,
+                data: result,
+                message: "review du requirement enregistrée avec succès"
+            }));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async closeKycProfile(req: Request, res: Response) {
+        try {
+            if (!req.user?.account_id) throw new AppError("Non authentifié", 401);
+            if (req.user.account_type !== 'admin') throw new AppError("type de compte non autorisé à faire ce type de requête", 403);
+
+            const { kyc_id } = req.params;
+            const { reason } = req.body;
+
+            const result = await KycReviewService.closeKycProfileDefinitively({
+                kyc_id: kyc_id as string,
+                reason,
+                admin_id: req.user.account_id
+            });
+
+            res.status(200).json(createApiResponse({
+                success: true,
+                data: result,
+                message: "dossier KYC clôturé définitivement"
+            }));
+        } catch (error: any) {
             handleApiResponseError(error, res);
         }
     }

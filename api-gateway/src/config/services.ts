@@ -70,6 +70,15 @@ class ServiceProxy {
             },
             name: "partner-service",
             timeout: 10000
+        },
+        {
+            path: "/api/v1/notification",
+            url: config.NOTIFICATION_SERVICE_URL,
+            pathRewrite: {
+                "^/api/v1/notification": ""
+            },
+            name: "notification-service"
+
         }
     ];
 
@@ -126,6 +135,7 @@ class ServiceProxy {
 
                 return res.status(502).json({
                     error: "Bad Gateway",
+                    message: "Le serveur n'a pas pu traiter votre requête. Veuillez réessayer plus tard.",
                     service: service.name
                 });
             }

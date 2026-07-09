@@ -352,7 +352,7 @@ export class AuthService {
             account_id,
             roles: user_permissions.roles,
             permissions: user_permissions.permissions,
-            account_type: "admin"
+            account_type: account_type
         })
 
         return {
