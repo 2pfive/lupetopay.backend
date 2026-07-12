@@ -1614,3 +1614,70 @@
 [2026-07-09T15:44:40.509Z] [info] [partner-service] [POST] [/admin/finalize/7aa4f43d-7701-4d57-8ee7-90ffb871a352]: proxy_request 
 [2026-07-09T15:45:23.349Z] [debug] [api-gateway] [POST] [/api/v1/partners/admin/finalize/86b424ef-e155-4573-bd19-70ca96506f67]: incoming_request 
 [2026-07-09T15:45:23.359Z] [info] [partner-service] [POST] [/admin/finalize/86b424ef-e155-4573-bd19-70ca96506f67]: proxy_request 
+[2026-07-11T15:56:26.159Z] [info] [auth-service]: proxy_registered
+[2026-07-11T15:56:26.163Z] [info] [payment-service]: proxy_registered
+[2026-07-11T15:56:26.165Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-11T15:56:26.167Z] [info] [partner-service]: proxy_registered
+[2026-07-11T15:56:26.170Z] [info] [notification-service]: proxy_registered
+[2026-07-11T15:56:26.179Z] [info] [api-gateway]: server_started
+[2026-07-11T16:07:11.730Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/register]: incoming_request 
+[2026-07-11T16:07:11.772Z] [info] [auth-service] [POST] [/client/register]: proxy_request 
+[2026-07-11T16:07:49.431Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-11T16:07:49.435Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-11T16:09:21.687Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace]: incoming_request 
+[2026-07-11T16:09:21.756Z] [info] [auth-service] [POST] [/client/workspace]: proxy_request 
+[2026-07-11T16:10:46.637Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/register]: incoming_request 
+[2026-07-11T16:10:46.640Z] [info] [auth-service] [POST] [/client/register]: proxy_request 
+[2026-07-11T16:11:02.718Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace/member]: incoming_request 
+[2026-07-11T16:11:03.108Z] [info] [auth-service] [POST] [/client/workspace/member]: proxy_request 
+[2026-07-11T16:11:23.365Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/0bf492c6-c43a-40c9-a570-7f3a31abfa79]: incoming_request 
+[2026-07-11T16:11:23.466Z] [info] [auth-service] [GET] [/client/workspace/0bf492c6-c43a-40c9-a570-7f3a31abfa79]: proxy_request 
+[2026-07-11T16:16:35.004Z] [debug] [api-gateway] [POST] [/api/v1/partners]: incoming_request 
+[2026-07-11T16:16:35.050Z] [info] [partner-service]: proxy_request
+[2026-07-11T16:18:58.553Z] [debug] [api-gateway] [GET] [/api/v1/partners/4a2a7ffc-8624-473b-ad61-abe2834aabaa/onboarding]: incoming_request 
+[2026-07-11T16:18:58.601Z] [info] [partner-service] [GET] [/4a2a7ffc-8624-473b-ad61-abe2834aabaa/onboarding]: proxy_request 
+[2026-07-11T16:22:45.070Z] [debug] [api-gateway] [GET] [/api/v1/partners/4a2a7ffc-8624-473b-ad61-abe2834aabaa/onboarding]: incoming_request 
+[2026-07-11T16:22:45.108Z] [info] [partner-service] [GET] [/4a2a7ffc-8624-473b-ad61-abe2834aabaa/onboarding]: proxy_request 
+[2026-07-11T16:24:49.796Z] [debug] [api-gateway] [GET] [/api/v1/partners/4a2a7ffc-8624-473b-ad61-abe2834aabaa/onboarding]: incoming_request 
+[2026-07-11T16:25:00.885Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-11T16:25:00.887Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-11T16:25:19.595Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh-access]: incoming_request 
+[2026-07-11T16:25:19.597Z] [info] [auth-service] [POST] [/admin/refresh-access]: proxy_request 
+[2026-07-11T16:25:25.482Z] [debug] [api-gateway] [GET] [/api/v1/partners/4a2a7ffc-8624-473b-ad61-abe2834aabaa/onboarding]: incoming_request 
+[2026-07-11T16:25:25.516Z] [info] [partner-service] [GET] [/4a2a7ffc-8624-473b-ad61-abe2834aabaa/onboarding]: proxy_request 
+[2026-07-11T16:25:46.674Z] [debug] [api-gateway] [GET] [/api/v1/partners/admin/4a2a7ffc-8624-473b-ad61-abe2834aabaa/kyc/attempts]: incoming_request 
+[2026-07-11T16:25:46.710Z] [info] [partner-service] [GET] [/admin/4a2a7ffc-8624-473b-ad61-abe2834aabaa/kyc/attempts]: proxy_request 
+[2026-07-11T16:26:01.848Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/login]: incoming_request 
+[2026-07-11T16:26:01.853Z] [info] [auth-service] [POST] [/admin/login]: proxy_request 
+[2026-07-11T16:26:10.000Z] [debug] [api-gateway] [GET] [/api/v1/partners/admin/4a2a7ffc-8624-473b-ad61-abe2834aabaa/kyc/attempts]: incoming_request 
+[2026-07-11T16:26:10.015Z] [info] [partner-service] [GET] [/admin/4a2a7ffc-8624-473b-ad61-abe2834aabaa/kyc/attempts]: proxy_request 
+[2026-07-11T16:27:53.277Z] [debug] [api-gateway] [GET] [/api/v1/partners/4a2a7ffc-8624-473b-ad61-abe2834aabaa/onboarding]: incoming_request 
+[2026-07-11T16:27:53.301Z] [info] [partner-service] [GET] [/4a2a7ffc-8624-473b-ad61-abe2834aabaa/onboarding]: proxy_request 
+[2026-07-11T16:28:37.964Z] [debug] [api-gateway] [GET] [/api/v1/partners/4a2a7ffc-8624-473b-ad61-abe2834aabaa/onboarding]: incoming_request 
+[2026-07-11T16:28:37.978Z] [info] [partner-service] [GET] [/4a2a7ffc-8624-473b-ad61-abe2834aabaa/onboarding]: proxy_request 
+[2026-07-11T16:29:10.499Z] [debug] [api-gateway] [GET] [/api/v1/partners/4a2a7ffc-8624-473b-ad61-abe2834aabaa/onboarding]: incoming_request 
+[2026-07-11T16:29:10.516Z] [info] [partner-service] [GET] [/4a2a7ffc-8624-473b-ad61-abe2834aabaa/onboarding]: proxy_request 
+[2026-07-11T16:30:40.143Z] [debug] [api-gateway] [POST] [/api/v1/partners/admin/review/7e4973a0-d636-47d2-af10-54f7ad09807b]: incoming_request 
+[2026-07-11T16:30:40.157Z] [info] [partner-service] [POST] [/admin/review/7e4973a0-d636-47d2-af10-54f7ad09807b]: proxy_request 
+[2026-07-11T16:32:35.891Z] [debug] [api-gateway] [POST] [/api/v1/partners/admin/kyc/e7fcb5e9-6e65-4000-ac05-936f8035cba5/requirements/5a891c8d-a8d0-4c3b-b4f8-f5f09aa6de5f/review]: incoming_request 
+[2026-07-11T16:32:35.905Z] [info] [partner-service] [POST] [/admin/kyc/e7fcb5e9-6e65-4000-ac05-936f8035cba5/requirements/5a891c8d-a8d0-4c3b-b4f8-f5f09aa6de5f/review]: proxy_request 
+[2026-07-11T16:33:22.446Z] [debug] [api-gateway] [POST] [/api/v1/partners/admin/kyc/e7fcb5e9-6e65-4000-ac05-936f8035cba5/requirements/7aa4f43d-7701-4d57-8ee7-90ffb871a352/review]: incoming_request 
+[2026-07-11T16:33:22.457Z] [info] [partner-service] [POST] [/admin/kyc/e7fcb5e9-6e65-4000-ac05-936f8035cba5/requirements/7aa4f43d-7701-4d57-8ee7-90ffb871a352/review]: proxy_request 
+[2026-07-11T16:33:29.588Z] [debug] [api-gateway] [GET] [/api/v1/partners/4a2a7ffc-8624-473b-ad61-abe2834aabaa/onboarding]: incoming_request 
+[2026-07-11T16:33:29.603Z] [info] [partner-service] [GET] [/4a2a7ffc-8624-473b-ad61-abe2834aabaa/onboarding]: proxy_request 
+[2026-07-11T16:34:46.136Z] [debug] [api-gateway] [POST] [/api/v1/partners/admin/kyc/e7fcb5e9-6e65-4000-ac05-936f8035cba5/requirements/7aa4f43d-7701-4d57-8ee7-90ffb871a352/review]: incoming_request 
+[2026-07-11T16:34:46.150Z] [info] [partner-service] [POST] [/admin/kyc/e7fcb5e9-6e65-4000-ac05-936f8035cba5/requirements/7aa4f43d-7701-4d57-8ee7-90ffb871a352/review]: proxy_request 
+[2026-07-11T16:35:21.290Z] [debug] [api-gateway] [GET] [/api/v1/partners/4a2a7ffc-8624-473b-ad61-abe2834aabaa/onboarding]: incoming_request 
+[2026-07-11T16:35:21.300Z] [info] [partner-service] [GET] [/4a2a7ffc-8624-473b-ad61-abe2834aabaa/onboarding]: proxy_request 
+[2026-07-11T16:35:45.535Z] [debug] [api-gateway] [POST] [/api/v1/partners/admin/kyc/e7fcb5e9-6e65-4000-ac05-936f8035cba5/requirements/7aa4f43d-7701-4d57-8ee7-90ffb871a352/review]: incoming_request 
+[2026-07-11T16:35:45.559Z] [info] [partner-service] [POST] [/admin/kyc/e7fcb5e9-6e65-4000-ac05-936f8035cba5/requirements/7aa4f43d-7701-4d57-8ee7-90ffb871a352/review]: proxy_request 
+[2026-07-11T16:36:46.677Z] [debug] [api-gateway] [POST] [/api/v1/partners/admin/kyc/e7fcb5e9-6e65-4000-ac05-936f8035cba5/requirements/c8bea41b-984e-49c5-b225-7c990d4fe182/review]: incoming_request 
+[2026-07-11T16:36:46.689Z] [info] [partner-service] [POST] [/admin/kyc/e7fcb5e9-6e65-4000-ac05-936f8035cba5/requirements/c8bea41b-984e-49c5-b225-7c990d4fe182/review]: proxy_request 
+[2026-07-11T16:37:03.889Z] [debug] [api-gateway] [POST] [/api/v1/partners/admin/kyc/e7fcb5e9-6e65-4000-ac05-936f8035cba5/requirements/ce2e938e-5b79-4792-9b63-f7193d4e832d/review]: incoming_request 
+[2026-07-11T16:37:03.903Z] [info] [partner-service] [POST] [/admin/kyc/e7fcb5e9-6e65-4000-ac05-936f8035cba5/requirements/ce2e938e-5b79-4792-9b63-f7193d4e832d/review]: proxy_request 
+[2026-07-11T16:37:08.125Z] [debug] [api-gateway] [GET] [/api/v1/partners/4a2a7ffc-8624-473b-ad61-abe2834aabaa/onboarding]: incoming_request 
+[2026-07-11T16:37:08.145Z] [info] [partner-service] [GET] [/4a2a7ffc-8624-473b-ad61-abe2834aabaa/onboarding]: proxy_request 
+[2026-07-11T16:37:55.672Z] [debug] [api-gateway] [POST] [/api/v1/partners/admin/finalize/7e4973a0-d636-47d2-af10-54f7ad09807b]: incoming_request 
+[2026-07-11T16:37:55.687Z] [info] [partner-service] [POST] [/admin/finalize/7e4973a0-d636-47d2-af10-54f7ad09807b]: proxy_request 
+[2026-07-11T16:38:04.373Z] [debug] [api-gateway] [GET] [/api/v1/partners/4a2a7ffc-8624-473b-ad61-abe2834aabaa/onboarding]: incoming_request 
+[2026-07-11T16:38:04.388Z] [info] [partner-service] [GET] [/4a2a7ffc-8624-473b-ad61-abe2834aabaa/onboarding]: proxy_request 

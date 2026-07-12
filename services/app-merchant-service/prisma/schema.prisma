@@ -31,7 +31,7 @@ enum performed_type {
 
 model MerchantApplications {
   id              String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  partner_id      String                    @db.Uuid
+  workspace_id    String                    @db.Uuid
   name            String                    @db.VarChar(50)
   code            String                    @unique @db.VarChar(15)
   description     String?
@@ -48,8 +48,9 @@ model MerchantApplications {
   white_list      ApplicationIpWhitelists[]
   redirect_ursl   ApplicationRedirectUrls[]
   audit_logs      AuditLogs[]
+  created_by      String                    @db.Uuid
 
-  @@index([partner_id], map: "idx_app_partener")
+  @@index([workspace_id], map: "idx_app_workspace")
   @@map("merchant_applications")
 }
 
