@@ -89,7 +89,7 @@ model Workspace {
   id       String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name     String        @db.VarChar(50)
   code     String        @db.VarChar(20)
-  owner_id String        @db.Uuid @unique
+  owner_id String        @unique @db.Uuid
   owner    ClientAccount @relation("WorkspaceOwner", fields: [owner_id], references: [id], onDelete: Cascade)
 
   members WorkspaceMember[]
