@@ -4,7 +4,7 @@ import cors from "cors";
 import { Response, Request, RequestHandler } from "express";
 import { errorMiddleware } from "./app.middlewares";
 import cookieParser from "cookie-parser";
-import { logger } from "@app/shared";
+import { logger, extractUser } from "@app/shared";
 import { config } from "./config/config";
 import router from "./app.router";
 
@@ -15,7 +15,7 @@ const app = express();
 app.use(cookieParser() as unknown as RequestHandler);
 app.use(express.json());
 app.use(cors());
-// app.use(extractUser)
+app.use(extractUser);
 
 // log des requêtes entrantes
 app.use((req, _res, next) => {

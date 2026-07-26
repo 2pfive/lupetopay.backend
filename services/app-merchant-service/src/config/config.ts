@@ -5,5 +5,6 @@ import dotenv from "dotenv"
 dotenv.config()
 
 export const config={
-    server_port:Number(process.env.SERVER_PORT) || 3302
+    server_port:Number(process.env.SERVER_PORT) || 3302,
+    auth_service_url: process.env.AUTH_SERVICE_URL
 }

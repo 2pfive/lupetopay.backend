@@ -1,38 +1,18 @@
-import { CreateMerchantAppDTO } from "../types";
-import { AppError } from "@app/shared";
-import { environment_type, status_app } from "../generated/prisma/enums";
+import { CreateMerchantAppDTO, UpdateMerchantAppDTO } from "../types";
+import { AppError, createApiResponse, logger } from "@app/shared";
+import { Response } from "express";
 
 export function validateCreateMerchantApp(data: CreateMerchantAppDTO) {
     const errors: string[] = [];
 
     //  Champs obligatoires
-    if (!data.partener_id) errors.push("partner_id est requis");
+    if (!data.workspace_id) errors.push("workspace_id est requis");
+    if (!data.created_by) errors.push("created_by est requis");
     if (!data.name) errors.push("name est requis");
-    if (!data.code) errors.push("code est requis");
 
     //  contraintes de taille
     if (data.name && data.name.length > 50) {
         errors.push("name ne doit pas dépasser 50 caractères");
-    }
-
-    if (data.code && data.code.length > 15) {
-        errors.push("code ne doit pas dépasser 15 caractères");
-    }
-
-    //  environment validation
-    if (
-        data.environment &&
-        !Object.values(environment_type).includes(data.environment)
-    ) {
-        errors.push("environment invalide");
-    }
-
-    //  status validation
-    if (
-        data.status &&
-        !Object.values(status_app).includes(data.status)
-    ) {
-        errors.push("status invalide");
     }
 
     //  URL validation simple
@@ -61,12 +41,51 @@ export function validateCreateMerchantApp(data: CreateMerchantAppDTO) {
     return true;
 }
 
+export function validateUpdateMerchantApp(data: UpdateMerchantAppDTO) {
+    const errors: string[] = [];
 
-function isValidUrl(url: string): boolean {
+    if (data.name && data.name.length > 50) {
+        errors.push("name ne doit pas dépasser 50 caractères");
+    }
+
+    if (data.callback_url && !isValidUrl(data.callback_url)) {
+        errors.push("callback_url invalide");
+    }
+
+    if (data.webhook_url && !isValidUrl(data.webhook_url)) {
+        errors.push("webhook_url invalide");
+    }
+
+    if (data.currency && data.currency.length > 8) {
+        errors.push("currency invalide");
+    }
+
+    if (data.country_code && data.country_code.length > 5) {
+        errors.push("country_code invalide");
+    }
+
+    if (errors.length > 0) {
+        throw new AppError(`VALIDATION_ERROR : ${errors.join(", ")}`, 400);
+    }
+
+    return true;
+}
+
+export function isValidUrl(url: string): boolean {
     try {
         new URL(url);
         return true;
     } catch {
         return false;
     }
+}
+
+export const handleApiResponseError = (error: any, res: Response) => {
+    logger.error(JSON.stringify(error))
+    if (error instanceof AppError) {
+        return res.status(error.statusCode).json(
+            createApiResponse(false, null, error.message, undefined, error.name)
+        );
+    }
+    return res.status(500).json(createApiResponse(false, null, "Internal server error"));
 }

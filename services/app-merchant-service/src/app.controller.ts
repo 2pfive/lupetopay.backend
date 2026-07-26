@@ -1,0 +1,303 @@
+import { Request, Response } from "express";
+import { AppError, createApiResponse } from "@app/shared";
+import { handleApiResponseError } from "./lib/helper";
+import { MerchantApplicationService } from "./app.services";
+import { AuditContext, CreateMerchantAppDTO, UpdateMerchantAppDTO } from "./types";
+import { performed_type as PerformedType, environment_type as EnvironmentType, status_app as StatusApp } from "./generated/prisma/enums";
+
+function buildAuditContext(req: Request): AuditContext {
+    if (!req.user) throw new AppError("Non authentifié", 401);
+
+    const userAgent = req.headers["user-agent"];
+
+    return {
+        performed_by: req.user.account_id,
+        performed_type: req.user.account_type === "admin" ? PerformedType.ADMIN : PerformedType.CLIENT,
+        ip_address: req.ip,
+        user_agent: Array.isArray(userAgent) ? userAgent[0] : userAgent
+    };
+}
+
+export class MerchantApplicationControllers {
+
+    // ===================== CRUD =====================
+
+    async createApplication(req: Request, res: Response) {
+        try {
+            const actor = buildAuditContext(req);
+
+            const dto: CreateMerchantAppDTO = {
+                workspace_id: req.body.workspace_id,
+                created_by: actor.performed_by,
+                name: req.body.name,
+                description: req.body.description,
+                environment: req.body.environment,
+                callback_url: req.body.callback_url,
+                webhook_url: req.body.webhook_url,
+                timeout_seconds: req.body.timeout_seconds,
+                country_code: req.body.country_code,
+                currency: req.body.currency,
+                logo_url: req.body.logo_url
+            };
+
+            const userHeader = req.headers["x-user-data"];
+            const result = await MerchantApplicationService.createApplication(
+                dto,
+                actor,
+                typeof userHeader === "string" ? userHeader : undefined
+            );
+            res.status(201).json(createApiResponse(true, result, "Application créée avec succès"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async updateApplication(req: Request, res: Response) {
+        try {
+            const actor = buildAuditContext(req);
+            const { id } = req.params;
+
+            const dto: UpdateMerchantAppDTO = {
+                name: req.body.name,
+                description: req.body.description,
+                callback_url: req.body.callback_url,
+                webhook_url: req.body.webhook_url,
+                timeout_seconds: req.body.timeout_seconds,
+                country_code: req.body.country_code,
+                currency: req.body.currency,
+                logo_url: req.body.logo_url
+            };
+
+            const result = await MerchantApplicationService.updateApplication(id as string, dto, actor);
+            res.status(200).json(createApiResponse(true, result, "Application mise à jour avec succès"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async getApplicationById(req: Request, res: Response) {
+        try {
+            const { id } = req.params;
+            const result = await MerchantApplicationService.getApplicationById(id as string);
+            res.status(200).json(createApiResponse(true, result, "Application récupérée avec succès"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async getApplicationByCode(req: Request, res: Response) {
+        try {
+            const { code } = req.params;
+            const result = await MerchantApplicationService.getApplicationByCode(code as string);
+            res.status(200).json(createApiResponse(true, result, "Application récupérée avec succès"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async listApplications(req: Request, res: Response) {
+        try {
+            const result = await MerchantApplicationService.listApplications({
+                workspace_id: req.query.workspace_id as string | undefined,
+                status: req.query.status as StatusApp | undefined,
+                environment: req.query.environment as EnvironmentType | undefined,
+                page: req.query.page ? Number(req.query.page) : undefined,
+                page_size: req.query.page_size ? Number(req.query.page_size) : undefined
+            });
+            res.status(200).json(createApiResponse(true, result, "Applications récupérées avec succès"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async deleteApplication(req: Request, res: Response) {
+        try {
+            const actor = buildAuditContext(req);
+            const { id } = req.params;
+            const result = await MerchantApplicationService.deleteApplication(id as string, actor);
+            res.status(200).json(createApiResponse(true, result, "Application supprimée avec succès"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    // ================= ETAT DE L'APPLICATION =================
+
+    async suspendApplication(req: Request, res: Response) {
+        try {
+            const actor = buildAuditContext(req);
+            const { id } = req.params;
+            const result = await MerchantApplicationService.suspendApplication(id as string, actor);
+            res.status(200).json(createApiResponse(true, result, "Application suspendue avec succès"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async activateApplication(req: Request, res: Response) {
+        try {
+            const actor = buildAuditContext(req);
+            const { id } = req.params;
+            const result = await MerchantApplicationService.activateApplication(id as string, actor);
+            res.status(200).json(createApiResponse(true, result, "Application activée avec succès"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async disableApplication(req: Request, res: Response) {
+        try {
+            const actor = buildAuditContext(req);
+            const { id } = req.params;
+            const result = await MerchantApplicationService.disableApplication(id as string, actor);
+            res.status(200).json(createApiResponse(true, result, "Application désactivée avec succès"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    // ===================== ENVIRONNEMENT =====================
+
+    async switchEnvironment(req: Request, res: Response) {
+        try {
+            const actor = buildAuditContext(req);
+            const { id } = req.params;
+            const { environment } = req.body;
+
+            if (!environment) throw new AppError("environment requis", 400);
+
+            const result = await MerchantApplicationService.switchEnvironment(id as string, environment, actor);
+            res.status(200).json(createApiResponse(true, result, "Environnement modifié avec succès"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async requestProductionAccess(req: Request, res: Response) {
+        try {
+            const actor = buildAuditContext(req);
+            const { id } = req.params;
+            const result = await MerchantApplicationService.requestProductionAccess(id as string, actor);
+            res.status(200).json(createApiResponse(true, result, "Demande d'accès production enregistrée"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    // ===================== CALLBACKS =====================
+
+    async updateWebhook(req: Request, res: Response) {
+        try {
+            const actor = buildAuditContext(req);
+            const { id } = req.params;
+            const { webhook_url } = req.body;
+
+            if (!webhook_url) throw new AppError("webhook_url requis", 400);
+
+            const result = await MerchantApplicationService.updateWebhook(id as string, webhook_url, actor);
+            res.status(200).json(createApiResponse(true, result, "Webhook mis à jour avec succès"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async updateCallback(req: Request, res: Response) {
+        try {
+            const actor = buildAuditContext(req);
+            const { id } = req.params;
+            const { callback_url } = req.body;
+
+            if (!callback_url) throw new AppError("callback_url requis", 400);
+
+            const result = await MerchantApplicationService.updateCallback(id as string, callback_url, actor);
+            res.status(200).json(createApiResponse(true, result, "Callback mis à jour avec succès"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async updateRedirectUrls(req: Request, res: Response) {
+        try {
+            const actor = buildAuditContext(req);
+            const { id } = req.params;
+            const { urls } = req.body;
+
+            if (!Array.isArray(urls)) throw new AppError("urls doit être un tableau", 400);
+
+            const result = await MerchantApplicationService.updateRedirectUrls(id as string, urls, actor);
+            res.status(200).json(createApiResponse(true, result, "URLs de redirection mises à jour avec succès"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    // ===================== IP WHITELIST =====================
+
+    async addWhitelistIP(req: Request, res: Response) {
+        try {
+            const actor = buildAuditContext(req);
+            const { id } = req.params;
+            const { ip_address, label } = req.body;
+
+            const result = await MerchantApplicationService.addWhitelistIP(id as string, { ip_address, label }, actor);
+            res.status(201).json(createApiResponse(true, result, "IP ajoutée à la whitelist avec succès"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async removeWhitelistIP(req: Request, res: Response) {
+        try {
+            const actor = buildAuditContext(req);
+            const { id, whitelistId } = req.params;
+
+            const result = await MerchantApplicationService.removeWhitelistIP(id as string, Number(whitelistId), actor);
+            res.status(200).json(createApiResponse(true, result, "IP retirée de la whitelist avec succès"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async updateWhitelistIP(req: Request, res: Response) {
+        try {
+            const actor = buildAuditContext(req);
+            const { id, whitelistId } = req.params;
+            const { ip_address, label } = req.body;
+
+            const result = await MerchantApplicationService.updateWhitelistIP(
+                id as string,
+                Number(whitelistId),
+                { ip_address, label },
+                actor
+            );
+            res.status(200).json(createApiResponse(true, result, "IP whitelist mise à jour avec succès"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async listWhitelistIPs(req: Request, res: Response) {
+        try {
+            const { id } = req.params;
+            const result = await MerchantApplicationService.listWhitelistIPs(id as string);
+            res.status(200).json(createApiResponse(true, result, "Whitelist récupérée avec succès"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    // ===================== AUDIT =====================
+
+    async getAuditLogs(req: Request, res: Response) {
+        try {
+            const { id } = req.params;
+            const page = req.query.page ? Number(req.query.page) : undefined;
+            const page_size = req.query.page_size ? Number(req.query.page_size) : undefined;
+
+            const result = await MerchantApplicationService.getAuditLogs(id as string, page, page_size);
+            res.status(200).json(createApiResponse(true, result, "Journal d'audit récupéré avec succès"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+}
