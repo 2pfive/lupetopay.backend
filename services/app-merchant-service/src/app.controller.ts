@@ -101,6 +101,11 @@ export class MerchantApplicationControllers {
                 workspace_id: req.query.workspace_id as string | undefined,
                 status: req.query.status as StatusApp | undefined,
                 environment: req.query.environment as EnvironmentType | undefined,
+                name: req.query.name as string | undefined,
+                code: req.query.code as string | undefined,
+                created_by: req.query.created_by as string | undefined,
+                created_from: req.query.created_from ? new Date(req.query.created_from as string) : undefined,
+                created_to: req.query.created_to ? new Date(req.query.created_to as string) : undefined,
                 page: req.query.page ? Number(req.query.page) : undefined,
                 page_size: req.query.page_size ? Number(req.query.page_size) : undefined
             });
@@ -158,27 +163,35 @@ export class MerchantApplicationControllers {
 
     // ===================== ENVIRONNEMENT =====================
 
-    async switchEnvironment(req: Request, res: Response) {
+    async switchToSandbox(req: Request, res: Response) {
         try {
             const actor = buildAuditContext(req);
             const { id } = req.params;
-            const { environment } = req.body;
-
-            if (!environment) throw new AppError("environment requis", 400);
-
-            const result = await MerchantApplicationService.switchEnvironment(id as string, environment, actor);
-            res.status(200).json(createApiResponse(true, result, "Environnement modifié avec succès"));
+            const result = await MerchantApplicationService.switchToSandbox(id as string, actor);
+            res.status(200).json(createApiResponse(true, result, "Application basculée en SANDBOX avec succès"));
         } catch (error: any) {
             handleApiResponseError(error, res);
         }
     }
 
-    async requestProductionAccess(req: Request, res: Response) {
+    // Destiné à être appelé par le Partner Service une fois son propre workflow
+    // (KYC, demande marchande) validé — ce service ne fait qu'exécuter la bascule.
+    async switchToProduction(req: Request, res: Response) {
         try {
             const actor = buildAuditContext(req);
             const { id } = req.params;
-            const result = await MerchantApplicationService.requestProductionAccess(id as string, actor);
-            res.status(200).json(createApiResponse(true, result, "Demande d'accès production enregistrée"));
+            const result = await MerchantApplicationService.switchToProduction(id as string, actor);
+            res.status(200).json(createApiResponse(true, result, "Application basculée en PRODUCTION avec succès"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async getConfigurationStatus(req: Request, res: Response) {
+        try {
+            const { id } = req.params;
+            const result = await MerchantApplicationService.validateApplicationConfiguration(id as string);
+            res.status(200).json(createApiResponse(true, result, "Statut de configuration récupéré avec succès"));
         } catch (error: any) {
             handleApiResponseError(error, res);
         }

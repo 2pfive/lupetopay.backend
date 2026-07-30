@@ -18,8 +18,9 @@ router.patch("/applications/:id/activate", controller.activateApplication.bind(c
 router.patch("/applications/:id/disable", controller.disableApplication.bind(controller));
 
 // Environnement
-router.patch("/applications/:id/environment", controller.switchEnvironment.bind(controller));
-router.post("/applications/:id/production-access", controller.requestProductionAccess.bind(controller));
+router.patch("/applications/:id/environment/sandbox", controller.switchToSandbox.bind(controller));
+router.patch("/applications/:id/environment/production", controller.switchToProduction.bind(controller));
+router.get("/applications/:id/configuration-status", controller.getConfigurationStatus.bind(controller));
 
 // Callbacks
 router.patch("/applications/:id/webhook", controller.updateWebhook.bind(controller));

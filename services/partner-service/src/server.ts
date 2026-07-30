@@ -1,9 +1,9 @@
-import express from "express";
+import express, { NextFunction } from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import fs from "fs";
 import { extractUser } from "@app/shared";
-import { Request,Response } from "express";
+import { Request, Response } from "express";
 import partnerRoutes from "./routes/partner.routes";
 import { uploadsDir } from "./config/multer";
 import { logger } from "@app/shared";
@@ -63,8 +63,8 @@ const PORT = process.env.PORT || 3400;
 
 app.listen(PORT, () => {
     logger.info(`[INFO] Partner service started on port ${PORT}`, {
-        uptime:  process.uptime(),
-        url:`http://localhost:${PORT}`
+        uptime: process.uptime(),
+        url: `http://localhost:${PORT}`
     });
     // console.log(`[INFO] Partner service started on port ${PORT}`);
 });

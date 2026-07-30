@@ -100,6 +100,14 @@ export const requireAuth = (
     next: NextFunction
 ) => {
 
+    if (req.headers["x-service-secret"] === config.INTERNAL_SERVICE_SECRET) {
+        req.user = {
+            service: true
+        } as any;
+
+        return next();
+    }
+
     const token =
         req.cookies["ACCESS_TOKEN"] ||
         req.headers.authorization?.split(" ")[1];

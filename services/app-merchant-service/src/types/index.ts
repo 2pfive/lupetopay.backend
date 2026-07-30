@@ -36,8 +36,18 @@ export interface ListApplicationsQuery {
     workspace_id?: string;
     status?: status_app;
     environment?: environment_type;
+    name?: string;
+    code?: string;
+    created_by?: string;
+    created_from?: Date;
+    created_to?: Date;
     page?: number;
     page_size?: number;
+}
+
+export interface ApplicationConfigurationStatus {
+    ready: boolean;
+    errors: string[];
 }
 
 export interface CreateRedirectUrlDTO {

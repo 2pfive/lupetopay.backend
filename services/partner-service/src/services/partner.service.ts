@@ -609,4 +609,44 @@ export class PartnerService {
             }
         })
     }
+
+    static async verifyEligibility(account_id: string) {
+
+        if (!account_id)
+            throw new AppError("account_id requis", 400);
+
+        const merchant = await prisma.profilMerchant.findUnique({
+            where: { client_api_id: account_id }
+        });
+
+        if (!merchant)
+            throw new AppError("Profil marchand introuvable", 404);
+
+        const kyc = await prisma.kYCProfile.findUnique({
+            where: {
+                merchant_id: merchant.id
+            },
+            include: {
+                demandeMarchandes: true
+            }
+        });
+
+        if (!kyc)
+            throw new AppError("KYC introuvable", 404);
+
+        const demande = kyc.demandeMarchandes[0];
+
+        if (!demande)
+            throw new AppError("Demande marchande introuvable", 404);
+
+        const eligible =
+            kyc.status === "VALIDATED" &&
+            demande.status === "VALIDEE";
+
+        return {
+            eligible,
+            kyc_status: kyc.status,
+            demande_status: demande.status
+        };
+    }
 }

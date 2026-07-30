@@ -24,6 +24,7 @@ export const config: Config = {
     AUTH_JWT_SECRET: process.env.AUTH_JWT_SECRET || "default-gateway-key",
     GATEWAY_JWT_SECRET: process.env.GATEWAY_JWT_SECRET || "",
     GATEWAY_JWT_EXPIRES_IN: process.env.GATEWAY_JWT_EXPIRES_IN || "1m",
+    INTERNAL_SERVICE_SECRET:process.env.INTERNAL_SERVICE_SECRET || "",
     LOG_LEVEL: process.env.LOG_LEVEL || "info",
     AUTH_SERVICE_URL: process.env.AUTH_SERVICE_URL || "http://localhost:3300",
     PAYMENT_SERVICE_URL: process.env.PAYMENT_SERVICE_URL || "http://localhost:3301",

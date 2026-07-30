@@ -5,6 +5,7 @@ import { prisma } from "./lib/prisma.client";
 import { config } from "./config/config";
 import { AuditLogService } from "./audit-log.service";
 import { environment_type, status_app } from "./generated/prisma/enums";
+import { Prisma } from "./generated/prisma/client";
 import {
     AuditContext,
     CreateMerchantAppDTO,
@@ -12,8 +13,11 @@ import {
     ListApplicationsQuery,
     CreateRedirectUrlDTO,
     CreateIpWhitelistDTO,
-    UpdateIpWhitelistDTO
+    UpdateIpWhitelistDTO,
+    ApplicationConfigurationStatus
 } from "./types";
+
+const MAX_REDIRECT_URLS = 5;
 
 export class MerchantApplicationService {
 
@@ -38,7 +42,7 @@ export class MerchantApplicationService {
             throw new AppError("Workspace introuvable.", 404);
         }
 
-        const code = generateCode("APP-", 10);
+        const code = await this.generateUniqueCode();
 
         const application = await prisma.$transaction(async (tx) => {
             const created = await tx.merchantApplications.create({
@@ -48,7 +52,7 @@ export class MerchantApplicationService {
                     name: dto.name,
                     code,
                     description: dto.description,
-                    environment: dto.environment ?? environment_type.SANDBOX,
+                    environment: environment_type.SANDBOX, // sandbox par défaut
                     status: status_app.VALIDE,
                     callback_url: dto.callback_url,
                     webhook_url: dto.webhook_url,
@@ -75,6 +79,30 @@ export class MerchantApplicationService {
         return application;
     }
 
+    private static async generateUniqueCode(): Promise<string> {
+        for (let attempt = 0; attempt < 5; attempt++) {
+            const code = generateCode("APP-", 10);
+            const existing = await prisma.merchantApplications.findUnique({ where: { code }, select: { id: true } });
+            if (!existing) return code;
+        }
+        throw new AppError("Impossible de générer un code d'application unique, réessayez", 500);
+    }
+
+    private static buildUpdateData(dto: UpdateMerchantAppDTO): Prisma.MerchantApplicationsUpdateInput {
+        const data: Prisma.MerchantApplicationsUpdateInput = {};
+
+        if (dto.name !== undefined) data.name = dto.name;
+        if (dto.description !== undefined) data.description = dto.description;
+        if (dto.callback_url !== undefined) data.callback_url = dto.callback_url;
+        if (dto.webhook_url !== undefined) data.webhook_url = dto.webhook_url;
+        if (dto.timeout_seconds !== undefined) data.timeout_seconds = dto.timeout_seconds;
+        if (dto.country_code !== undefined) data.country_code = dto.country_code;
+        if (dto.currency !== undefined) data.currency = dto.currency;
+        if (dto.logo_url !== undefined) data.logo_url = dto.logo_url;
+
+        return data;
+    }
+
     static async updateApplication(id: string, dto: UpdateMerchantAppDTO, actor: AuditContext) {
         validateUpdateMerchantApp(dto);
 
@@ -83,16 +111,7 @@ export class MerchantApplicationService {
         const updated = await prisma.$transaction(async (tx) => {
             const result = await tx.merchantApplications.update({
                 where: { id },
-                data: {
-                    name: dto.name,
-                    description: dto.description,
-                    callback_url: dto.callback_url,
-                    webhook_url: dto.webhook_url,
-                    timeout_seconds: dto.timeout_seconds,
-                    country_code: dto.country_code,
-                    currency: dto.currency,
-                    logo_url: dto.logo_url
-                }
+                data: this.buildUpdateData(dto)
             });
 
             await AuditLogService.log({
@@ -138,15 +157,30 @@ export class MerchantApplicationService {
         return application;
     }
 
+    private static buildListWhere(query: ListApplicationsQuery): Prisma.MerchantApplicationsWhereInput {
+        const where: Prisma.MerchantApplicationsWhereInput = {};
+
+        if (query.workspace_id) where.workspace_id = query.workspace_id;
+        if (query.status) where.status = query.status;
+        if (query.environment) where.environment = query.environment;
+        if (query.created_by) where.created_by = query.created_by;
+        if (query.name) where.name = { contains: query.name, mode: "insensitive" };
+        if (query.code) where.code = { contains: query.code, mode: "insensitive" };
+        if (query.created_from || query.created_to) {
+            where.created_at = {
+                ...(query.created_from && { gte: query.created_from }),
+                ...(query.created_to && { lte: query.created_to })
+            };
+        }
+
+        return where;
+    }
+
     static async listApplications(query: ListApplicationsQuery) {
         const page = query.page && query.page > 0 ? query.page : 1;
         const page_size = query.page_size && query.page_size > 0 ? query.page_size : 20;
 
-        const where = {
-            workspace_id: query.workspace_id,
-            status: query.status,
-            environment: query.environment
-        };
+        const where = this.buildListWhere(query);
 
         const [items, total] = await Promise.all([
             prisma.merchantApplications.findMany({
@@ -164,21 +198,13 @@ export class MerchantApplicationService {
     static async deleteApplication(id: string, actor: AuditContext) {
         const existing = await this.getApplicationById(id);
 
-        await prisma.$transaction(async (tx) => {
-            await AuditLogService.log({
-                action: "APPLICATION_DELETED",
-                performed_by: actor.performed_by,
-                performed_type: actor.performed_type,
-                application_id: id,
-                old_value: existing,
-                ip_address: actor.ip_address,
-                user_agent: actor.user_agent
-            }, tx);
+        if (existing.status === status_app.DISABLED) {
+            throw new AppError("Application déjà supprimée", 409);
+        }
 
-            await tx.merchantApplications.delete({ where: { id } });
-        });
-
-        return { id };
+        // Suppression logique uniquement : le statut DISABLED est terminal,
+        // la purge physique relève d'une tâche dédiée hors de ce service.
+        return this.changeStatus(id, status_app.DISABLED, "APPLICATION_DELETED", existing, actor);
     }
 
     // =====================================================
@@ -253,17 +279,7 @@ export class MerchantApplicationService {
     // ENVIRONNEMENT
     // =====================================================
 
-    static async switchEnvironment(id: string, environment: environment_type, actor: AuditContext) {
-        if (!Object.values(environment_type).includes(environment)) {
-            throw new AppError("environment invalide", 400);
-        }
-
-        const existing = await this.getApplicationById(id);
-
-        if (existing.environment === environment) {
-            throw new AppError(`Application déjà en environnement ${environment}`, 409);
-        }
-
+    private static async switchEnvironment(id: string, environment: environment_type, action: string, existing: { environment: environment_type | null }, actor: AuditContext) {
         return prisma.$transaction(async (tx) => {
             const updated = await tx.merchantApplications.update({
                 where: { id },
@@ -271,7 +287,7 @@ export class MerchantApplicationService {
             });
 
             await AuditLogService.log({
-                action: "APPLICATION_ENVIRONMENT_SWITCHED",
+                action,
                 performed_by: actor.performed_by,
                 performed_type: actor.performed_type,
                 application_id: id,
@@ -285,27 +301,60 @@ export class MerchantApplicationService {
         });
     }
 
-    static async requestProductionAccess(id: string, actor: AuditContext) {
+    // Bascule vers SANDBOX : librement accessible, aucune condition métier.
+    static async switchToSandbox(id: string, actor: AuditContext) {
         const existing = await this.getApplicationById(id);
 
-        if (existing.status !== status_app.VALIDE) {
-            throw new AppError("Seule une application active peut demander l'accès production", 409);
+        if (existing.environment === environment_type.SANDBOX) {
+            throw new AppError("Application déjà en environnement SANDBOX", 409);
         }
+
+        return this.switchEnvironment(id, environment_type.SANDBOX, "APPLICATION_ENVIRONMENT_SWITCHED_SANDBOX", existing, actor);
+    }
+
+    // Bascule vers PRODUCTION : la décision d'autoriser la production (KYC, demande
+    // marchande validée, etc.) appartient au Partner Service. Ce service se contente
+    // d'exécuter le changement, sous réserve que la configuration technique soit complète.
+    static async switchToProduction(id: string, actor: AuditContext) {
+        const existing = await this.getApplicationById(id);
+        // const authorised=await axios.get(`${config.partner_service_url}/ver`)
         if (existing.environment === environment_type.PRODUCTION) {
-            throw new AppError("Application déjà en production", 409);
+            throw new AppError("Application déjà en environnement PRODUCTION", 409);
+        }
+        if (existing.status !== status_app.VALIDE) {
+            throw new AppError("Seule une application active peut basculer en production", 409);
         }
 
-        const auditLog = await AuditLogService.log({
-            action: "PRODUCTION_ACCESS_REQUESTED",
-            performed_by: actor.performed_by,
-            performed_type: actor.performed_type,
-            application_id: id,
-            old_value: { environment: existing.environment },
-            ip_address: actor.ip_address,
-            user_agent: actor.user_agent
-        });
+        const configuration = this.evaluateConfiguration(existing);
+        if (!configuration.ready) {
+            throw new AppError(`Configuration incomplète pour la production: ${configuration.errors.join(", ")}`, 409);
+        }
 
-        return { application: existing, request: auditLog };
+        return this.switchEnvironment(id, environment_type.PRODUCTION, "APPLICATION_ENVIRONMENT_SWITCHED_PRODUCTION", existing, actor);
+    }
+
+    private static evaluateConfiguration(app: {
+        webhook_url: string | null;
+        callback_url: string | null;
+        redirect_ursl: { url: string }[];
+        white_list: { ip_address: string }[];
+    }): ApplicationConfigurationStatus {
+        const errors: string[] = [];
+
+        if (!app.webhook_url) errors.push("Webhook URL manquante");
+        if (!app.callback_url) errors.push("Callback URL manquante");
+        if (app.redirect_ursl.length === 0) errors.push("Aucune Redirect URL");
+        if (app.white_list.length === 0) errors.push("Aucune IP whitelist");
+
+        return { ready: errors.length === 0, errors };
+    }
+
+    // Vérifie qu'une application est prête pour la production, sans effectuer le
+    // changement. Destiné à être appelé par le Partner Service avant d'autoriser
+    // la bascule (switchToProduction) au terme de son propre workflow métier (KYC, etc.).
+    static async validateApplicationConfiguration(id: string): Promise<ApplicationConfigurationStatus> {
+        const existing = await this.getApplicationById(id);
+        return this.evaluateConfiguration(existing);
     }
 
     // =====================================================
@@ -367,10 +416,22 @@ export class MerchantApplicationService {
     static async updateRedirectUrls(id: string, urls: CreateRedirectUrlDTO[], actor: AuditContext) {
         const existing = await this.getApplicationById(id);
 
+        if (urls.length > MAX_REDIRECT_URLS) {
+            throw new AppError(`Maximum ${MAX_REDIRECT_URLS} redirect URLs autorisées`, 400);
+        }
+
+        const seen = new Set<string>();
         for (const entry of urls) {
             if (!isValidUrl(entry.url)) {
                 throw new AppError(`redirect url invalide: ${entry.url}`, 400);
             }
+            if (!entry.url.toLowerCase().startsWith("https://")) {
+                throw new AppError(`redirect url doit être en https: ${entry.url}`, 400);
+            }
+            if (seen.has(entry.url)) {
+                throw new AppError(`redirect url en double: ${entry.url}`, 400);
+            }
+            seen.add(entry.url);
         }
 
         return prisma.$transaction(async (tx) => {
@@ -407,6 +468,11 @@ export class MerchantApplicationService {
         if (!dto.ip_address) throw new AppError("ip_address requis", 400);
 
         await this.getApplicationById(id);
+
+        const duplicate = await prisma.applicationIpWhitelists.findFirst({
+            where: { app_id: id, ip_address: dto.ip_address }
+        });
+        if (duplicate) throw new AppError("Cette IP est déjà dans la whitelist", 409);
 
         return prisma.$transaction(async (tx) => {
             const created = await tx.applicationIpWhitelists.create({
@@ -449,6 +515,13 @@ export class MerchantApplicationService {
 
     static async updateWhitelistIP(id: string, whitelistId: number, dto: UpdateIpWhitelistDTO, actor: AuditContext) {
         const existing = await this.getWhitelistEntry(id, whitelistId);
+
+        if (dto.ip_address && dto.ip_address !== existing.ip_address) {
+            const duplicate = await prisma.applicationIpWhitelists.findFirst({
+                where: { app_id: id, ip_address: dto.ip_address, NOT: { id: whitelistId } }
+            });
+            if (duplicate) throw new AppError("Cette IP est déjà dans la whitelist", 409);
+        }
 
         return prisma.$transaction(async (tx) => {
             const updated = await tx.applicationIpWhitelists.update({
@@ -499,4 +572,6 @@ export class MerchantApplicationService {
 
         return AuditLogService.listForApplication(id, page, page_size);
     }
+
+  
 }
