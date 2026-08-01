@@ -12,6 +12,25 @@ import { ROUTING_KEYS } from "./constants/routingKeys.js";
 
 import { PaymentCompletedPayload } from "./events/payment/PaymentCompletedPayload.js";
 
+export * from "./retry/RetryManager.js";
+
+export * from "./interfaces/metadata.interface.js";
+
+export * from "./validator/EventValidator.js";
+
+export * from "./constants/services.js";
+
+export * from "./constants/version.js";
+
+export * from "./exceptions/EventBusException.js";
+
+export * from "./exceptions/InvalidEventException.js";
+
+export * from "./exceptions/SerializationException.js";
+
+export * from "./exceptions/RabbitMQException.js";
+
+
 async function bootstrap() {
 
     await rabbitmq.connect();

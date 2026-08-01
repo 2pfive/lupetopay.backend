@@ -20,15 +20,29 @@ class Publisher {
 
             {
 
-                persistent: true,
+                persistent: event.metadata.persistent,
 
-                contentType: "application/json",
+                contentType: event.metadata.contentType,
+
+                priority: event.metadata.priority,
+
+                expiration: event.metadata.ttl?.toString(),
+
+                messageId: event.id,
+
+                correlationId: event.correlationId,
+
+                timestamp: Date.now(),
+
+                type: event.type,
+
+                appId: event.source,
 
             }
 
         );
 
-        console.log(` Event publié : ${event.type}`);
+        console.log(`Event publié : ${event.type}`);
 
     }
 
