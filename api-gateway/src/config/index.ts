@@ -147,7 +147,7 @@ export const routeMiddlewares = [
      * APPLICATION MARCHANDE 
     */
     {
-        path: "/api/v1/app-merchant/create",
+        path: "/api/v1/applications/create",
         middlewares: [requireAuth]
     },
 

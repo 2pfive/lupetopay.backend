@@ -26,8 +26,6 @@ app.use((req, _res, next) => {
     next();
 });
 
-app.use(router);
-
 app.get("/health", (req: Request, res: Response) => {
     const start = Date.now();
 
@@ -57,6 +55,8 @@ app.get("/health", (req: Request, res: Response) => {
 
     res.status(200).json(healthData);
 });
+
+app.use(router);
 
 // middleware global d'erreur
 app.use(errorMiddleware);

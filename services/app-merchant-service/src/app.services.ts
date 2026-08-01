@@ -313,11 +313,12 @@ export class MerchantApplicationService {
     }
 
     // Bascule vers PRODUCTION : la décision d'autoriser la production (KYC, demande
-    // marchande validée, etc.) appartient au Partner Service. Ce service se contente
-    // d'exécuter le changement, sous réserve que la configuration technique soit complète.
+    // marchande validée, etc.) appartient au Partner Service, sur le workspace
+    // propriétaire de l'application (pas sur un client isolé). Ce service exécute
+    // le changement une fois cette éligibilité confirmée et la config technique complète.
     static async switchToProduction(id: string, actor: AuditContext) {
         const existing = await this.getApplicationById(id);
-        // const authorised=await axios.get(`${config.partner_service_url}/ver`)
+
         if (existing.environment === environment_type.PRODUCTION) {
             throw new AppError("Application déjà en environnement PRODUCTION", 409);
         }
@@ -328,6 +329,22 @@ export class MerchantApplicationService {
         const configuration = this.evaluateConfiguration(existing);
         if (!configuration.ready) {
             throw new AppError(`Configuration incomplète pour la production: ${configuration.errors.join(", ")}`, 409);
+        }
+
+        let eligibility;
+        try {
+            eligibility = await axios.get(
+                `${config.partner_service_url}/workspace/${existing.workspace_id}/verify/status`
+            );
+        } catch (error: any) {
+            if (error.response?.status === 404) {
+                throw new AppError("Aucun dossier KYC pour ce workspace : impossible de passer en production.", 409);
+            }
+            throw new AppError("Impossible de vérifier l'éligibilité du workspace auprès du Partner Service.", 503);
+        }
+
+        if (!eligibility.data?.data?.eligible) {
+            throw new AppError("Le workspace n'est pas encore éligible pour la production (KYC ou demande marchande non validés).", 409);
         }
 
         return this.switchEnvironment(id, environment_type.PRODUCTION, "APPLICATION_ENVIRONMENT_SWITCHED_PRODUCTION", existing, actor);

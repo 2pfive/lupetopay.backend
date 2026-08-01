@@ -890,6 +890,7 @@ export class AuthService {
 
                 owner: {
                     select: {
+                        id: true,
                         email: true,
                         firstname: true,
                         lastname: true,
@@ -909,6 +910,7 @@ export class AuthService {
                     select: {
                         account: {
                             select: {
+                                id: true,
                                 email: true,
                                 firstname: true,
                                 lastname: true,
@@ -941,6 +943,7 @@ export class AuthService {
             },
             members: workspace.members.map(m => ({
                 account: {
+                    id: m.account.id,
                     email: m.account.email,
                     firstname: m.account.firstname,
                     lastname: m.account.lastname,
@@ -949,6 +952,27 @@ export class AuthService {
                 }
             }))
         };
+    }
+
+    // Résout le workspace possédé par un compte client. Utilisé par les autres
+    // services (ex: partner-service) pour rattacher une ressource au workspace
+    // du compte appelant plutôt qu'au compte lui-même.
+    static async getWorkspaceByOwnerId(accountId: string) {
+        if (!accountId) throw new AppError("accountId requis", 400);
+
+        const workspace = await prisma.workspace.findUnique({
+            where: { owner_id: accountId },
+            select: {
+                id: true,
+                name: true,
+                code: true,
+                owner_id: true
+            }
+        });
+
+        if (!workspace) throw new AppError("Aucun workspace trouvé pour ce compte", 404);
+
+        return workspace;
     }
 
     static async getAllWorkspaces() {

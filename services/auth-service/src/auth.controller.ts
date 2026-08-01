@@ -548,6 +548,28 @@ export class AuthControllers {
         }
     }
 
+    async getWorkspaceByOwnerId(req: Request, res: Response) {
+        try {
+            if (!req.user) {
+                throw new AppError("Non authentifié", 401);
+            }
+
+            const { account_id } = req.params;
+
+            if (!account_id) {
+                throw new AppError("accountId requis", 400);
+            }
+
+            const result = await AuthService.getWorkspaceByOwnerId(account_id as string);
+
+            res.status(200).json(
+                createApiResponse(true, result, "Workspace récupéré avec succès")
+            );
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
     async getAllWorkspaces(req: Request, res: Response) {
         try {
             if (!req.user) {

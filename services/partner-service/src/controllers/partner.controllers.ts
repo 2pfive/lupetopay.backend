@@ -24,12 +24,17 @@ export class PartnerController {
                 secteurActivite,
                 adresseLegale,
                 pays,
-                profileType
+                profileType,
+                workspace_id
             } = req.body
 
+            const userHeader = req.headers["x-user-data"];
+
             const result = await PartnerService.createPartner({
-                raisonSociale, secteurActivite, adresseLegale, pays, profileType, clientApiId: req.user.account_id
-            })
+                raisonSociale, secteurActivite, adresseLegale, pays, profileType,
+                clientApiId: req.user.account_id,
+                workspaceId: workspace_id
+            }, typeof userHeader === "string" ? userHeader : undefined)
 
             res.status(201).json(createApiResponse({
                 success: true,
@@ -294,6 +299,24 @@ export class PartnerController {
             if (!account_id) throw new AppError("account_id requis", 400)
 
             const result = await PartnerService.verifyEligibility(account_id as string)
+            res.status(200).json(createApiResponse({
+                success: true,
+                data: result,
+                message: "statut d'éligilibité récupéré avec succès"
+            }))
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    // Destiné à être appelé par app-merchant-service avant un passage en
+    // production : une application appartient à un workspace, pas à un client.
+    async verifyEligibilityByWorkspace(req: Request, res: Response) {
+        try {
+            const { workspace_id } = req.params
+            if (!workspace_id) throw new AppError("workspace_id requis", 400)
+
+            const result = await PartnerService.verifyEligibilityByWorkspace(workspace_id as string)
             res.status(200).json(createApiResponse({
                 success: true,
                 data: result,

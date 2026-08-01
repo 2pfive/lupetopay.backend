@@ -1730,3 +1730,82 @@
 [2026-07-30T15:47:23.399Z] [info] [partner-service] [GET] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/verify/status]: proxy_request 
 [2026-07-30T15:47:27.550Z] [debug] [api-gateway] [GET] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/verify/status]: incoming_request 
 [2026-07-30T15:47:27.552Z] [info] [partner-service] [GET] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/verify/status]: proxy_request 
+[2026-07-30T16:15:38.857Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-30T16:15:38.881Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-30T23:40:05.431Z] [info] [auth-service]: proxy_registered
+[2026-07-30T23:40:05.450Z] [info] [payment-service]: proxy_registered
+[2026-07-30T23:40:05.459Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-30T23:40:05.465Z] [info] [partner-service]: proxy_registered
+[2026-07-30T23:40:05.468Z] [info] [notification-service]: proxy_registered
+[2026-07-30T23:40:05.477Z] [info] [api-gateway]: server_started
+[2026-07-31T00:27:33.252Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-07-31T00:27:33.535Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-07-31T14:23:32.391Z] [info] [auth-service]: proxy_registered
+[2026-07-31T14:23:32.394Z] [info] [payment-service]: proxy_registered
+[2026-07-31T14:23:32.400Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-31T14:23:32.410Z] [info] [partner-service]: proxy_registered
+[2026-07-31T14:23:32.526Z] [info] [notification-service]: proxy_registered
+[2026-07-31T14:23:32.545Z] [info] [api-gateway]: server_started
+[2026-07-31T23:38:42.586Z] [info] [auth-service]: proxy_registered
+[2026-07-31T23:38:42.593Z] [info] [payment-service]: proxy_registered
+[2026-07-31T23:38:42.597Z] [info] [app-merchant-service]: proxy_registered
+[2026-07-31T23:38:42.600Z] [info] [partner-service]: proxy_registered
+[2026-07-31T23:38:42.605Z] [info] [notification-service]: proxy_registered
+[2026-07-31T23:38:42.621Z] [info] [api-gateway]: server_started
+[2026-08-01T00:11:54.416Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-08-01T00:11:55.287Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-08-01T00:12:16.331Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-08-01T00:12:16.335Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-08-01T00:15:04.034Z] [debug] [api-gateway] [GET] [/api/v1/partners/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/onboarding]: incoming_request 
+[2026-08-01T00:15:04.731Z] [info] [partner-service] [GET] [/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2/onboarding]: proxy_request 
+[2026-08-01T00:17:54.460Z] [debug] [api-gateway] [GET] [/api/v1/partners/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1/verify/status]: incoming_request 
+[2026-08-01T00:17:54.483Z] [info] [partner-service] [GET] [/workspace/fbc09434-9de8-4b4e-9872-5bfb184206f1/verify/status]: proxy_request 
+[2026-08-01T00:26:25.760Z] [info] [auth-service]: proxy_registered
+[2026-08-01T00:26:25.776Z] [info] [payment-service]: proxy_registered
+[2026-08-01T00:26:25.794Z] [info] [app-merchant-service]: proxy_registered
+[2026-08-01T00:26:25.797Z] [info] [partner-service]: proxy_registered
+[2026-08-01T00:26:25.809Z] [info] [notification-service]: proxy_registered
+[2026-08-01T00:26:25.820Z] [info] [api-gateway]: server_started
+[2026-08-01T00:26:44.891Z] [info] [auth-service]: proxy_registered
+[2026-08-01T00:26:44.904Z] [info] [payment-service]: proxy_registered
+[2026-08-01T00:26:44.906Z] [info] [app-merchant-service]: proxy_registered
+[2026-08-01T00:26:44.910Z] [info] [partner-service]: proxy_registered
+[2026-08-01T00:26:44.913Z] [info] [notification-service]: proxy_registered
+[2026-08-01T00:26:44.928Z] [info] [api-gateway]: server_started
+[2026-08-01T00:29:27.140Z] [debug] [api-gateway] [GET] [/api/v1/applications/health]: incoming_request 
+[2026-08-01T00:29:27.213Z] [info] [app-merchant-service] [GET] [/health]: proxy_request 
+[2026-08-01T00:39:53.366Z] [debug] [api-gateway] [GET] [/api/v1/applications/health]: incoming_request 
+[2026-08-01T00:39:53.490Z] [info] [app-merchant-service] [GET] [/health]: proxy_request 
+[2026-08-01T00:40:06.122Z] [debug] [api-gateway] [GET] [/api/v1/applications/health]: incoming_request 
+[2026-08-01T00:40:06.156Z] [info] [app-merchant-service] [GET] [/health]: proxy_request 
+[2026-08-01T00:46:01.598Z] [debug] [api-gateway] [POST] [/api/v1/applications/create]: incoming_request 
+[2026-08-01T00:46:17.414Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh-access]: incoming_request 
+[2026-08-01T00:46:17.441Z] [info] [auth-service] [POST] [/admin/refresh-access]: proxy_request 
+[2026-08-01T00:47:03.192Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh]: incoming_request 
+[2026-08-01T00:47:03.196Z] [info] [auth-service] [POST] [/admin/refresh]: proxy_request 
+[2026-08-01T00:47:20.881Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh-access]: incoming_request 
+[2026-08-01T00:47:20.883Z] [info] [auth-service] [POST] [/admin/refresh-access]: proxy_request 
+[2026-08-01T00:47:43.368Z] [debug] [api-gateway] [POST] [/api/v1/applications/create]: incoming_request 
+[2026-08-01T00:47:43.752Z] [info] [app-merchant-service] [POST] [/create]: proxy_request 
+[2026-08-01T00:51:35.053Z] [debug] [api-gateway] [POST] [/api/v1/applications/create]: incoming_request 
+[2026-08-01T00:51:35.089Z] [info] [app-merchant-service] [POST] [/create]: proxy_request 
+[2026-08-01T01:08:01.373Z] [info] [auth-service]: proxy_registered
+[2026-08-01T01:08:01.377Z] [info] [payment-service]: proxy_registered
+[2026-08-01T01:08:01.380Z] [info] [app-merchant-service]: proxy_registered
+[2026-08-01T01:08:01.382Z] [info] [partner-service]: proxy_registered
+[2026-08-01T01:08:01.384Z] [info] [notification-service]: proxy_registered
+[2026-08-01T01:08:01.538Z] [info] [api-gateway]: server_started
+[2026-08-01T01:16:57.329Z] [debug] [api-gateway] [GET] [/api/v1/applications/code/APP-60747849FB]: incoming_request 
+[2026-08-01T01:16:57.438Z] [info] [app-merchant-service] [GET] [/code/APP-60747849FB]: proxy_request 
+[2026-08-01T01:18:06.479Z] [debug] [api-gateway] [GET] [/api/v1/applications/code/APP-653D72C577]: incoming_request 
+[2026-08-01T01:18:06.493Z] [info] [app-merchant-service] [GET] [/code/APP-653D72C577]: proxy_request 
+[2026-08-01T01:34:27.886Z] [debug] [api-gateway] [GET] [/api/v1/applications/code/b656ac3d-6714-4dbb-9d9c-63b852acbfeb]: incoming_request 
+[2026-08-01T01:34:27.893Z] [info] [app-merchant-service] [GET] [/code/b656ac3d-6714-4dbb-9d9c-63b852acbfeb]: proxy_request 
+[2026-08-01T01:34:39.375Z] [debug] [api-gateway] [GET] [/api/v1/applications/b656ac3d-6714-4dbb-9d9c-63b852acbfeb]: incoming_request 
+[2026-08-01T01:34:39.377Z] [info] [app-merchant-service] [GET] [/b656ac3d-6714-4dbb-9d9c-63b852acbfeb]: proxy_request 
+[2026-08-01T01:35:00.699Z] [debug] [api-gateway] [GET] [/api/v1/applications/b656ac3d-6714-4dbb-9d9c-63b852acbfeb]: incoming_request 
+[2026-08-01T01:35:00.701Z] [info] [app-merchant-service] [GET] [/b656ac3d-6714-4dbb-9d9c-63b852acbfeb]: proxy_request 
+[2026-08-01T01:35:10.550Z] [debug] [api-gateway] [GET] [/api/v1/applications/%7B%7B:id%7D%7D]: incoming_request 
+[2026-08-01T01:35:10.552Z] [info] [app-merchant-service] [GET] [/%7B%7B:id%7D%7D]: proxy_request 
+[2026-08-01T01:38:02.067Z] [debug] [api-gateway] [GET] [/api/v1/applications/b656ac3d-6714-4dbb-9d9c-63b852acbfeb]: incoming_request 
+[2026-08-01T01:38:02.068Z] [info] [app-merchant-service] [GET] [/b656ac3d-6714-4dbb-9d9c-63b852acbfeb]: proxy_request 

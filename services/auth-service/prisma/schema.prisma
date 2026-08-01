@@ -179,16 +179,18 @@ model ClientRolePermission {
 //
 
 model ApiKey {
-  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  application_id String
-  key            String    @unique
-  secret_hash    String
-  status         String
-  environment    String
-  prefix         String
-  created_at     DateTime  @default(now())
-  revoked_at     DateTime?
-  expires_at     DateTime?
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  application_id  String
+  key             String    @unique
+  secret_hash     String
+  status          String
+  environment     String
+  prefix          String
+  created_at      DateTime  @default(now())
+  revoked_at      DateTime?
+  expires_at      DateTime?
+  credential_name String
+  last_usage      DateTime?
 
   @@map("api_keys")
 }

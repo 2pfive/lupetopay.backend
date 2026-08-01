@@ -53,9 +53,9 @@ class ServiceProxy {
             timeout: 15000
         },
         {
-            path: '/api/v1/app-merchant',
+            path: '/api/v1/applications',
             url: config.APP_MERCHANT_SERVICE_URL,
-            pathRewrite: { "^/api/v1/app-merchant": "" },
+            pathRewrite: { "^/api/v1/applications": "" },
             name: "app-merchant-service",
             timeout: 15000
         },

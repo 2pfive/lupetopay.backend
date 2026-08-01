@@ -12,6 +12,7 @@ router.post('/admin/kyc/:kyc_id/requirements/:requirement_id/review',controller.
 router.post('/admin/kyc/:kyc_id/close',controller.closeKycProfile) // cloturer un profil KYC || rejected
 
 router.get('/:account_id/verify/status',controller.verifyEligibility) // vérifier qu'un partenaire puisse aller en production
+router.get('/workspace/:workspace_id/verify/status',controller.verifyEligibilityByWorkspace) // idem, mais côté app-merchant-service (clé = workspace)
 router.get('/:client_api_id/onboarding',controller.getMerchantRequestOnboarding) // suivre le profil kyc 
 router.get('/admin/:client_api_id/kyc/attempts',controller.getKycAttempts) // voir le nombre de tentatives de soumission
 router.post('/:account_id/kyc',upload.any(),controller.submitKYC) // soumettre les requirements KCY

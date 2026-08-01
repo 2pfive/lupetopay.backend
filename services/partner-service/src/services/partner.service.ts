@@ -26,6 +26,7 @@ class CreateProfilMerchantValidator {
     private validateRequiredFields() {
         const requiredFields = [
             { key: 'clientApiId', label: 'clientApiId' },
+            { key: 'workspaceId', label: 'workspaceId' },
             { key: 'raisonSociale', label: 'Raison sociale' },
             { key: 'secteurActivite', label: "Secteur d'activité" },
             { key: 'adresseLegale', label: 'Adresse légale' },
@@ -64,7 +65,7 @@ class CreateProfilMerchantValidator {
 
 export class PartnerService {
 
-    static async createPartner(dto: CreateProfilMerchantDTO) {
+    static async createPartner(dto: CreateProfilMerchantDTO, userHeader?: string) {
         // Validation avec la classe
         const validator = new CreateProfilMerchantValidator(dto);
         const validationErrors = validator.validate();
@@ -93,23 +94,53 @@ export class PartnerService {
                 404
             );
         }
+
+        // Le workspace est l'entité qui porte réellement le dossier KYC/production
+        // (une application marchande appartient à un workspace, pas à un client
+        // isolé, et un workspace peut avoir plusieurs membres). Seul son
+        // propriétaire peut créer ce dossier pour l'instant (décision produit).
+        let workspaceResponse;
+
+        try {
+            workspaceResponse = await axios.get(
+                `${config.authServiceUrl}/client/workspace/${dto.workspaceId}`,
+                { headers: userHeader ? { "x-user-data": userHeader } : undefined }
+            );
+        } catch {
+            throw new AppError("Impossible de vérifier le workspace.", 503);
+        }
+
+        const workspace = workspaceResponse.data?.data;
+
+        if (!workspace) {
+            throw new AppError("Workspace introuvable.", 404);
+        }
+
+        if (workspace.owner?.id !== dto.clientApiId) {
+            throw new AppError(
+                "Seul le propriétaire du workspace peut créer son profil marchand.",
+                403
+            );
+        }
+
         return await prisma.$transaction(async (tx) => {
 
-            // Vérifier si le partner existe déjà
+            // Vérifier si le workspace possède déjà un profil marchand
             const partner = await tx.profilMerchant.findUnique({
                 where: {
-                    client_api_id: dto.clientApiId as string,
+                    workspace_id: dto.workspaceId as string,
                 },
             });
 
             if (partner) {
-                throw new AppError("Ce client possède déjà un profil marchand.", 409);
+                throw new AppError("Ce workspace possède déjà un profil marchand.", 409);
             }
 
             // Créer le partner
             const newPartner = await tx.profilMerchant.create({
                 data: {
                     client_api_id: dto.clientApiId as string,
+                    workspace_id: dto.workspaceId as string,
                     raison_sociale: dto.raisonSociale as string,
                     secteur_activite: dto.secteurActivite as string,
                     adresse: dto.adresseLegale as string,
@@ -619,6 +650,27 @@ export class PartnerService {
             where: { client_api_id: account_id }
         });
 
+        return this.computeEligibility(merchant);
+    }
+
+    /**
+     * Équivalent workspace de verifyEligibility. C'est la version destinée à être
+     * appelée par app-merchant-service avant un passage en production : une
+     * application appartient à un workspace, pas à un client isolé.
+     */
+    static async verifyEligibilityByWorkspace(workspace_id: string) {
+
+        if (!workspace_id)
+            throw new AppError("workspace_id requis", 400);
+
+        const merchant = await prisma.profilMerchant.findUnique({
+            where: { workspace_id }
+        });
+
+        return this.computeEligibility(merchant);
+    }
+
+    private static async computeEligibility(merchant: { id: string } | null) {
         if (!merchant)
             throw new AppError("Profil marchand introuvable", 404);
 

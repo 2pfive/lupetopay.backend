@@ -18,6 +18,10 @@ model ProfilMerchant {
 
   client_api_id String @unique
 
+  // Workspace proprietaire du dossier marchand (auth-service). Nullable le temps
+  // du backfill des lignes existantes ; deviendra NOT NULL une fois celui-ci termine.
+  workspace_id String? @unique
+
   raison_sociale   String
   secteur_activite String
   adresse          String

@@ -78,6 +78,7 @@ export class MerchantApplicationControllers {
     async getApplicationById(req: Request, res: Response) {
         try {
             const { id } = req.params;
+            if(!id) throw new AppError("ID de l'application requis", 400);
             const result = await MerchantApplicationService.getApplicationById(id as string);
             res.status(200).json(createApiResponse(true, result, "Application récupérée avec succès"));
         } catch (error: any) {
