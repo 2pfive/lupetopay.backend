@@ -4,9 +4,20 @@ import { EXCHANGES } from "../constants/exchanges.js";
 
 import { Event } from "../interfaces/event.interface.js";
 
+interface PublishOptions {
+
+    priority?: number;
+
+    expiration?: number;
+
+}
+
 class Publisher {
 
-    async publish<T>(event: Event<T>): Promise<void> {
+    async publish<T>(
+        event: Event<T>,
+        options?: PublishOptions
+    ): Promise<void> {
 
         const channel = rabbitmq.getChannel();
 
@@ -24,25 +35,41 @@ class Publisher {
 
                 contentType: event.metadata.contentType,
 
-                priority: event.metadata.priority,
+                priority:
+                    options?.priority ??
+                    event.metadata.priority,
 
-                expiration: event.metadata.ttl?.toString(),
+                expiration:
+                    options?.expiration?.toString() ??
+                    event.metadata.ttl?.toString(),
+
+                mandatory: true,
 
                 messageId: event.id,
 
                 correlationId: event.correlationId,
 
-                timestamp: Date.now(),
+                timestamp: new Date(event.occurredAt).getTime(),
 
                 type: event.type,
 
                 appId: event.source,
 
+                headers: {
+
+                    retryCount: event.metadata.retryCount,
+
+                    traceId: event.traceId,
+
+                    version: event.version,
+
+                },
+
             }
 
         );
 
-        console.log(`Event publié : ${event.type}`);
+        console.log(` Event publié : ${event.type}`);
 
     }
 

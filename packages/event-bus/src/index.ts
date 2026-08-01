@@ -30,6 +30,10 @@ export * from "./exceptions/SerializationException.js";
 
 export * from "./exceptions/RabbitMQException.js";
 
+export * from "./topology/index.js";
+
+export * from "./retry/RetryPolicy.js";
+
 
 async function bootstrap() {
 

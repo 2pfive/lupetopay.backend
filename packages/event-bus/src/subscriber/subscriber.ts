@@ -63,7 +63,7 @@ class Subscriber {
                     await publisher.publish(retryEvent);
 
                     console.warn(
-                        ` Retry ${retryEvent.metadata.retryCount}/${RetryManager.MAX_RETRY} : ${retryEvent.type}`
+                        ` Retry ${retryEvent.metadata.retryCount}/${RetryManager.getMaxRetry()} : ${retryEvent.type}`
                     );
 
                     channel.ack(message);

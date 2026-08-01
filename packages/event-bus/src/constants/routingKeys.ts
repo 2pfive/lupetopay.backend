@@ -5,6 +5,7 @@ export const ROUTING_KEYS = {
         USER_UPDATED: "auth.user.updated",
 
         DLQ: "auth.dlq",
+        RETRY: "auth.retry",
     },
 
     PARTNER: {
@@ -13,6 +14,7 @@ export const ROUTING_KEYS = {
         DELETED: "partner.deleted",
 
         DLQ: "partner.dlq",
+        RETRY: "partner.retry",
     },
 
     OPERATOR: {
@@ -21,6 +23,7 @@ export const ROUTING_KEYS = {
         DELETED: "operator.deleted",
 
         DLQ: "operator.dlq",
+        RETRY: "operator.retry",
     },
 
     PAYMENT: {
@@ -29,6 +32,7 @@ export const ROUTING_KEYS = {
         FAILED: "payment.failed",
 
         DLQ: "payment.dlq",
+        RETRY: "payment.retry",
     },
 
     WALLET: {
@@ -37,6 +41,7 @@ export const ROUTING_KEYS = {
         DEBITED: "wallet.debited",
 
         DLQ: "wallet.dlq",
+        RETRY: "wallet.retry",
     },
 
     TRANSACTION: {
@@ -44,6 +49,7 @@ export const ROUTING_KEYS = {
         FAILED: "transaction.failed",
 
         DLQ: "transaction.dlq",
+        RETRY: "transaction.retry",
     },
 
     NOTIFICATION: {
@@ -52,6 +58,7 @@ export const ROUTING_KEYS = {
         PUSH: "notification.push",
 
         DLQ: "notification.dlq",
+        RETRY: "notification.retry",
     },
 
 } as const;

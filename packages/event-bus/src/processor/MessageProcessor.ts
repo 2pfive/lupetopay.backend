@@ -3,6 +3,7 @@ import publisher from "../publisher/publisher.js";
 import { Event } from "../interfaces/event.interface.js";
 
 import { RetryManager } from "../retry/RetryManager.js";
+import { RetryAction } from "../retry/RetryAction.js";
 
 import { EventValidator } from "../validator/EventValidator.js";
 
@@ -21,20 +22,53 @@ export class MessageProcessor {
 
         } catch (error) {
 
-            if (RetryManager.canRetry(event)) {
+            const result = RetryManager.evaluate(event);
 
-                const retryEvent = RetryManager.increment(event);
+            switch (result.action) {
 
-                await publisher.publish(retryEvent);
+                case RetryAction.RETRY:
 
-                console.warn(
-                    ` Retry ${retryEvent.metadata.retryCount}/${RetryManager.MAX_RETRY}`
-                );
+                    console.warn(
 
-                return;
+                        `🔄 Retry ${result.event.metadata.retryCount}/${RetryManager.getMaxRetry()} dans ${result.delay} ms`
+
+                    );
+
+                    await publisher.publish(
+
+                        result.event,
+
+                        {
+
+                            expiration: result.delay,
+
+                        }
+
+                    );
+
+                    return;
+
+                case RetryAction.DLQ:
+
+                    console.error(
+
+                        " Nombre maximal de tentatives atteint. Envoi vers la Dead Letter Queue."
+
+                    );
+
+                    throw error;
+
+                case RetryAction.DROP:
+
+                    console.warn(
+
+                        " Message abandonné."
+
+                    );
+
+                    return;
+
             }
-
-            throw error;
 
         }
 
