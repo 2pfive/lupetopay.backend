@@ -22,6 +22,23 @@ export const generateToken = async (payload: any) => {
     return token
 }
 
+export const generateApiKeyToken = async (payload: any) => {
+
+    if (!config.api_key_jwt_passphrase) {
+        throw new AppError('passphrase absent', 400)
+    }
+
+    const privateKey = crypto.createPrivateKey({
+        key: config.api_key_private_key,
+        format: 'pem',
+        passphrase: config.api_key_jwt_passphrase
+    })
+
+    const token = jwt.sign({ payload }, privateKey, { algorithm: 'RS256', expiresIn: '1h' })
+
+    return token
+}
+
 export const generateRefreshToken = () => {
     const token = crypto.randomBytes(64).toString("hex");
 

@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { AuthControllers } from "./auth.controller";
+import { apiKeyController } from "./api-keys/controller";
 
 const router = Router()
 const controller = new AuthControllers()
@@ -35,6 +36,11 @@ router.post("/reset-password", controller.resetPasswordController);
 router.patch("/force-change-password", controller.forceChangeTemporaryPasswordController);
 
 
+// API KEYS
 
+router.post('/api-keys', apiKeyController.createApiKeys)
+router.post('/api-keys/verify', apiKeyController.verifyApiKey)
+router.patch('/api-keys/:id/revoke', apiKeyController.revokeApiKey)
+router.delete('/api-keys/:id', apiKeyController.deleteApiKey)
 
 export default router

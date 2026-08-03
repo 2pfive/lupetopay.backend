@@ -1,3 +1,4 @@
+import { environment_type } from "../generated/prisma/enums";
 
 export interface CreateUserDTO {
     email: string;
@@ -20,4 +21,17 @@ export interface CreateWorkspaceDTO{
 
 export interface GoogleAuthDTO {
     id_token: string;
+}
+
+export interface CreateApiKeyDTO{
+    credentials_name?:string;
+    environnement?:environment_type,
+    /** Durée de validité en jours. 0 ou absent = n'expire jamais. */
+    expires_in_days?:number,
+    application_id:string
+}
+
+export interface VerifyApiKeyDTO {
+    key: string;
+    secret: string;
 }

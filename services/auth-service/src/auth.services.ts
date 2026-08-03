@@ -8,6 +8,13 @@ import { config } from "./config/config";
 
 const googleClient = new OAuth2Client(config.google_client_id);
 
+
+/**
+ * @author Isaac AKEBE
+ * @version 0.0.0
+ */
+
+
 export class AuthService {
 
     static async getUserPermissions(
@@ -1267,7 +1274,7 @@ export class AuthService {
 
         return client !== null;
     }
-    
+
     static async adminExists(accountId: string): Promise<boolean> {
         if (!accountId) throw new AppError("accountId requis", 400);
 

@@ -185,12 +185,12 @@ model ApiKey {
   key             String    @unique
   secret_hash     String
   status          String
-  environment     String
+  environment     environment_type
   prefix          String
   created_at      DateTime  @default(now())
   revoked_at      DateTime?
   expires_at      DateTime?
-  credential_name String
+  credential_name String?
   last_usage      DateTime?
 
   @@map("api_keys")
@@ -279,4 +279,12 @@ model SecurityLog {
   created_at   DateTime @default(now())
 
   @@map("security_logs")
+}
+
+
+/* ENUM */
+
+enum environment_type {
+  SANDBOX
+  PRODUCTION
 }

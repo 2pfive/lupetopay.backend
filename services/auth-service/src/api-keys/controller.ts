@@ -1,0 +1,70 @@
+import { createApiResponse, handleApiResponseError } from "@app/shared"
+import { ApiKeysService } from "./service"
+import { Request, Response } from "express"
+import { CreateApiKeyDTO, VerifyApiKeyDTO } from "../types"
+
+export class ApiKeyController {
+    private apiKeyService
+
+    constructor() {
+        this.apiKeyService = new ApiKeysService()
+        this.createApiKeys = this.createApiKeys.bind(this)
+        this.verifyApiKey = this.verifyApiKey.bind(this)
+        this.revokeApiKey = this.revokeApiKey.bind(this)
+        this.deleteApiKey = this.deleteApiKey.bind(this)
+    }
+
+    async createApiKeys(req: Request, res: Response) {
+        try {
+            const { application_id, environnement, credentials_name, expires_in_days } = req.body
+
+            const dto: CreateApiKeyDTO = { application_id, environnement, credentials_name, expires_in_days }
+
+            const result = await this.apiKeyService.createApiKey(dto)
+
+            res.status(201).json(createApiResponse(true, result, "API Key généré avec succès"))
+        } catch (error: any) {
+            handleApiResponseError(error, res)
+        }
+    }
+
+    async verifyApiKey(req: Request, res: Response) {
+        try {
+            const { key, secret } = req.body
+
+            const dto: VerifyApiKeyDTO = { key, secret }
+
+            const result = await this.apiKeyService.verifyApiKey(dto)
+
+            res.status(200).json(createApiResponse(true, result, "Clé API vérifiée avec succès"))
+        } catch (error: any) {
+            handleApiResponseError(error, res)
+        }
+    }
+
+    async revokeApiKey(req: Request, res: Response) {
+        try {
+            const { id } = req.params
+
+            const result = await this.apiKeyService.revokeApiKey(id as string)
+
+            res.status(200).json(createApiResponse(true, result, "Clé API révoquée avec succès"))
+        } catch (error: any) {
+            handleApiResponseError(error, res)
+        }
+    }
+
+    async deleteApiKey(req: Request, res: Response) {
+        try {
+            const { id } = req.params
+
+            const result = await this.apiKeyService.deleteApiKey(id as string)
+
+            res.status(200).json(createApiResponse(true, result, "Clé API supprimée avec succès"))
+        } catch (error: any) {
+            handleApiResponseError(error, res)
+        }
+    }
+}
+
+export const apiKeyController = new ApiKeyController()
