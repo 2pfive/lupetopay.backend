@@ -10,6 +10,8 @@ interface PublishOptions {
 
     expiration?: number;
 
+    routingKey?: string;
+
 }
 
 class Publisher {
@@ -21,11 +23,15 @@ class Publisher {
 
         const channel = rabbitmq.getChannel();
 
-        channel.publish(
+        const routingKey =
+            options?.routingKey ??
+            event.type;
+
+        const published = channel.publish(
 
             EXCHANGES.MAIN,
 
-            event.type,
+            routingKey,
 
             Buffer.from(JSON.stringify(event)),
 
@@ -69,7 +75,15 @@ class Publisher {
 
         );
 
-        console.log(` Event publié : ${event.type}`);
+        console.log(
+            ` Event publié : ${event.type} -> ${routingKey}`
+        );
+
+        console.log(`Publish returned : ${published}`);
+
+        await channel.waitForConfirms();
+
+        console.log(" RabbitMQ a confirmé la réception du message.");
 
     }
 

@@ -90,6 +90,34 @@ export class QueueTopology {
             },
 
             // =========================
+            // OPERATOR
+            // =========================
+
+            {
+                name: QUEUES.OPERATOR,
+                type: "main",
+                durable: true,
+                maxPriority: 10,
+                deadLetterExchange: EXCHANGES.MAIN,
+                deadLetterRoutingKey: ROUTING_KEYS.OPERATOR.RETRY,
+            },
+
+            {
+                name: QUEUES.OPERATOR_RETRY,
+                type: "retry",
+                durable: true,
+                messageTtl: 5000,
+                deadLetterExchange: EXCHANGES.MAIN,
+                deadLetterRoutingKey: ROUTING_KEYS.OPERATOR.CREATED,
+            },
+
+            {
+                name: QUEUES.OPERATOR_DLQ,
+                type: "dlq",
+                durable: true,
+            },
+
+            // =========================
             // PAYMENT
             // =========================
 

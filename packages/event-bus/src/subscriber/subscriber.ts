@@ -2,13 +2,12 @@ import rabbitmq from "../config/rabbitmq.js";
 
 import publisher from "../publisher/publisher.js";
 
-import { EXCHANGES } from "../constants/exchanges.js";
-
 import { Event } from "../interfaces/event.interface.js";
 
 import { EventValidator } from "../validator/EventValidator.js";
 
 import { RetryManager } from "../retry/RetryManager.js";
+import { RetryAction } from "../retry/RetryAction.js";
 
 class Subscriber {
 
@@ -20,65 +19,159 @@ class Subscriber {
 
         const channel = rabbitmq.getChannel();
 
-        await channel.assertQueue(queue, {
-            durable: true,
-        });
+        console.log(` En attente des messages sur : ${queue}`);
 
-        await channel.bindQueue(
+        await channel.consume(
+
             queue,
-            EXCHANGES.MAIN,
-            routingKey
-        );
 
-        console.log(` En attente de : ${routingKey}`);
+            async (message) => {
 
-        channel.consume(queue, async (message) => {
+                if (!message) {
+                    return;
+                }
 
-            if (!message) {
-                return;
-            }
+                let event: Event<T> | undefined;
 
-            let event: Event<T> | undefined;
+                try {
 
-            try {
+                    event = JSON.parse(
+                        message.content.toString()
+                    ) as Event<T>;
 
-                const content = message.content.toString();
+                    EventValidator.validate(event);
 
-                event = JSON.parse(content) as Event<T>;
-
-                EventValidator.validate(event);
-
-                await callback(event);
-
-                channel.ack(message);
-
-            } catch (error) {
-
-                console.error(" Erreur lors du traitement du message :", error);
-
-                if (event && RetryManager.canRetry(event)) {
-
-                    const retryEvent = RetryManager.increment(event);
-
-                    await publisher.publish(retryEvent);
-
-                    console.warn(
-                        ` Retry ${retryEvent.metadata.retryCount}/${RetryManager.getMaxRetry()} : ${retryEvent.type}`
-                    );
+                    await callback(event);
 
                     channel.ack(message);
 
-                    return;
+                    console.log(
+                        ` Message traité : ${event.type}`
+                    );
+
+                } catch (error) {
+
+                    console.error(
+                        " Erreur lors du traitement :",
+                        error
+                    );
+
+                    if (!event) {
+
+                        channel.nack(message, false, false);
+
+                        return;
+
+                    }
+
+                    const result = RetryManager.evaluate(event);
+
+                    switch (result.action) {
+
+                        case RetryAction.RETRY:
+
+                            await publisher.publish(
+
+                                result.event,
+
+                                {
+
+                                    routingKey:
+                                        this.toRetryRoutingKey(
+                                            routingKey
+                                        ),
+
+                                    expiration:
+                                        result.delay,
+
+                                }
+
+                            );
+
+                            console.warn(
+
+                                ` Retry ${result.event.metadata.retryCount}/${RetryManager.getMaxRetry()}`
+
+                            );
+
+                            channel.ack(message);
+
+                            break;
+
+                        case RetryAction.DLQ:
+
+                            await publisher.publish(
+
+                                result.event,
+
+                                {
+
+                                    routingKey:
+                                        this.toDlqRoutingKey(
+                                            routingKey
+                                        ),
+
+                                }
+
+                            );
+
+                            console.error(
+                                " Message envoyé vers la DLQ."
+                            );
+
+                            channel.ack(message);
+
+                            break;
+
+                        case RetryAction.DROP:
+
+                            console.warn(
+                                " Message abandonné."
+                            );
+
+                            channel.ack(message);
+
+                            break;
+
+                    }
 
                 }
 
-                console.error(" Nombre maximum de tentatives atteint.");
+            },
 
-                channel.nack(message, false, false);
+            {
+
+                noAck: false,
 
             }
 
-        });
+        );
+
+    }
+
+    /**
+     * À remplacer plus tard par un RoutingKeyResolver.
+     */
+    private toRetryRoutingKey(
+        routingKey: string
+    ): string {
+
+        const domain = routingKey.split(".")[0];
+
+        return `${domain}.retry`;
+
+    }
+
+    /**
+     * À remplacer plus tard par un RoutingKeyResolver.
+     */
+    private toDlqRoutingKey(
+        routingKey: string
+    ): string {
+
+        const domain = routingKey.split(".")[0];
+
+        return `${domain}.dlq`;
 
     }
 
