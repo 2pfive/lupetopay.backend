@@ -1809,3 +1809,15 @@
 [2026-08-01T01:35:10.552Z] [info] [app-merchant-service] [GET] [/%7B%7B:id%7D%7D]: proxy_request 
 [2026-08-01T01:38:02.067Z] [debug] [api-gateway] [GET] [/api/v1/applications/b656ac3d-6714-4dbb-9d9c-63b852acbfeb]: incoming_request 
 [2026-08-01T01:38:02.068Z] [info] [app-merchant-service] [GET] [/b656ac3d-6714-4dbb-9d9c-63b852acbfeb]: proxy_request 
+[2026-08-01T21:23:37.094Z] [info] [auth-service]: proxy_registered
+[2026-08-01T21:23:37.097Z] [info] [payment-service]: proxy_registered
+[2026-08-01T21:23:37.100Z] [info] [app-merchant-service]: proxy_registered
+[2026-08-01T21:23:37.102Z] [info] [partner-service]: proxy_registered
+[2026-08-01T21:23:37.105Z] [info] [notification-service]: proxy_registered
+[2026-08-01T21:23:37.113Z] [info] [api-gateway]: server_started
+[2026-08-03T11:13:37.197Z] [info] [auth-service]: proxy_registered
+[2026-08-03T11:13:37.216Z] [info] [payment-service]: proxy_registered
+[2026-08-03T11:13:37.220Z] [info] [app-merchant-service]: proxy_registered
+[2026-08-03T11:13:37.235Z] [info] [partner-service]: proxy_registered
+[2026-08-03T11:13:37.614Z] [info] [notification-service]: proxy_registered
+[2026-08-03T11:13:37.679Z] [info] [api-gateway]: server_started

@@ -101,7 +101,7 @@ model ClientAccount {
   firstname             String
   lastname              String
   telephone             String
-  password_hash         String
+  password_hash         String?
   status                String
   created_at            DateTime            @default(now())
   updated_at            DateTime            @updatedAt
@@ -110,6 +110,7 @@ model ClientAccount {
   owned_workspace       Workspace?          @relation("WorkspaceOwner")
 
   workspaces WorkspaceMember[]
+  identities ExternalIdentity[]
 
   @@map("client_accounts")
 }
@@ -228,6 +229,38 @@ model PasswordResetToken {
 
   @@index([account_id])
   @@map("password_reset_tokens")
+}
+
+//
+// ======================================================
+// EXTERNAL AUTH PROVIDERS
+// ======================================================
+//
+
+model ExternalIdentity {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  // ID fourni par Google/Microsoft
+  provider_id String
+
+  // GOOGLE | MICROSOFT
+  provider String
+
+  // CLIENT | ADMIN
+  account_type String
+
+  // Référence vers le compte
+  account_id String @db.Uuid
+
+  email String
+
+  created_at      DateTime       @default(now())
+  client_account   ClientAccount? @relation(fields: [client_account_id ], references: [id])
+  client_account_id String?        @db.Uuid
+
+  @@unique([provider, provider_id])
+  @@index([account_id])
+  @@map("external_identities")
 }
 
 //

@@ -269,6 +269,37 @@ export class AuthControllers {
         }
     }
 
+    async loginWithGoogleController(req: Request, res: Response) {
+        try {
+            const { id_token } = req.body;
+
+            if (!id_token) {
+                throw new AppError("id_token requis", 400);
+            }
+
+            const result = await AuthService.loginWithGoogle(id_token);
+
+            AuthControllers.setCookie(res, "ACCESS_TOKEN", result.tokens.access);
+            AuthControllers.setCookie(
+                res,
+                "REFRESH_TOKEN",
+                result.tokens.refresh,
+                { maxAge: 2 * 86400000 }
+            );
+
+            return res.status(200).json(
+                createApiResponse(
+                    true,
+                    result,
+                    "Connexion Google réussie"
+                )
+            );
+
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
     async updateAdminStatusController(req: Request, res: Response) {
         try {
             const { account_id, status } = req.body;

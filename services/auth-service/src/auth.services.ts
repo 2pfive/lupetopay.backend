@@ -3,6 +3,10 @@ import { generateRefreshToken, generateToken, hashToken } from "./lib/jsonwebtok
 import { prisma } from "./lib/prisma.client";
 import { CreateUserDTO, CreateWorkspaceDTO } from "./types";
 import { AppError, generateCode } from "@app/shared"
+import { OAuth2Client } from "google-auth-library";
+import { config } from "./config/config";
+
+const googleClient = new OAuth2Client(config.google_client_id);
 
 export class AuthService {
 
@@ -453,6 +457,10 @@ export class AuthService {
             );
         }
 
+        if (!existing.password_hash) {
+            throw new AppError("Ce compte utilise uniquement une connexion externe (Google)", 400)
+        }
+
         const same_pswd = await comparePasswords(
             existing.password_hash,
             password
@@ -516,6 +524,175 @@ export class AuthService {
                 email: existing.email,
                 firstname: existing.firstname,
                 lastname: existing.lastname,
+                account_type: "client"
+            },
+            roles: roleNames,
+            permissions,
+            tokens: {
+                access: access_token,
+                refresh: token
+            }
+        }
+    }
+
+    // Connexion / inscription client via Google (id_token vérifié côté backend)
+    static async loginWithGoogle(idToken: string) {
+        if (!idToken) throw new AppError("id_token requis", 400);
+        if (!config.google_client_id) throw new AppError("Google OAuth non configuré", 500);
+
+        let payload;
+        try {
+            const ticket = await googleClient.verifyIdToken({
+                idToken,
+                audience: config.google_client_id
+            });
+            payload = ticket.getPayload();
+        } catch {
+            throw new AppError("Token Google invalide", 401);
+        }
+
+        if (!payload || !payload.email) {
+            throw new AppError("Token Google invalide", 401);
+        }
+
+        if (!payload.email_verified) {
+            throw new AppError("Email Google non vérifié", 401);
+        }
+
+        const providerId = payload.sub;
+        const email = payload.email;
+
+        const identity = await prisma.externalIdentity.findUnique({
+            where: {
+                provider_provider_id: {
+                    provider: "GOOGLE",
+                    provider_id: providerId
+                }
+            }
+        });
+
+        let clientAccount;
+
+        if (identity) {
+            if (!identity.client_account_id) {
+                throw new AppError("Identité externe invalide", 500);
+            }
+
+            clientAccount = await prisma.clientAccount.findUnique({
+                where: { id: identity.client_account_id }
+            });
+
+            if (!clientAccount) throw new AppError("Compte introuvable", 404);
+        } else {
+            clientAccount = await prisma.clientAccount.findUnique({ where: { email } });
+
+            if (clientAccount) {
+                await prisma.externalIdentity.create({
+                    data: {
+                        provider: "GOOGLE",
+                        provider_id: providerId,
+                        account_type: "CLIENT",
+                        account_id: clientAccount.id,
+                        email,
+                        client_account_id: clientAccount.id
+                    }
+                });
+            } else {
+                clientAccount = await prisma.clientAccount.create({
+                    data: {
+                        email,
+                        firstname: payload.given_name || "Google",
+                        lastname: payload.family_name || "User",
+                        telephone: "",
+                        password_hash: null,
+                        status: "ACTIVE"
+                    }
+                });
+
+                await prisma.externalIdentity.create({
+                    data: {
+                        provider: "GOOGLE",
+                        provider_id: providerId,
+                        account_type: "CLIENT",
+                        account_id: clientAccount.id,
+                        email,
+                        client_account_id: clientAccount.id
+                    }
+                });
+
+                const role = await prisma.clientRole.findUnique({ where: { name: "super_admin" } });
+                if (role) {
+                    await prisma.clientAccountRole.create({
+                        data: {
+                            client_account_id: clientAccount.id,
+                            client_role_id: role.id
+                        }
+                    });
+                }
+            }
+        }
+
+        if (clientAccount.status === "INACTIVE") {
+            throw new AppError(
+                "Compte bloqué. Vous n'êtes pas autorisé à accéder à ce compte.",
+                403
+            );
+        }
+
+        const roles = await prisma.clientAccountRole.findMany({
+            where: { client_account_id: clientAccount.id },
+            include: { client_role: true }
+        });
+
+        const roleNames = roles.map(r => r.client_role.name);
+
+        const permissionsArrays = await Promise.all(
+            roles.map(async (r) => {
+                const res = await prisma.clientRolePermission.findMany({
+                    where: { client_role_id: r.client_role_id },
+                    select: {
+                        client_permission: {
+                            select: {
+                                code: true,
+                                description: true
+                            }
+                        }
+                    }
+                });
+
+                return res.map(p => ({
+                    code: p.client_permission.code,
+                    description: p.client_permission.description
+                }));
+            })
+        );
+
+        const permissions = permissionsArrays.flat();
+
+        const { token, tokenHash } = generateRefreshToken();
+
+        await prisma.refreshToken.create({
+            data: {
+                account_id: clientAccount.id,
+                account_type: "client",
+                token: tokenHash,
+                expires_at: new Date(Date.now() + 48 * 60 * 60 * 1000)
+            }
+        });
+
+        const access_token = await generateToken({
+            account_id: clientAccount.id,
+            roles: roleNames,
+            permissions,
+            account_type: "client"
+        });
+
+        return {
+            user: {
+                id: clientAccount.id,
+                email: clientAccount.email,
+                firstname: clientAccount.firstname,
+                lastname: clientAccount.lastname,
                 account_type: "client"
             },
             roles: roleNames,
@@ -628,6 +805,10 @@ export class AuthService {
                 });
 
                 if (!user) throw new AppError("Compte introuvable", 404);
+
+                if (!user.password_hash) {
+                    throw new AppError("Ce compte utilise uniquement une connexion externe (Google)", 400)
+                }
 
                 const isValid = await comparePasswords(user.password_hash, oldPassword);
                 if (!isValid) throw new AppError("Ancien mot de passe incorrect", 400);

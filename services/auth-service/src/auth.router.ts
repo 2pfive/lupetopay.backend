@@ -19,6 +19,7 @@ router.delete('/admin/workspace/:workspace_id', controller.deleteWorkspace)
 // routes client API
 router.post("/client/register", controller.createClientController)
 router.post("/client/login", controller.loginClientController)
+router.post("/client/google", controller.loginWithGoogleController)
 router.patch("/client/status", controller.updateClientStatusController)
 router.get('/client/me', controller.getCurrentUser)
 router.post('/client/workspace', controller.createWorkspace)

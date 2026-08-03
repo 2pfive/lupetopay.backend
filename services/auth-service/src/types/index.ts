@@ -17,3 +17,7 @@ export interface CreateWorkspaceDTO{
     name:string;
     onwer_id:string
 }
+
+export interface GoogleAuthDTO {
+    id_token: string;
+}
