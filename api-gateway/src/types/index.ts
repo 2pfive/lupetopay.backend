@@ -31,4 +31,5 @@ export interface Config {
     APP_MERCHANT_SERVICE_URL:string,
     PARTNER_SERVICE_URL: string,
     NOTIFICATION_SERVICE_URL:string,
+    CLIENT_URL?: string,
 }

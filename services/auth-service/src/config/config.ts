@@ -22,5 +22,6 @@ export const config = {
     api_key_public_key: API_KEY_PUBLIC_KEY,
     internal_service_secret: process.env.INTERNAL_SERVICE_SECRET,
     app_service_url: process.env.APP_SERVICE_URL,
-    partner_service_url: process.env.PARTNER_SERVICE_URL
+    partner_service_url: process.env.PARTNER_SERVICE_URL,
+    client_url: process.env.CLIENT_URL || "http://localhost:5173"
 }

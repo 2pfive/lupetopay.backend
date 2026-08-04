@@ -180,14 +180,14 @@ model ClientRolePermission {
 //
 
 model ApiKey {
-  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   application_id  String
-  key             String    @unique
+  key             String           @unique
   secret_hash     String
   status          String
   environment     environment_type
   prefix          String
-  created_at      DateTime  @default(now())
+  created_at      DateTime         @default(now())
   revoked_at      DateTime?
   expires_at      DateTime?
   credential_name String?
@@ -254,8 +254,8 @@ model ExternalIdentity {
 
   email String
 
-  created_at      DateTime       @default(now())
-  client_account   ClientAccount? @relation(fields: [client_account_id ], references: [id])
+  created_at        DateTime       @default(now())
+  client_account    ClientAccount? @relation(fields: [client_account_id], references: [id])
   client_account_id String?        @db.Uuid
 
   @@unique([provider, provider_id])
@@ -281,10 +281,17 @@ model SecurityLog {
   @@map("security_logs")
 }
 
-
-/* ENUM */
+/**
+ * ENUM
+ */
 
 enum environment_type {
   SANDBOX
   PRODUCTION
+}
+
+enum apikey_status {
+  ACTIVE
+  REVOKED
+  EXPIRED
 }

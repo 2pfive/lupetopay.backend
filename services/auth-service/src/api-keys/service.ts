@@ -203,8 +203,13 @@ export class ApiKeysService {
     }
 
     public async deleteApiKey(id: string) {
-        await this.findApiKeyOrThrow(id)
+        const apiKey = await this.findApiKeyOrThrow(id)
+        const expire_at = apiKey.expires_at ? new Date(apiKey.expires_at) : new Date()
 
-        return prisma.apiKey.delete({ where: { id } })
+        if (apiKey.status == API_KEY_STATUS.REVOKED || expire_at < new Date()) {
+            return prisma.apiKey.delete({ where: { id } })
+        }
+
+        throw new AppError("Impossible de supprimer une API active", 400)
     }
 }

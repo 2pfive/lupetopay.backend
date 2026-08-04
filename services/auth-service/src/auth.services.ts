@@ -566,6 +566,8 @@ export class AuthService {
             throw new AppError("Email Google non vérifié", 401);
         }
 
+        console.log("payload",payload);
+
         const providerId = payload.sub;
         const email = payload.email;
 

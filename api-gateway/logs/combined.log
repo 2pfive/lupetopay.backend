@@ -1859,3 +1859,29 @@
 [2026-08-03T16:40:17.416Z] [info] [auth-service] [POST] [/api-keys]: proxy_request 
 [2026-08-03T16:40:53.311Z] [debug] [api-gateway] [POST] [/api/v1/auth/api-keys]: incoming_request 
 [2026-08-03T16:40:53.313Z] [info] [auth-service] [POST] [/api-keys]: proxy_request 
+[2026-08-03T20:00:56.172Z] [info] [auth-service]: proxy_registered
+[2026-08-03T20:00:56.175Z] [info] [payment-service]: proxy_registered
+[2026-08-03T20:00:56.178Z] [info] [app-merchant-service]: proxy_registered
+[2026-08-03T20:00:56.180Z] [info] [partner-service]: proxy_registered
+[2026-08-03T20:00:56.182Z] [info] [notification-service]: proxy_registered
+[2026-08-03T20:00:56.187Z] [info] [api-gateway]: server_started
+[2026-08-03T20:31:54.017Z] [info] [auth-service]: proxy_registered
+[2026-08-03T20:31:54.020Z] [info] [payment-service]: proxy_registered
+[2026-08-03T20:31:54.021Z] [info] [app-merchant-service]: proxy_registered
+[2026-08-03T20:31:54.022Z] [info] [partner-service]: proxy_registered
+[2026-08-03T20:31:54.024Z] [info] [notification-service]: proxy_registered
+[2026-08-03T20:31:54.029Z] [info] [api-gateway]: server_started
+[2026-08-03T20:32:12.606Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/google]: incoming_request 
+[2026-08-03T20:32:12.716Z] [info] [auth-service] [POST] [/client/google]: proxy_request 
+[2026-08-03T21:09:10.246Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/google]: incoming_request 
+[2026-08-03T21:09:10.251Z] [info] [auth-service] [POST] [/client/google]: proxy_request 
+[2026-08-03T21:38:28.940Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/google]: incoming_request 
+[2026-08-03T21:38:29.002Z] [info] [auth-service] [POST] [/client/google]: proxy_request 
+[2026-08-03T21:39:20.045Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/google]: incoming_request 
+[2026-08-03T21:39:20.084Z] [info] [auth-service] [POST] [/client/google]: proxy_request 
+[2026-08-04T17:00:25.212Z] [info] [auth-service]: proxy_registered
+[2026-08-04T17:00:25.215Z] [info] [payment-service]: proxy_registered
+[2026-08-04T17:00:25.217Z] [info] [app-merchant-service]: proxy_registered
+[2026-08-04T17:00:25.219Z] [info] [partner-service]: proxy_registered
+[2026-08-04T17:00:25.221Z] [info] [notification-service]: proxy_registered
+[2026-08-04T17:00:25.228Z] [info] [api-gateway]: server_started
