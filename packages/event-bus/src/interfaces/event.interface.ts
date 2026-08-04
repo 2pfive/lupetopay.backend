@@ -1,5 +1,12 @@
+import { EventMetadata } from "./metadata.interface.js";
+
 export interface Event<T = unknown> {
+
     id: string;
+
+    correlationId: string;
+
+    traceId: string;
 
     type: string;
 
@@ -9,5 +16,8 @@ export interface Event<T = unknown> {
 
     source: string;
 
+    metadata: EventMetadata;
+
     payload: T;
+
 }

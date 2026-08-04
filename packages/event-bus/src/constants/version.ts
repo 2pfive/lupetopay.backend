@@ -1,0 +1,1 @@
+export const EVENT_VERSION = "1.0";
