@@ -1885,3 +1885,108 @@
 [2026-08-04T17:00:25.219Z] [info] [partner-service]: proxy_registered
 [2026-08-04T17:00:25.221Z] [info] [notification-service]: proxy_registered
 [2026-08-04T17:00:25.228Z] [info] [api-gateway]: server_started
+[2026-08-04T21:15:33.481Z] [info] [auth-service]: proxy_registered
+[2026-08-04T21:15:33.484Z] [info] [payment-service]: proxy_registered
+[2026-08-04T21:15:33.486Z] [info] [app-merchant-service]: proxy_registered
+[2026-08-04T21:15:33.488Z] [info] [partner-service]: proxy_registered
+[2026-08-04T21:15:33.490Z] [info] [notification-service]: proxy_registered
+[2026-08-04T21:15:33.501Z] [info] [api-gateway]: server_started
+[2026-08-05T00:51:14.679Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-08-05T00:51:15.560Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-08-05T14:55:59.541Z] [info] [auth-service]: proxy_registered
+[2026-08-05T14:55:59.545Z] [info] [payment-service]: proxy_registered
+[2026-08-05T14:55:59.548Z] [info] [app-merchant-service]: proxy_registered
+[2026-08-05T14:55:59.549Z] [info] [partner-service]: proxy_registered
+[2026-08-05T14:55:59.552Z] [info] [notification-service]: proxy_registered
+[2026-08-05T14:55:59.559Z] [info] [api-gateway]: server_started
+[2026-08-06T12:21:08.678Z] [info] [auth-service]: proxy_registered
+[2026-08-06T12:21:08.681Z] [info] [payment-service]: proxy_registered
+[2026-08-06T12:21:08.686Z] [info] [app-merchant-service]: proxy_registered
+[2026-08-06T12:21:08.689Z] [info] [partner-service]: proxy_registered
+[2026-08-06T12:21:08.691Z] [info] [notification-service]: proxy_registered
+[2026-08-06T12:21:08.701Z] [info] [api-gateway]: server_started
+[2026-08-06T17:51:58.600Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-08-06T17:51:59.034Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-08-06T17:53:15.615Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-08-06T17:53:15.640Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-08-06T17:55:40.414Z] [debug] [api-gateway] [PATCH] [/api/v1/auth/client/status]: incoming_request 
+[2026-08-06T17:55:40.882Z] [info] [auth-service] [PATCH] [/client/status]: proxy_request 
+[2026-08-06T17:56:13.254Z] [debug] [api-gateway] [PATCH] [/api/v1/auth/client/status]: incoming_request 
+[2026-08-06T17:56:13.421Z] [info] [auth-service] [PATCH] [/client/status]: proxy_request 
+[2026-08-06T17:57:23.183Z] [debug] [api-gateway] [PATCH] [/api/v1/auth/client/status]: incoming_request 
+[2026-08-06T17:57:23.213Z] [info] [auth-service] [PATCH] [/client/status]: proxy_request 
+[2026-08-06T17:57:30.642Z] [debug] [api-gateway] [PATCH] [/api/v1/auth/client/status]: incoming_request 
+[2026-08-06T17:57:30.696Z] [info] [auth-service] [PATCH] [/client/status]: proxy_request 
+[2026-08-06T17:57:40.708Z] [debug] [api-gateway] [PATCH] [/api/v1/auth/client/status]: incoming_request 
+[2026-08-06T17:57:41.589Z] [info] [auth-service] [PATCH] [/client/status]: proxy_request 
+[2026-08-06T18:00:40.701Z] [debug] [api-gateway] [PATCH] [/api/v1/auth/client/status]: incoming_request 
+[2026-08-06T18:00:40.768Z] [info] [auth-service] [PATCH] [/client/status]: proxy_request 
+[2026-08-06T18:28:28.043Z] [debug] [api-gateway] [POST] [/api/v1/auth/api-keys]: incoming_request 
+[2026-08-06T18:28:28.054Z] [info] [auth-service] [POST] [/api-keys]: proxy_request 
+[2026-08-06T22:04:20.064Z] [info] [auth-service]: proxy_registered
+[2026-08-06T22:04:20.075Z] [info] [payment-service]: proxy_registered
+[2026-08-06T22:04:20.078Z] [info] [app-merchant-service]: proxy_registered
+[2026-08-06T22:04:20.090Z] [info] [partner-service]: proxy_registered
+[2026-08-06T22:04:20.093Z] [info] [notification-service]: proxy_registered
+[2026-08-06T22:04:20.107Z] [info] [api-gateway]: server_started
+[2026-08-07T15:32:27.777Z] [info] [auth-service]: proxy_registered
+[2026-08-07T15:32:27.820Z] [info] [payment-service]: proxy_registered
+[2026-08-07T15:32:27.840Z] [info] [app-merchant-service]: proxy_registered
+[2026-08-07T15:32:27.895Z] [info] [partner-service]: proxy_registered
+[2026-08-07T15:32:27.906Z] [info] [notification-service]: proxy_registered
+[2026-08-07T15:32:27.918Z] [info] [api-gateway]: server_started
+[2026-08-07T16:00:39.471Z] [info] [auth-service]: proxy_registered
+[2026-08-07T16:00:39.478Z] [info] [payment-service]: proxy_registered
+[2026-08-07T16:00:39.482Z] [info] [app-merchant-service]: proxy_registered
+[2026-08-07T16:00:39.485Z] [info] [partner-service]: proxy_registered
+[2026-08-07T16:00:39.487Z] [info] [notification-service]: proxy_registered
+[2026-08-07T16:00:39.493Z] [info] [api-gateway]: server_started
+[2026-08-07T16:01:29.947Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/owner/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2]: incoming_request 
+[2026-08-07T16:02:18.634Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-08-07T16:02:18.691Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-08-07T16:02:34.305Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-08-07T16:02:34.310Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-08-07T16:02:47.455Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/owner/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2]: incoming_request 
+[2026-08-07T16:02:47.650Z] [info] [auth-service] [GET] [/client/workspace/owner/d5e9c2d5-21b5-4b59-b701-dc1c08f7f5a2]: proxy_request 
+[2026-08-07T16:22:38.442Z] [info] [auth-service]: proxy_registered
+[2026-08-07T16:22:38.448Z] [info] [payment-service]: proxy_registered
+[2026-08-07T16:22:38.450Z] [info] [app-merchant-service]: proxy_registered
+[2026-08-07T16:22:38.451Z] [info] [partner-service]: proxy_registered
+[2026-08-07T16:22:38.453Z] [info] [notification-service]: proxy_registered
+[2026-08-07T16:22:38.461Z] [info] [api-gateway]: server_started
+[2026-08-07T16:50:21.802Z] [info] [auth-service]: proxy_registered
+[2026-08-07T16:50:21.920Z] [info] [payment-service]: proxy_registered
+[2026-08-07T16:50:22.065Z] [info] [app-merchant-service]: proxy_registered
+[2026-08-07T16:50:22.423Z] [info] [partner-service]: proxy_registered
+[2026-08-07T16:50:22.638Z] [info] [notification-service]: proxy_registered
+[2026-08-07T16:50:22.722Z] [info] [api-gateway]: server_started
+[2026-08-07T18:00:52.710Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh]: incoming_request 
+[2026-08-07T18:00:53.159Z] [info] [auth-service] [POST] [/admin/refresh]: proxy_request 
+[2026-08-07T18:00:53.185Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-08-07T18:00:53.186Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-08-07T18:02:56.757Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/me]: incoming_request 
+[2026-08-07T18:02:56.792Z] [info] [auth-service] [GET] [/client/me]: proxy_request 
+[2026-08-07T18:02:56.799Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-08-07T18:02:56.800Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-08-07T18:10:21.688Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh-access]: incoming_request 
+[2026-08-07T18:10:21.706Z] [info] [auth-service] [POST] [/admin/refresh-access]: proxy_request 
+[2026-08-07T18:10:31.205Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh-access]: incoming_request 
+[2026-08-07T18:10:31.207Z] [info] [auth-service] [POST] [/admin/refresh-access]: proxy_request 
+[2026-08-07T18:15:41.215Z] [info] [auth-service]: proxy_registered
+[2026-08-07T18:15:41.250Z] [info] [payment-service]: proxy_registered
+[2026-08-07T18:15:41.265Z] [info] [app-merchant-service]: proxy_registered
+[2026-08-07T18:15:41.267Z] [info] [partner-service]: proxy_registered
+[2026-08-07T18:15:41.269Z] [info] [notification-service]: proxy_registered
+[2026-08-07T18:15:41.282Z] [info] [api-gateway]: server_started
+[2026-08-07T18:15:53.400Z] [info] [auth-service]: proxy_registered
+[2026-08-07T18:15:53.407Z] [info] [payment-service]: proxy_registered
+[2026-08-07T18:15:53.410Z] [info] [app-merchant-service]: proxy_registered
+[2026-08-07T18:15:53.412Z] [info] [partner-service]: proxy_registered
+[2026-08-07T18:15:53.414Z] [info] [notification-service]: proxy_registered
+[2026-08-07T18:15:53.426Z] [info] [api-gateway]: server_started
+[2026-08-07T18:22:58.173Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-08-07T18:22:58.218Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-08-07T18:43:10.402Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh-access]: incoming_request 
+[2026-08-07T18:43:10.406Z] [info] [auth-service] [POST] [/admin/refresh-access]: proxy_request 
+[2026-08-07T18:43:55.770Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh-access]: incoming_request 
+[2026-08-07T18:43:55.772Z] [info] [auth-service] [POST] [/admin/refresh-access]: proxy_request 

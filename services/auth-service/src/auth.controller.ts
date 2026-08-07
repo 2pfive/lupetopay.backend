@@ -153,7 +153,7 @@ export class AuthControllers {
             }
             const result = await AuthService.refreshAccessToken(account_id, refreshToken, account_type || "client")
             AuthControllers.setCookie(res, "ACCESS_TOKEN", result.tokens.access)
-            res.status(200).json(createApiResponse(true, "Token d'accès rafraîchi avec succès"))
+            res.status(202).json(createApiResponse(true, "Token d'accès rafraîchi avec succès"))
         } catch (error: any) {
             handleApiResponseError(error, res);
         }

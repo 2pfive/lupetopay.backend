@@ -350,7 +350,7 @@ export class AuthService {
         }
 
         if (existingToken.revoked_at || existingToken.expires_at < new Date()) {
-            throw new AppError("refresh token expiré ou révoqué", 401)
+            throw new AppError("refresh token expiré ou révoqué", 401,"INVALID_REFRESH_TOKEN")
         }
 
         // récupération des permissions
@@ -507,6 +507,8 @@ export class AuthService {
 
         const permissions = permissionsArrays.flat()
 
+        const workspace = await AuthService.resolveUserWorkspace(existing.id)
+
         const { token, tokenHash } = generateRefreshToken()
 
         await prisma.refreshToken.create({
@@ -535,6 +537,7 @@ export class AuthService {
             },
             roles: roleNames,
             permissions,
+            workspace,
             tokens: {
                 access: access_token,
                 refresh: token
@@ -678,6 +681,8 @@ export class AuthService {
 
         const permissions = permissionsArrays.flat();
 
+        const workspace = await AuthService.resolveUserWorkspace(clientAccount.id)
+
         const { token, tokenHash } = generateRefreshToken();
 
         await prisma.refreshToken.create({
@@ -706,11 +711,38 @@ export class AuthService {
             },
             roles: roleNames,
             permissions,
+            workspace,
             tokens: {
                 access: access_token,
                 refresh: token
             }
         }
+    }
+
+    // Résout le workspace du compte : celui qu'il possède, sinon celui dont il est membre.
+    // Un compte client évolue dans un seul workspace à la fois (cf. getWorkspaceByOwnerId).
+    static async resolveUserWorkspace(accountId: string) {
+        const owned = await prisma.workspace.findUnique({
+            where: { owner_id: accountId },
+            select: { id: true, name: true, code: true }
+        });
+
+        if (owned) {
+            return { ...owned, membership: "owner" as const };
+        }
+
+        const membership = await prisma.workspaceMember.findFirst({
+            where: { account_id: accountId },
+            select: {
+                workspace: {
+                    select: { id: true, name: true, code: true }
+                }
+            }
+        });
+
+        if (!membership) return null;
+
+        return { ...membership.workspace, membership: "member" as const };
     }
 
     static async updateAdminStatus(account_id: string, status: string) {

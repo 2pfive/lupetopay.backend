@@ -102,7 +102,7 @@ model ClientAccount {
   lastname              String
   telephone             String
   password_hash         String?
-  status                String
+  status                account_status      @default(ACTIVE)
   created_at            DateTime            @default(now())
   updated_at            DateTime            @updatedAt
   is_temporary_password Boolean             @default(false)
@@ -294,4 +294,10 @@ enum apikey_status {
   ACTIVE
   REVOKED
   EXPIRED
+}
+
+enum account_status {
+  ACTIVE
+  SUSPENDED
+  INACTIVE
 }
