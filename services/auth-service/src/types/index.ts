@@ -19,6 +19,17 @@ export interface CreateWorkspaceDTO{
     onwer_id:string
 }
 
+export interface CreateWorkspaceWithMembersDTO {
+    name: string;
+    owner_id: string;
+    members?: WorkspaceMemberInvitationInput[];
+}
+
+export interface WorkspaceMemberInvitationInput {
+    email: string;
+    role: string;
+}
+
 export interface GoogleAuthDTO {
     id_token: string;
 }

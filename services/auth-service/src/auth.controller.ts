@@ -538,6 +538,27 @@ export class AuthControllers {
         }
     }
 
+    async createWorkspaceWithMembers(req: Request, res: Response) {
+        try {
+            if (!req.user) {
+                throw new AppError("Non authentifié", 401);
+            }
+
+            const { name, members } = req.body;
+            const result = await WorkspaceInvitaion.createWorkspaceWithMembers({
+                name,
+                members,
+                owner_id: req.user.account_id,
+            });
+
+            return res.status(201).json(
+                createApiResponse(true, result, "Workspace créé et invitations envoyées avec succès"),
+            );
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
     async addUserToWorkspace(req: Request, res: Response) {
         try {
             if (!req.user) {
@@ -576,6 +597,26 @@ export class AuthControllers {
 
             res.status(200).json(
                 createApiResponse(true, result, "Workspace récupéré avec succès")
+            );
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async getWorkspaceInvitations(req: Request, res: Response) {
+        try {
+            if (!req.user) {
+                throw new AppError("Non authentifié", 401);
+            }
+
+            const { workspace_id } = req.params;
+            const result = await WorkspaceInvitaion.getWorkspaceInvitations(
+                workspace_id as string,
+                req.user.account_id,
+            );
+
+            return res.status(200).json(
+                createApiResponse(true, result, "Invitations du workspace récupérées avec succès"),
             );
         } catch (error: any) {
             handleApiResponseError(error, res);

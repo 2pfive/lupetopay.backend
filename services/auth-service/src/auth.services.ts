@@ -1334,7 +1334,4 @@ export class AuthService {
         return admin !== null
     }
 
-    static async SendInvitation(){
-        
-    }
 }

@@ -29388,3 +29388,86 @@
 [2026-08-10T17:38:13.225Z] [info] [auth-service] [POST] [/client/wokspace/invitation]: proxy_request 
 [2026-08-10T17:38:38.061Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/wokspace/invitation]: incoming_request 
 [2026-08-10T17:38:38.102Z] [info] [auth-service] [POST] [/client/wokspace/invitation]: proxy_request 
+[2026-08-10T17:42:32.244Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/me]: incoming_request 
+[2026-08-10T17:57:57.132Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/me]: incoming_request 
+[2026-08-10T17:57:57.338Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/me]: incoming_request 
+[2026-08-10T17:57:57.466Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/me]: incoming_request 
+[2026-08-10T17:57:57.471Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/me]: incoming_request 
+[2026-08-10T17:57:57.682Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/me]: incoming_request 
+[2026-08-10T17:57:57.944Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/me]: incoming_request 
+[2026-08-10T17:58:22.728Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/me]: incoming_request 
+[2026-08-10T17:58:22.781Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/me]: incoming_request 
+[2026-08-10T17:58:22.892Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/me]: incoming_request 
+[2026-08-10T17:58:23.014Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/me]: incoming_request 
+[2026-08-10T17:58:23.147Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/me]: incoming_request 
+[2026-08-10T17:58:23.269Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/me]: incoming_request 
+[2026-08-10T17:58:28.741Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/me]: incoming_request 
+[2026-08-10T17:58:44.966Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/google]: incoming_request 
+[2026-08-10T17:58:45.062Z] [info] [auth-service] [POST] [/client/google]: proxy_request 
+[2026-08-10T18:12:11.776Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/me]: incoming_request 
+[2026-08-10T18:12:12.148Z] [info] [auth-service] [GET] [/client/me]: proxy_request 
+[2026-08-10T22:03:00.726Z] [info] [auth-service]: proxy_registered
+[2026-08-10T22:03:00.730Z] [info] [payment-service]: proxy_registered
+[2026-08-10T22:03:00.733Z] [info] [app-merchant-service]: proxy_registered
+[2026-08-10T22:03:00.735Z] [info] [partner-service]: proxy_registered
+[2026-08-10T22:03:00.738Z] [info] [notification-service]: proxy_registered
+[2026-08-10T22:03:00.745Z] [info] [api-gateway]: server_started
+[2026-08-10T22:03:12.244Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/me]: incoming_request 
+[2026-08-10T22:03:13.133Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh-access]: incoming_request 
+[2026-08-10T22:03:13.584Z] [info] [auth-service] [POST] [/admin/refresh-access]: proxy_request 
+[2026-08-10T22:03:18.634Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh-access]: incoming_request 
+[2026-08-10T22:03:18.639Z] [info] [auth-service] [POST] [/admin/refresh-access]: proxy_request 
+[2026-08-10T22:06:09.093Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/me]: incoming_request 
+[2026-08-10T22:06:11.991Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/me]: incoming_request 
+[2026-08-10T22:06:12.672Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh-access]: incoming_request 
+[2026-08-10T22:06:12.696Z] [info] [auth-service] [POST] [/admin/refresh-access]: proxy_request 
+[2026-08-10T22:06:15.742Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/me]: incoming_request 
+[2026-08-10T22:06:15.799Z] [info] [auth-service] [GET] [/client/me]: proxy_request 
+[2026-08-10T22:29:54.182Z] [info] [auth-service]: proxy_registered
+[2026-08-10T22:29:54.185Z] [info] [payment-service]: proxy_registered
+[2026-08-10T22:29:54.188Z] [info] [app-merchant-service]: proxy_registered
+[2026-08-10T22:29:54.190Z] [info] [partner-service]: proxy_registered
+[2026-08-10T22:29:54.192Z] [info] [notification-service]: proxy_registered
+[2026-08-10T22:29:54.199Z] [info] [api-gateway]: server_started
+[2026-08-10T22:46:41.391Z] [info] [auth-service]: proxy_registered
+[2026-08-10T22:46:41.396Z] [info] [payment-service]: proxy_registered
+[2026-08-10T22:46:41.398Z] [info] [app-merchant-service]: proxy_registered
+[2026-08-10T22:46:41.401Z] [info] [partner-service]: proxy_registered
+[2026-08-10T22:46:41.403Z] [info] [notification-service]: proxy_registered
+[2026-08-10T22:46:41.408Z] [info] [api-gateway]: server_started
+[2026-08-10T23:14:21.606Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/me]: incoming_request 
+[2026-08-10T23:14:22.414Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/me]: incoming_request 
+[2026-08-10T23:14:59.556Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/me]: incoming_request 
+[2026-08-10T23:15:00.459Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh-access]: incoming_request 
+[2026-08-10T23:15:00.935Z] [info] [auth-service] [POST] [/admin/refresh-access]: proxy_request 
+[2026-08-10T23:15:05.959Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh-access]: incoming_request 
+[2026-08-10T23:15:05.963Z] [info] [auth-service] [POST] [/admin/refresh-access]: proxy_request 
+[2026-08-10T23:15:08.616Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/me]: incoming_request 
+[2026-08-10T23:15:09.237Z] [info] [auth-service] [GET] [/client/me]: proxy_request 
+[2026-08-10T23:21:51.019Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/wokspace/with-members]: incoming_request 
+[2026-08-10T23:21:51.092Z] [info] [auth-service] [POST] [/client/wokspace/with-members]: proxy_request 
+[2026-08-10T23:23:32.172Z] [info] [auth-service]: proxy_registered
+[2026-08-10T23:23:32.180Z] [info] [payment-service]: proxy_registered
+[2026-08-10T23:23:32.193Z] [info] [app-merchant-service]: proxy_registered
+[2026-08-10T23:23:32.196Z] [info] [partner-service]: proxy_registered
+[2026-08-10T23:23:32.204Z] [info] [notification-service]: proxy_registered
+[2026-08-10T23:23:32.212Z] [info] [api-gateway]: server_started
+[2026-08-10T23:23:40.529Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/wokspace/with-members]: incoming_request 
+[2026-08-10T23:23:40.582Z] [info] [auth-service] [POST] [/client/wokspace/with-members]: proxy_request 
+[2026-08-10T23:24:09.224Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace/with-members]: incoming_request 
+[2026-08-10T23:24:19.432Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh-access]: incoming_request 
+[2026-08-10T23:24:19.438Z] [info] [auth-service] [POST] [/admin/refresh-access]: proxy_request 
+[2026-08-10T23:25:24.786Z] [debug] [api-gateway] [POST] [/api/v1/auth/admin/refresh-access]: incoming_request 
+[2026-08-10T23:25:24.788Z] [info] [auth-service] [POST] [/admin/refresh-access]: proxy_request 
+[2026-08-10T23:25:52.664Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/login]: incoming_request 
+[2026-08-10T23:25:52.666Z] [info] [auth-service] [POST] [/client/login]: proxy_request 
+[2026-08-10T23:29:08.453Z] [debug] [api-gateway] [POST] [/api/v1/auth/client/workspace/with-members]: incoming_request 
+[2026-08-10T23:29:08.511Z] [info] [auth-service] [POST] [/client/workspace/with-members]: proxy_request 
+[2026-08-10T23:38:28.854Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/owner/83343098-7148-49e2-be13-7781471a5fe6%20]: incoming_request 
+[2026-08-10T23:38:29.025Z] [info] [auth-service] [GET] [/client/workspace/owner/83343098-7148-49e2-be13-7781471a5fe6%20]: proxy_request 
+[2026-08-10T23:38:49.462Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/owner/83343098-7148-49e2-be13-7781471a5fe6%20]: incoming_request 
+[2026-08-10T23:38:49.555Z] [info] [auth-service] [GET] [/client/workspace/owner/83343098-7148-49e2-be13-7781471a5fe6%20]: proxy_request 
+[2026-08-10T23:39:24.009Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/owner/83343098-7148-49e2-be13-7781471a5fe6]: incoming_request 
+[2026-08-10T23:39:24.037Z] [info] [auth-service] [GET] [/client/workspace/owner/83343098-7148-49e2-be13-7781471a5fe6]: proxy_request 
+[2026-08-10T23:39:47.394Z] [debug] [api-gateway] [GET] [/api/v1/auth/client/workspace/50a67393-637a-4d60-badf-72a23bfc107f]: incoming_request 
+[2026-08-10T23:39:47.445Z] [info] [auth-service] [GET] [/client/workspace/50a67393-637a-4d60-badf-72a23bfc107f]: proxy_request 
