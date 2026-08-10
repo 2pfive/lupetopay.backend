@@ -54,7 +54,10 @@ export const routeMiddlewares = [
         path: "/api/v1/auth/admin/me",
         middlewares: [requireAuth]
     },
-
+    {
+        path: "/api/v1/auth/client/me",
+        middlewares: [requireAuth]
+    },
     {
         path: "/api/v1/auth/admins",
         middlewares: [

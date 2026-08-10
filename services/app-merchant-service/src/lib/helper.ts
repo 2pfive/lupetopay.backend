@@ -81,7 +81,8 @@ export function isValidUrl(url: string): boolean {
 }
 
 export const handleApiResponseError = (error: any, res: Response) => {
-    logger.error(JSON.stringify(error))
+
+    logger.error(error)
     if (error instanceof AppError) {
         return res.status(error.statusCode).json(
             createApiResponse(false, null, error.message, undefined, error.name)

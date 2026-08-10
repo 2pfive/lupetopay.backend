@@ -2,6 +2,8 @@ import { prisma } from "./database/prisma";
 import app from "./app";
 import { env, logger } from "./config";
 import { EmailService } from "./services/email.service";
+import { NotificationConsumer } from "./events/notification.consumer";
+import { EventBus } from "@lupetopay/event-bus";
 import dotenv from "dotenv";
 
 
@@ -24,9 +26,24 @@ async function start() {
 
         logger.info("✅ Connexion SMTP établie.");
 
+        // Initialise le bus d'événements et le consumer
+        const eventBus = new EventBus();
+        const notificationConsumer = new NotificationConsumer();
+
+        try {
+            await eventBus.initialize();
+            await notificationConsumer.start(eventBus);
+            logger.info("✅ Consumer d'événements RabbitMQ démarré.");
+        } catch (error) {
+            logger.error(
+                error,
+                "❌ Impossible de démarrer le consumer RabbitMQ.",
+            );
+        }
+
         // Envoie un email de test
         await emailService.send(
-            "felitoua273@gmail.com",
+            "koumouisaac4@gmail.com",
             " Test LupetoPay Notification Service",
             `
                 <h2>Bienvenue sur LupetoPay</h2>

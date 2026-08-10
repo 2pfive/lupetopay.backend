@@ -35,3 +35,12 @@ export interface VerifyApiKeyDTO {
     key: string;
     secret: string;
 }
+
+export interface WorkspaceInvitationDTO{
+    account_id?:string;
+    email:string;    // email du membre à ajouter
+    workspace_id:string;
+    role:string;
+    inviter_id:string // id du membre qui crée l'invitation
+}
+

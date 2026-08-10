@@ -29,6 +29,7 @@ router.get('/client/workspace/owner/:account_id', controller.getWorkspaceByOwner
 router.get('/client/workspace/:workspace_id', controller.getWorkspaceById)
 router.delete('/client/workspace/:workspace_id/member/:account_id', controller.removeUserFromWorkspace)
 router.get('/client/verify/:account_id', controller.clientExistsController)
+router.post('/client/wokspace/invitation', controller.inviteMemberToWorkspace)
 
 // gestion des mots de passe (admin/client)
 router.patch("/change-password", controller.changePasswordController);
@@ -42,5 +43,10 @@ router.post('/api-keys', apiKeyController.createApiKeys)
 router.post('/api-keys/verify', apiKeyController.verifyApiKey)
 router.patch('/api-keys/:id/revoke', apiKeyController.revokeApiKey)
 router.delete('/api-keys/:id', apiKeyController.deleteApiKey)
+router.get('/api-keys/app/:application_id', apiKeyController.getApiKeysFromApp)
+
+
+// Invitations Workspace
+
 
 export default router

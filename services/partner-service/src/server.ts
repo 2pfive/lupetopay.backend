@@ -7,6 +7,7 @@ import { Request, Response } from "express";
 import partnerRoutes from "./routes/partner.routes";
 import { uploadsDir } from "./config/multer";
 import { logger } from "@app/shared";
+import { EventBus, EventFactory, ROUTING_KEYS } from "@lupetopay/event-bus";
 
 dotenv.config();
 
@@ -16,13 +17,15 @@ if (!fs.existsSync(uploadsDir)) {
 
 const app = express();
 
+const eventBus = new EventBus()
+
 app.use(cors());
 app.use(express.json());
 app.use("/uploads", express.static(uploadsDir));
 
 app.use(extractUser)
 
-app.get("/health", (req: Request, res: Response) => {
+app.get("/health", async (req: Request, res: Response) => {
     const start = Date.now();
 
     logger.info("Health check requested", {
@@ -48,7 +51,14 @@ app.get("/health", (req: Request, res: Response) => {
         status: healthData.status,
         uptime: healthData.uptime,
     });
-
+    const event = EventFactory.create(
+        ROUTING_KEYS.AUTH.USER_CREATED,
+        "partner-service",
+        {
+            message: "Hello Auth service, c'est un healthchekc"
+        }
+    )
+    await eventBus.publish(event)
     res.status(200).json(healthData);
 });
 /*
@@ -61,10 +71,14 @@ app.use(partnerRoutes);
 
 const PORT = process.env.PORT || 3400;
 
-app.listen(PORT, () => {
+app.listen(PORT, async () => {
     logger.info(`[INFO] Partner service started on port ${PORT}`, {
         uptime: process.uptime(),
         url: `http://localhost:${PORT}`
     });
+    await eventBus.initialize()
+    logger.info('Partner EventBus prêt', {
+        uptime: process.uptime
+    })
     // console.log(`[INFO] Partner service started on port ${PORT}`);
 });

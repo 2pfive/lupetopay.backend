@@ -85,6 +85,43 @@ model AdminRolePermission {
 // ======================================================
 //
 
+model WorkspaceInvitation {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  workspace_id String @db.Uuid
+  inviter_id   String @db.Uuid
+
+  // Personne invitée
+  email String
+
+  // Rôle qui sera attribué lors de l'acceptation
+  role_id String @db.Uuid
+
+  // Jamais stocké en clair
+  token_hash String @unique
+
+  status WorkspaceInvitationStatus @default(PENDING)
+
+  expires_at DateTime
+
+  accepted_at  DateTime?
+  declined_at  DateTime?
+  cancelled_at DateTime?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  workspace Workspace     @relation(fields: [workspace_id], references: [id], onDelete: Cascade)
+  inviter   ClientAccount @relation(fields: [inviter_id], references: [id], onDelete: Cascade)
+  role      ClientRole    @relation(fields: [role_id], references: [id], onDelete: Restrict)
+
+  @@index([workspace_id])
+  @@index([email])
+  @@index([status])
+  @@index([expires_at])
+  @@map("workspace_invitations")
+}
+
 model Workspace {
   id       String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name     String        @db.VarChar(50)
@@ -92,7 +129,8 @@ model Workspace {
   owner_id String        @unique @db.Uuid
   owner    ClientAccount @relation("WorkspaceOwner", fields: [owner_id], references: [id], onDelete: Cascade)
 
-  members WorkspaceMember[]
+  members     WorkspaceMember[]
+  invitations WorkspaceInvitation[]
 }
 
 model ClientAccount {
@@ -109,22 +147,27 @@ model ClientAccount {
   roles                 ClientAccountRole[]
   owned_workspace       Workspace?          @relation("WorkspaceOwner")
 
-  workspaces WorkspaceMember[]
-  identities ExternalIdentity[]
+  workspaces       WorkspaceMember[]
+  identities       ExternalIdentity[]
+  sent_invitations WorkspaceInvitation[]
 
   @@map("client_accounts")
 }
 
 model WorkspaceMember {
-  workspace_id String @db.Uuid
-  account_id   String @db.Uuid
+  workspace_id String  @db.Uuid
+  account_id   String  @db.Uuid
+  role_id      String? @db.Uuid
 
   workspace Workspace     @relation(fields: [workspace_id], references: [id], onDelete: Cascade)
   account   ClientAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  role      ClientRole?   @relation(fields: [role_id], references: [id], onDelete: Restrict)
 
   joined_at DateTime @default(now())
 
   @@id([workspace_id, account_id])
+  @@index([account_id])
+  @@index([role_id])
   @@map("workspace_members")
 }
 
@@ -134,8 +177,10 @@ model ClientRole {
   description String?
   created_at  DateTime @default(now())
 
-  permissions ClientRolePermission[]
-  accounts    ClientAccountRole[]
+  permissions      ClientRolePermission[]
+  accounts         ClientAccountRole[]
+  invitations      WorkspaceInvitation[]
+  workspaceMembers WorkspaceMember[]
 
   @@map("client_roles")
 }
@@ -300,4 +345,12 @@ enum account_status {
   ACTIVE
   SUSPENDED
   INACTIVE
+}
+
+enum WorkspaceInvitationStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  EXPIRED
+  CANCELLED
 }

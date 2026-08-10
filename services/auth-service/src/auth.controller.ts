@@ -3,6 +3,7 @@ import { AuthService } from "./auth.services";
 import { CreateUserDTO, CreateWorkspaceDTO } from "./types";
 import { AppError, createApiResponse } from "@app/shared"
 import { handleApiResponseError, logger } from "./lib/helper";
+import { WorkspaceInvitaion } from "./workspace";
 
 export class AuthControllers {
 
@@ -155,6 +156,8 @@ export class AuthControllers {
             AuthControllers.setCookie(res, "ACCESS_TOKEN", result.tokens.access)
             res.status(202).json(createApiResponse(true, "Token d'accès rafraîchi avec succès"))
         } catch (error: any) {
+            console.log("erreur access token",error);
+            
             handleApiResponseError(error, res);
         }
     }
@@ -686,6 +689,23 @@ export class AuthControllers {
 
         } catch (error: any) {
             handleApiResponseError(error, res);
+        }
+    }
+
+    async inviteMemberToWorkspace(req:Request, res:Response){
+        try {
+            const {email,workspace_id,role,inviter_id}=req.body
+            const payload={email,workspace_id,role,inviter_id} 
+            const result=await WorkspaceInvitaion.createInvitation(payload)
+            
+            return res.status(201).json(createApiResponse(
+                true,
+                result,
+                "Invitation créée avec succès"
+            ))
+
+        } catch (error) {
+            handleApiResponseError(error, res);  
         }
     }
 }

@@ -1,6 +1,7 @@
 import dotenv from "dotenv"
 import path from "path"
 import fs from "fs"
+import { EventBus } from "@lupetopay/event-bus"
 
 dotenv.config()
 const PRIVATE_KEY = fs.readFileSync(path.join(process.cwd(), 'keys/admin_lupeto_pay_key_private.pem'), "utf8")
@@ -25,3 +26,6 @@ export const config = {
     partner_service_url: process.env.PARTNER_SERVICE_URL,
     client_url: process.env.CLIENT_URL || "http://localhost:5173"
 }
+
+
+export const eventBus=new EventBus()

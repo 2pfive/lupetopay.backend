@@ -160,6 +160,7 @@ export class MerchantApplicationService {
     private static buildListWhere(query: ListApplicationsQuery): Prisma.MerchantApplicationsWhereInput {
         const where: Prisma.MerchantApplicationsWhereInput = {};
 
+
         if (query.workspace_id) where.workspace_id = query.workspace_id;
         if (query.status) where.status = query.status;
         if (query.environment) where.environment = query.environment;
@@ -173,6 +174,7 @@ export class MerchantApplicationService {
             };
         }
 
+        console.log("where", where);
         return where;
     }
 
@@ -192,7 +194,14 @@ export class MerchantApplicationService {
             prisma.merchantApplications.count({ where })
         ]);
 
-        return { items, total, page, page_size };
+        const enriched = await Promise.allSettled(items.map(async item => {
+            const response = await axios.get(`${config.auth_service_url}/api-keys/app/${item.id}`)
+            const apiKeys=response.data.data ?? []
+            
+            return { ...item, apiKeys }
+        }))
+        const formatted=enriched.map((i:any)=>i.value)
+        return { items: formatted, total, page, page_size };
     }
 
     static async deleteApplication(id: string, actor: AuditContext) {
@@ -590,5 +599,5 @@ export class MerchantApplicationService {
         return AuditLogService.listForApplication(id, page, page_size);
     }
 
-  
+
 }

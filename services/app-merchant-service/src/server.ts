@@ -5,6 +5,7 @@ import { Response, Request, RequestHandler } from "express";
 import { errorMiddleware } from "./app.middlewares";
 import cookieParser from "cookie-parser";
 import { logger, extractUser } from "@app/shared";
+
 import { config } from "./config/config";
 import router from "./app.router";
 

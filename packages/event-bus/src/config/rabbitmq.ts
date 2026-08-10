@@ -28,7 +28,7 @@ class RabbitMQ {
 
             const url =
                 process.env.RABBITMQ_URL ??
-                "amqp://admin:admin123@localhost:5672";
+                "amqp://guest:guest@localhost:5672";
 
             this.connection = await amqp.connect(url);
 

@@ -12,6 +12,7 @@ export class ApiKeyController {
         this.verifyApiKey = this.verifyApiKey.bind(this)
         this.revokeApiKey = this.revokeApiKey.bind(this)
         this.deleteApiKey = this.deleteApiKey.bind(this)
+        this.getApiKeysFromApp=this.getApiKeysFromApp.bind(this)
     }
 
     async createApiKeys(req: Request, res: Response) {
@@ -62,6 +63,20 @@ export class ApiKeyController {
 
             res.status(200).json(createApiResponse(true, result, "Clé API supprimée avec succès"))
         } catch (error: any) {
+            handleApiResponseError(error, res)
+        }
+    }
+
+    async getApiKeysFromApp(req: Request, res: Response) {
+        try {
+            const { application_id } = req.params
+
+            const result = await this.apiKeyService.findAPiKeysFromApp(application_id as string)
+
+            res.status(200).json(createApiResponse(true, result, "Clés API récupérées avec succès"))
+        } catch (error: any) {
+            console.log(error);
+            
             handleApiResponseError(error, res)
         }
     }

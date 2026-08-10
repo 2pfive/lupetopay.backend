@@ -5,6 +5,7 @@ import { CreateUserDTO, CreateWorkspaceDTO } from "./types";
 import { AppError, generateCode } from "@app/shared"
 import { OAuth2Client } from "google-auth-library";
 import { config } from "./config/config";
+import { account_status } from "./generated/prisma/enums";
 
 const googleClient = new OAuth2Client(config.google_client_id);
 
@@ -350,7 +351,7 @@ export class AuthService {
         }
 
         if (existingToken.revoked_at || existingToken.expires_at < new Date()) {
-            throw new AppError("refresh token expiré ou révoqué", 401,"INVALID_REFRESH_TOKEN")
+            throw new AppError("refresh token expiré ou révoqué", 401, "INVALID_REFRESH_TOKEN")
         }
 
         // récupération des permissions
@@ -569,7 +570,7 @@ export class AuthService {
             throw new AppError("Email Google non vérifié", 401);
         }
 
-        console.log("payload",payload);
+        console.log("payload", payload);
 
         const providerId = payload.sub;
         const email = payload.email;
@@ -775,7 +776,7 @@ export class AuthService {
         return safeAdmin;
     }
 
-    static async updateClientStatus(account_id: string, status: string) {
+    static async updateClientStatus(account_id: string, status: account_status) {
 
         if (!account_id) {
             throw new AppError("account_id requis", 400);
@@ -1009,7 +1010,7 @@ export class AuthService {
                 })
                 if (!user) throw new AppError("Compte introuvable", 404)
 
-                const { password_hash, is_temporary_password, ...safe } = user
+                const { password_hash, is_temporary_password, created_at, updated_at, status, ...safe } = user
                 return safe
             }
             case "client": {
@@ -1019,7 +1020,20 @@ export class AuthService {
 
                 if (!user) throw new AppError("Compte introuvable", 404)
                 const { password_hash, is_temporary_password, ...safe } = user
-                return safe
+
+                const roles = await prisma.clientAccountRole?.findMany({
+                    where: { client_account_id: safe.id },
+                    include: { client_role: true }
+                }) ?? []
+
+                const roleNames = roles.map(r => r.client_role.name)
+                const workspace = await AuthService.resolveUserWorkspace(safe.id)
+
+                return {
+                    user: safe,
+                    roles: roleNames,
+                    workspace
+                }
             }
         }
     }
@@ -1318,5 +1332,9 @@ export class AuthService {
         })
 
         return admin !== null
+    }
+
+    static async SendInvitation(){
+        
     }
 }

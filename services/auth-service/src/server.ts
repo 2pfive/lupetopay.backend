@@ -7,7 +7,9 @@ import { logger } from "./lib/helper";
 import { errorMiddleware } from "./auth.middlewares";
 import cookieParser from "cookie-parser";
 import { extractUser } from "@app/shared";
-import { config } from "./config/config";
+import { config, eventBus } from "./config/config";
+import { startPartnerCreatedConsumer } from "./events/consumers";
+
 
 dotenv.config();
 
@@ -73,8 +75,10 @@ app.use((req: Request, res: Response) => {
 // middleware global d'erreur
 app.use(errorMiddleware);
 
-app.listen(3300, () => {
+app.listen(3300, async () => {
     logger.info("Auth service started on port 3300");
+    await eventBus.initialize()
+    await startPartnerCreatedConsumer()
 });
 
 export default app;

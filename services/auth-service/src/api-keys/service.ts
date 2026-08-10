@@ -212,4 +212,20 @@ export class ApiKeysService {
 
         throw new AppError("Impossible de supprimer une API active", 400)
     }
+
+    public async findAPiKeysFromApp(application_id: string) {
+        if (!application_id) throw new AppError("application_id requis", 400)
+        const apiKeys = await prisma.apiKey.findMany({
+            where: {
+                application_id
+            },
+            omit:{
+                secret_hash:true,
+                prefix:true,
+                application_id:true
+            }
+        })
+
+       return apiKeys
+    }
 }

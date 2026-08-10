@@ -12,7 +12,7 @@
         "noUnusedParameters": true,
         "resolveJsonModule": true,
         "baseUrl": ".",
-        "ignoreDeprecations": "6.0",
+        // "ignoreDeprecations": "6.0",
         "types": [
             "node"
         ]
