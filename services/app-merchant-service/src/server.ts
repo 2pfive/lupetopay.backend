@@ -15,7 +15,10 @@ const app = express();
 
 app.use(cookieParser() as unknown as RequestHandler);
 app.use(express.json());
-app.use(cors());
+app.use(cors({
+    origin: config.client_url,
+    credentials: true,
+}));
 app.use(extractUser);
 
 // log des requêtes entrantes

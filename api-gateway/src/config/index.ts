@@ -148,14 +148,23 @@ export const routeMiddlewares = [
     },
 
     /**
-     * APPLICATION MARCHANDE 
+     * APPLICATION MARCHANDE
+     *
+     * Le gateway ne transmet le header `x-user-data` aux micro-services
+     * que si `req.user` est défini. Toutes les routes applications doivent
+     * donc passer par requireAuth, sinon app-merchant-service répond 401
+     * au moment de construire le contexte d'audit.
     */
     {
-        path: "/api/v1/applications/create",
+        path: "/api/v1/applications",
         middlewares: [requireAuth]
     },
-
-   
+    {
+        path: "/api/v1/applications/all",
+        middlewares: [
+            requirePermissions("app:read")
+        ]
+    },
     /**
     * Protection lecture partenaires
     */

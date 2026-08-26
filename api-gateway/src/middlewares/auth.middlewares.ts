@@ -143,10 +143,10 @@ export const requireAuth = (
 
             req.user = decoded.payload;
 
-            console.log(
-                "req user auth middleware",
-                req.user
-            );
+            // console.log(
+            //     "req user auth middleware",
+            //     req.user
+            // );
 
             next();
         }

@@ -18,7 +18,7 @@ const app = express()
 app.use(helmet())
 app.use(cors({
     origin: config.CLIENT_URL,
-    credentials: true
+    credentials: true,
 }))
 // app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

@@ -136,12 +136,16 @@ export class MerchantApplicationService {
 
         const application = await prisma.merchantApplications.findUnique({
             where: { id },
-            include: { white_list: true, redirect_ursl: true }
+            include: { white_list: true, redirect_ursl: true, audit_logs: true }
         });
 
         if (!application) throw new AppError("Application introuvable", 404);
-
-        return application;
+        const response = await axios.get(`${config.auth_service_url}/api-keys/app/${application.id}`)
+        const apiKeys = response.data.data ?? []
+        return {
+            ...application,
+            apiKeys
+        };
     }
 
     static async getApplicationByCode(code: string) {
@@ -153,8 +157,12 @@ export class MerchantApplicationService {
         });
 
         if (!application) throw new AppError("Application introuvable", 404);
-
-        return application;
+        const response = await axios.get(`${config.auth_service_url}/api-keys/app/${application.id}`)
+        const apiKeys = response.data.data ?? []
+        return {
+            ...application,
+            apiKeys
+        };
     }
 
     private static buildListWhere(query: ListApplicationsQuery): Prisma.MerchantApplicationsWhereInput {
@@ -189,18 +197,22 @@ export class MerchantApplicationService {
                 where,
                 orderBy: { created_at: "desc" },
                 skip: (page - 1) * page_size,
-                take: page_size
+                take: page_size,
+                include: {
+                    redirect_ursl: true,
+                    white_list: true
+                }
             }),
             prisma.merchantApplications.count({ where })
         ]);
 
         const enriched = await Promise.allSettled(items.map(async item => {
             const response = await axios.get(`${config.auth_service_url}/api-keys/app/${item.id}`)
-            const apiKeys=response.data.data ?? []
-            
+            const apiKeys = response.data.data ?? []
+
             return { ...item, apiKeys }
         }))
-        const formatted=enriched.map((i:any)=>i.value)
+        const formatted = enriched.map((i: any) => i.value)
         return { items: formatted, total, page, page_size };
     }
 
