@@ -422,6 +422,9 @@ export class PartnerService {
                         requirement_id: submission.requirement_id,
                         label: submission.requirement.label,
                         status: submission.status,
+                        // le client doit voir pourquoi un requirement est rejeté pour le corriger
+                        reviewer_comment: submission.reviewer_comment,
+                        reviewed_at: submission.reviewed_at,
                         text_value: submission.text_value,
                         json_value: submission.json_value,
                         documents: submission.documents

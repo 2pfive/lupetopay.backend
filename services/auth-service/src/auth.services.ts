@@ -251,6 +251,7 @@ export class AuthService {
                 email: existing.email,
                 firstname: existing.firstname,
                 lastname: existing.lastname,
+                is_temporary_password: existing.is_temporary_password,
                 telephone: existing.telephone,
                 account_type: "admin"
             },
@@ -534,6 +535,7 @@ export class AuthService {
                 email: existing.email,
                 firstname: existing.firstname,
                 lastname: existing.lastname,
+                is_temporary_password: existing.is_temporary_password,
                 account_type: "client"
             },
             roles: roleNames,
@@ -1019,7 +1021,7 @@ export class AuthService {
                 })
 
                 if (!user) throw new AppError("Compte introuvable", 404)
-                const { password_hash, is_temporary_password, ...safe } = user
+                const { password_hash, ...safe } = user
 
                 const roles = await prisma.clientAccountRole?.findMany({
                     where: { client_account_id: safe.id },
@@ -1030,12 +1032,24 @@ export class AuthService {
                 const workspace = await AuthService.resolveUserWorkspace(safe.id)
 
                 return {
-                    user: safe,
+                    // has_password : faux pour un compte créé uniquement via Google,
+                    // qui ne peut donc pas changer de mot de passe.
+                    user: { ...safe, account_type: "client", has_password: Boolean(password_hash) },
                     roles: roleNames,
                     workspace
                 }
             }
         }
+    }
+
+    // Révoque un refresh token (déconnexion). Silencieux si le token est inconnu.
+    static async revokeRefreshToken(token: string) {
+        if (!token) return;
+
+        await prisma.refreshToken.updateMany({
+            where: { token: hashToken(token), revoked_at: null },
+            data: { revoked_at: new Date() }
+        });
     }
 
     static async createWorkspace(workspace: CreateWorkspaceDTO) {

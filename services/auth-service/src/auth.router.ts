@@ -31,7 +31,9 @@ router.get('/client/workspace/owner/:account_id', controller.getWorkspaceByOwner
 router.get('/client/workspace/:workspace_id', controller.getWorkspaceById)
 router.delete('/client/workspace/:workspace_id/member/:account_id', controller.removeUserFromWorkspace)
 router.get('/client/verify/:account_id', controller.clientExistsController)
-router.post('/client/wokspace/invitation', controller.inviteMemberToWorkspace)
+router.post('/client/workspace/invitation', controller.inviteMemberToWorkspace)
+router.delete('/client/workspace/:workspace_id/invitations/:invitation_id', controller.cancelWorkspaceInvitation)
+router.post('/client/logout', controller.logoutController)
 
 // gestion des mots de passe (admin/client)
 router.patch("/change-password", controller.changePasswordController);
@@ -46,9 +48,14 @@ router.post('/api-keys/verify', apiKeyController.verifyApiKey)
 router.patch('/api-keys/:id/revoke', apiKeyController.revokeApiKey)
 router.delete('/api-keys/:id', apiKeyController.deleteApiKey)
 router.get('/api-keys/app/:application_id', apiKeyController.getApiKeysFromApp)
+router.delete('/api-keys/app/:application_id', apiKeyController.deleteApiKeysFromApp)
 
 
-// Invitations Workspace
-
+// Invitations Workspace (publiques : le token reçu par email fait foi).
+// Volontairement hors du préfixe /client/workspace, protégé par requireAuth
+// au niveau du gateway, car la personne invitée n'a pas forcément de compte.
+router.get('/client/invitations/:token', controller.getInvitationPreview)
+router.post('/client/invitations/:token/accept', controller.acceptInvitation)
+router.post('/client/invitations/:token/decline', controller.declineInvitation)
 
 export default router

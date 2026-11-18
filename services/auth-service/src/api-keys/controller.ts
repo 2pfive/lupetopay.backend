@@ -1,6 +1,7 @@
-import { createApiResponse, handleApiResponseError } from "@app/shared"
+import { createApiResponse, handleApiResponseError, AppError } from "@app/shared"
 import { ApiKeysService } from "./service"
 import { Request, Response } from "express"
+import { config } from "../config/config"
 import { CreateApiKeyDTO, VerifyApiKeyDTO } from "../types"
 
 export class ApiKeyController {
@@ -13,6 +14,7 @@ export class ApiKeyController {
         this.revokeApiKey = this.revokeApiKey.bind(this)
         this.deleteApiKey = this.deleteApiKey.bind(this)
         this.getApiKeysFromApp=this.getApiKeysFromApp.bind(this)
+        this.deleteApiKeysFromApp=this.deleteApiKeysFromApp.bind(this)
     }
 
     async createApiKeys(req: Request, res: Response) {
@@ -62,6 +64,26 @@ export class ApiKeyController {
             const result = await this.apiKeyService.deleteApiKey(id as string)
 
             res.status(200).json(createApiResponse(true, result, "Clé API supprimée avec succès"))
+        } catch (error: any) {
+            handleApiResponseError(error, res)
+        }
+    }
+
+    /**
+     * Route interne : uniquement appelable par un service porteur du secret
+     * partage, jamais depuis le navigateur.
+     */
+    async deleteApiKeysFromApp(req: Request, res: Response) {
+        try {
+            if (req.headers["x-service-secret"] !== config.internal_service_secret) {
+                throw new AppError("Appel interne non autorise", 403)
+            }
+
+            const { application_id } = req.params
+
+            const result = await this.apiKeyService.deleteApiKeysFromApp(application_id as string)
+
+            res.status(200).json(createApiResponse(true, result, "Cles API de l'application supprimees"))
         } catch (error: any) {
             handleApiResponseError(error, res)
         }

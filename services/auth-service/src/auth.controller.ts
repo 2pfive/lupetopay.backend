@@ -735,10 +735,15 @@ export class AuthControllers {
 
     async inviteMemberToWorkspace(req:Request, res:Response){
         try {
-            const {email,workspace_id,role,inviter_id}=req.body
-            const payload={email,workspace_id,role,inviter_id} 
+            if (!req.user) {
+                throw new AppError("Non authentifié", 401);
+            }
+
+            // L'inviteur est toujours l'utilisateur connecté, jamais une valeur du body.
+            const {email,workspace_id,role}=req.body
+            const payload={email,workspace_id,role,inviter_id:req.user.account_id}
             const result=await WorkspaceInvitaion.createInvitation(payload)
-            
+
             return res.status(201).json(createApiResponse(
                 true,
                 result,
@@ -746,7 +751,79 @@ export class AuthControllers {
             ))
 
         } catch (error) {
-            handleApiResponseError(error, res);  
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async cancelWorkspaceInvitation(req: Request, res: Response) {
+        try {
+            if (!req.user) {
+                throw new AppError("Non authentifié", 401);
+            }
+
+            const { workspace_id, invitation_id } = req.params;
+            const result = await WorkspaceInvitaion.cancelInvitation(
+                workspace_id as string,
+                invitation_id as string,
+                req.user.account_id,
+            );
+
+            return res.status(200).json(createApiResponse(true, result, "Invitation annulée"));
+        } catch (error) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    // Routes publiques : le token reçu par email fait office d'authentification.
+    async getInvitationPreview(req: Request, res: Response) {
+        try {
+            const result = await WorkspaceInvitaion.getInvitationPreview(req.params.token as string);
+            return res.status(200).json(createApiResponse(true, result, "Invitation récupérée"));
+        } catch (error) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async acceptInvitation(req: Request, res: Response) {
+        try {
+            const { firstname, lastname, telephone, password } = req.body ?? {};
+            const result = await WorkspaceInvitaion.acceptInvitation(req.params.token as string, {
+                firstname, lastname, telephone, password,
+            });
+            return res.status(200).json(createApiResponse(true, result, "Invitation acceptée"));
+        } catch (error) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async declineInvitation(req: Request, res: Response) {
+        try {
+            const result = await WorkspaceInvitaion.declineInvitation(req.params.token as string);
+            return res.status(200).json(createApiResponse(true, result, "Invitation refusée"));
+        } catch (error) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    /**
+     * Déconnexion : révoque le refresh token présenté et efface les cookies
+     * httpOnly (le navigateur ne peut pas les supprimer lui-même).
+     */
+    async logoutController(req: Request, res: Response) {
+        try {
+            const refreshToken = req.cookies?.REFRESH_TOKEN;
+
+            if (refreshToken) {
+                await AuthService.revokeRefreshToken(refreshToken);
+            }
+
+            const cookieOptions: CookieOptions = { httpOnly: true, secure: true, sameSite: "none" };
+            res.clearCookie("ACCESS_TOKEN", cookieOptions);
+            res.clearCookie("REFRESH_TOKEN", cookieOptions);
+
+            return res.status(200).json(createApiResponse(true, null, "Déconnexion réussie"));
+        } catch (error) {
+            handleApiResponseError(error, res);
         }
     }
 }

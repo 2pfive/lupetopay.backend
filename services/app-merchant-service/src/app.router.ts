@@ -11,6 +11,8 @@ router.get("/code/:code", controller.getApplicationByCode.bind(controller));
 router.get("/:id", controller.getApplicationById.bind(controller));
 router.patch("/:id", controller.updateApplication.bind(controller));
 router.delete("/:id", controller.deleteApplication.bind(controller));
+// Suppression definitive (annulation de creation) : efface la ligne et ses dependances
+router.delete("/:id/purge", controller.purgeApplication.bind(controller));
 
 // Etat de l'application
 router.patch("/:id/suspend", controller.suspendApplication.bind(controller));

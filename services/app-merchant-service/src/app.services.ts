@@ -228,6 +228,54 @@ export class MerchantApplicationService {
         return this.changeStatus(id, status_app.DISABLED, "APPLICATION_DELETED", existing, actor);
     }
 
+    /**
+     * Suppression definitive de l'application et de tout ce qui en depend.
+     *
+     * Contrairement a deleteApplication (suppression logique, statut DISABLED),
+     * cette operation efface physiquement la ligne : les URLs de redirection et
+     * la whitelist suivent par cascade Prisma, les logs d'audit sont detaches
+     * (onDelete: SetNull). Les cles API vivent dans l'auth-service et sont
+     * supprimees par un appel dedie avant la suppression locale.
+     *
+     * Utilisee lorsqu'une creation d'application est annulee.
+     */
+    static async purgeApplication(id: string, actor: AuditContext) {
+        const existing = await prisma.merchantApplications.findUnique({
+            where: { id }
+        });
+
+        if (!existing) throw new AppError("Application introuvable", 404);
+
+        try {
+            await axios.delete(`${config.auth_service_url}/api-keys/app/${id}`, {
+                headers: {
+                    "x-service-secret": config.internal_service_secret
+                }
+            });
+        } catch (error: any) {
+            throw new AppError(
+                "Impossible de supprimer les cles API de l'application : suppression annulee.",
+                503
+            );
+        }
+
+        // Trace ecrite avant la suppression ; le lien vers l'application
+        // passe a null au moment du delete.
+        await AuditLogService.log({
+            action: "APPLICATION_PURGED",
+            performed_by: actor.performed_by,
+            performed_type: actor.performed_type,
+            application_id: id,
+            old_value: existing,
+            ip_address: actor.ip_address,
+            user_agent: actor.user_agent
+        });
+
+        await prisma.merchantApplications.delete({ where: { id } });
+
+        return { id, purged: true };
+    }
+
     // =====================================================
     // ETAT DE L'APPLICATION
     // =====================================================

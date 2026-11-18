@@ -22,6 +22,19 @@ export class MerchantApplicationControllers {
 
     // ===================== CRUD =====================
 
+    async purgeApplication(req: Request, res: Response) {
+        try {
+            const actor = buildAuditContext(req);
+            const { id } = req.params;
+            if (!id) throw new AppError("ID de l'application requis", 400);
+
+            const result = await MerchantApplicationService.purgeApplication(id as string, actor);
+            res.status(200).json(createApiResponse(true, result, "Application supprimee definitivement"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
     async createApplication(req: Request, res: Response) {
         try {
             const actor = buildAuditContext(req);

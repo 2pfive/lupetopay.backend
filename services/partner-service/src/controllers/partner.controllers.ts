@@ -144,7 +144,9 @@ export class PartnerController {
              * complétée par les codes de requirements sans document_types
              * (ex: requirements TEXT_ONLY comme le numéro de téléphone)
              */
-            const CUSTOM_REQUIREMENT_CODES = ["PHONE_NUMBER"] as const;
+            // Doit rester aligné avec les codes des requirements sans DocumentType
+            // du seed (prisma/seed.ts) et SUBMITTABLE_CUSTOM_CODES côté front.
+            const CUSTOM_REQUIREMENT_CODES = ["PHONE_NUMBER", "TAX_NUMBER", "UBO"] as const;
 
             const payloadMap: Record<string, KycSubmissionDto> =
                 [...Object.values(DocumentType), ...CUSTOM_REQUIREMENT_CODES].reduce((acc, key) => {

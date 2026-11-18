@@ -47,6 +47,13 @@ export interface VerifyApiKeyDTO {
     secret: string;
 }
 
+export interface AcceptInvitationDTO {
+    firstname?: string;
+    lastname?: string;
+    telephone?: string;
+    password?: string;
+}
+
 export interface WorkspaceInvitationDTO{
     account_id?:string;
     email:string;    // email du membre à ajouter

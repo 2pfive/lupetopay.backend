@@ -19,7 +19,13 @@ const app = express();
 
 const eventBus = new EventBus()
 
-app.use(cors());
+// Le front envoie ses requêtes avec credentials (cookies) : le navigateur refuse
+// alors un Access-Control-Allow-Origin "*". Le proxy du gateway relaie cet en-tête,
+// il doit donc nommer explicitement l'origine du client, comme les autres services.
+app.use(cors({
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    credentials: true
+}));
 app.use(express.json());
 app.use("/uploads", express.static(uploadsDir));
 

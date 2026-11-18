@@ -213,6 +213,22 @@ export class ApiKeysService {
         throw new AppError("Impossible de supprimer une API active", 400)
     }
 
+    /**
+     * Suppression definitive de toutes les cles d'une application.
+     * Reserve a la purge d'application (app-merchant-service) : contrairement
+     * a deleteApiKey, ne refuse pas les cles actives puisque l'application
+     * elle-meme disparait.
+     */
+    public async deleteApiKeysFromApp(application_id: string) {
+        if (!application_id) throw new AppError("application_id requis", 400)
+
+        const { count } = await prisma.apiKey.deleteMany({
+            where: { application_id }
+        })
+
+        return { deleted: count }
+    }
+
     public async findAPiKeysFromApp(application_id: string) {
         if (!application_id) throw new AppError("application_id requis", 400)
         const apiKeys = await prisma.apiKey.findMany({

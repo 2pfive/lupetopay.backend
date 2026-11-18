@@ -1,9 +1,9 @@
-import { CreateWorkspaceWithMembersDTO, WorkspaceInvitationDTO } from "../types";
+import { AcceptInvitationDTO, CreateUserDTO, CreateWorkspaceWithMembersDTO, WorkspaceInvitationDTO } from "../types";
 import { prisma } from "../lib/prisma.client";
 import crypto from "crypto"
 import { EventFactory, ROUTING_KEYS, SERVICES } from "@lupetopay/event-bus";
 import { config, eventBus } from "../config/config";
-import { logger } from "../lib/helper";
+import { hashPassword, logger, validateCreateUser } from "../lib/helper";
 import { AppError } from "@app/shared";
 import { generateCode } from "@app/shared";
 
@@ -241,7 +241,7 @@ export class WorkspaceInvitaion {
         });
 
         if (!workspace) {
-            throw new Error("Workspace introuvable");
+            throw new AppError("Workspace introuvable", 404);
         }
 
         const isOwner = workspace.owner_id === data.inviter_id;
@@ -256,9 +256,7 @@ export class WorkspaceInvitaion {
         });
 
         if (!isOwner && !member) {
-            throw new Error(
-                "Vous n'êtes pas membre de ce workspace"
-            );
+            throw new AppError("Vous n'êtes pas membre de ce workspace", 403);
         }
 
         const role = await prisma.clientRole.findUnique({
@@ -268,7 +266,7 @@ export class WorkspaceInvitaion {
         });
 
         if (!role) {
-            throw new Error("Rôle introuvable");
+            throw new AppError("Rôle introuvable", 404);
         }
 
         // --------------------------------------------------
@@ -299,9 +297,7 @@ export class WorkspaceInvitaion {
                 });
 
             if (existingMember) {
-                throw new Error(
-                    "Cet utilisateur est déjà membre du workspace"
-                );
+                throw new AppError("Cet utilisateur est déjà membre du workspace", 409);
             }
         }
 
@@ -319,9 +315,7 @@ export class WorkspaceInvitaion {
             });
 
         if (existingInvitation) {
-            throw new Error(
-                "Une invitation est déjà en attente pour cette adresse email"
-            );
+            throw new AppError("Une invitation est déjà en attente pour cette adresse email", 409);
         }
 
         // --------------------------------------------------
@@ -397,10 +391,215 @@ export class WorkspaceInvitaion {
             );
         }
 
+        // Le token n'est jamais renvoyé à l'inviteur : il ne doit circuler
+        // que par l'email envoyé à la personne invitée.
+        const { token_hash: _tokenHash, ...safeInvitation } = invitation;
+
         return {
-            invitation,
-            token
+            invitation: safeInvitation
         };
 
     }
+
+    /**
+     * Retrouve une invitation à partir du token reçu par email.
+     * Une invitation PENDING dont la date est dépassée est marquée EXPIRED.
+     */
+    private static async findByToken(token: string) {
+        if (!token) throw new AppError("Token d'invitation requis", 400);
+
+        const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+
+        const invitation = await prisma.workspaceInvitation.findUnique({
+            where: { token_hash: tokenHash },
+            include: {
+                workspace: { select: { id: true, name: true, owner_id: true } },
+                role: { select: { id: true, name: true } },
+                inviter: { select: { firstname: true, lastname: true } },
+            },
+        });
+
+        if (!invitation) throw new AppError("Invitation introuvable ou lien invalide", 404);
+
+        if (invitation.status === "PENDING" && invitation.expires_at < new Date()) {
+            await prisma.workspaceInvitation.update({
+                where: { id: invitation.id },
+                data: { status: "EXPIRED" },
+            });
+            invitation.status = "EXPIRED";
+        }
+
+        return invitation;
+    }
+
+    private static assertPending(status: string) {
+        const messages: Record<string, string> = {
+            ACCEPTED: "Cette invitation a déjà été acceptée",
+            DECLINED: "Cette invitation a été refusée",
+            EXPIRED: "Cette invitation a expiré",
+            CANCELLED: "Cette invitation a été annulée",
+        };
+        if (status !== "PENDING") {
+            throw new AppError(messages[status] ?? "Invitation non valide", 410);
+        }
+    }
+
+    /**
+     * Aperçu public d'une invitation (page /accept-invitation).
+     * Le porteur du token est le destinataire de l'email : on peut lui indiquer
+     * si un compte existe déjà pour son adresse.
+     */
+    static async getInvitationPreview(token: string) {
+        const invitation = await WorkspaceInvitaion.findByToken(token);
+
+        const account = await prisma.clientAccount.findUnique({
+            where: { email: invitation.email },
+            select: { id: true },
+        });
+
+        return {
+            email: invitation.email,
+            status: invitation.status,
+            expires_at: invitation.expires_at,
+            workspace: { name: invitation.workspace.name },
+            role: { name: invitation.role.name },
+            inviter: invitation.inviter,
+            account_exists: Boolean(account),
+        };
+    }
+
+    /**
+     * Acceptation d'une invitation.
+     * - compte existant : le token (reçu par email) prouve la possession de l'adresse ;
+     * - pas de compte : création du compte avec les informations fournies.
+     * Un compte n'évolue que dans un seul workspace (cf. resolveUserWorkspace).
+     */
+    static async acceptInvitation(token: string, data: AcceptInvitationDTO) {
+        const invitation = await WorkspaceInvitaion.findByToken(token);
+        WorkspaceInvitaion.assertPending(invitation.status);
+
+        const existing = await prisma.clientAccount.findUnique({
+            where: { email: invitation.email },
+            include: {
+                owned_workspace: { select: { id: true } },
+                workspaces: { select: { workspace_id: true } },
+            },
+        });
+
+        if (existing) {
+            if (existing.workspaces.some((m) => m.workspace_id === invitation.workspace_id)) {
+                throw new AppError("Vous êtes déjà membre de ce workspace", 409);
+            }
+            if (existing.owned_workspace || existing.workspaces.length > 0) {
+                throw new AppError(
+                    "Votre compte est déjà rattaché à un workspace. Un compte ne peut appartenir qu'à un seul workspace.",
+                    409,
+                );
+            }
+        } else {
+            const errors = validateCreateUser({
+                email: invitation.email,
+                firstname: data.firstname?.trim() ?? "",
+                lastname: data.lastname?.trim() ?? "",
+                telephone: data.telephone?.trim() ?? "",
+                password: data.password ?? "",
+            } as CreateUserDTO);
+            if (!data.password) errors.push("Mot de passe requis");
+            else if (data.password.length < 8) errors.push("Mot de passe trop court (min 8 caractères)");
+            if (errors.length > 0) throw new AppError(errors.join(", "), 400);
+        }
+
+        const password_hash = existing ? null : await hashPassword(data.password as string);
+
+        const account = await prisma.$transaction(async (tx) => {
+            const account = existing
+                ? existing
+                : await tx.clientAccount.create({
+                    data: {
+                        email: invitation.email,
+                        firstname: (data.firstname as string).trim(),
+                        lastname: (data.lastname as string).trim(),
+                        telephone: (data.telephone as string).trim(),
+                        password_hash,
+                        is_temporary_password: false,
+                        status: "ACTIVE",
+                    },
+                });
+
+            // Les permissions proviennent des rôles du compte : on aligne le
+            // rôle du compte sur celui attribué par l'invitation.
+            await tx.clientAccountRole.deleteMany({ where: { client_account_id: account.id } });
+            await tx.clientAccountRole.create({
+                data: { client_account_id: account.id, client_role_id: invitation.role_id },
+            });
+
+            await tx.workspaceMember.create({
+                data: {
+                    workspace_id: invitation.workspace_id,
+                    account_id: account.id,
+                    role_id: invitation.role_id,
+                },
+            });
+
+            await tx.workspaceInvitation.update({
+                where: { id: invitation.id },
+                data: { status: "ACCEPTED", accepted_at: new Date() },
+            });
+
+            return account;
+        });
+
+        return {
+            email: account.email,
+            account_created: !existing,
+            workspace: { id: invitation.workspace.id, name: invitation.workspace.name },
+        };
+    }
+
+    static async declineInvitation(token: string) {
+        const invitation = await WorkspaceInvitaion.findByToken(token);
+        WorkspaceInvitaion.assertPending(invitation.status);
+
+        await prisma.workspaceInvitation.update({
+            where: { id: invitation.id },
+            data: { status: "DECLINED", declined_at: new Date() },
+        });
+
+        return { email: invitation.email, status: "DECLINED" };
+    }
+
+    /**
+     * Annulation d'une invitation en attente, par le propriétaire ou un membre
+     * du workspace.
+     */
+    static async cancelInvitation(workspaceId: string, invitationId: string, requesterId: string) {
+        if (!workspaceId || !invitationId) throw new AppError("workspace_id et invitation_id requis", 400);
+
+        const invitation = await prisma.workspaceInvitation.findUnique({
+            where: { id: invitationId },
+            include: { workspace: { select: { owner_id: true } } },
+        });
+
+        if (!invitation || invitation.workspace_id !== workspaceId) {
+            throw new AppError("Invitation introuvable", 404);
+        }
+
+        const isOwner = invitation.workspace.owner_id === requesterId;
+        const member = await prisma.workspaceMember.findUnique({
+            where: { workspace_id_account_id: { workspace_id: workspaceId, account_id: requesterId } },
+        });
+
+        if (!isOwner && !member) {
+            throw new AppError("Vous n'êtes pas membre de ce workspace", 403);
+        }
+
+        WorkspaceInvitaion.assertPending(invitation.status);
+
+        return await prisma.workspaceInvitation.update({
+            where: { id: invitationId },
+            data: { status: "CANCELLED", cancelled_at: new Date() },
+            select: { id: true, email: true, status: true, cancelled_at: true },
+        });
+    }
 }
+
