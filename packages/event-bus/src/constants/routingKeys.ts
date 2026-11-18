@@ -22,6 +22,10 @@ export const ROUTING_KEYS = {
         UPDATED: "operator.updated",
         DELETED: "operator.deleted",
 
+        // Statut final (ou intermédiaire) d'une collecte chez l'opérateur,
+        // consommé par le payment-service.
+        COLLECTION_UPDATED: "operator.collection.updated",
+
         DLQ: "operator.dlq",
         RETRY: "operator.retry",
     },

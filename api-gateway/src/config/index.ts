@@ -134,16 +134,17 @@ export const routeMiddlewares = [
 
     /**
      * PAYMENT
+     *
+     * Pas de requireAuth ici : l'API paiement est appelée par les serveurs des
+     * marchands avec un token de clé API (RS256, émis par /auth/api-keys/verify),
+     * que le payment-service vérifie lui-même. requireAuth n'accepte que les
+     * sessions du dashboard et rejetterait ces tokens.
+     *
+     * Exception : les routes /dashboard, consultées depuis le dashboard avec la
+     * session utilisateur (x-user-data transmis au payment-service).
      */
     {
-        path: "/api/v1/payment/create",
-        middlewares: [
-            requireAuth
-        ]
-    },
-
-    {
-        path: "/api/v1/payment/history",
+        path: "/api/v1/payment/dashboard",
         middlewares: [requireAuth]
     },
 

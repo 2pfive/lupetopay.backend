@@ -1,0 +1,57 @@
+import { Router } from "express";
+import { AppError, createApiResponse } from "@app/shared";
+import { requireMerchant } from "./middlewares/merchant-auth";
+import { PaymentService } from "./payments/payment.service";
+import { asyncHandler } from "./lib/async-handler";
+import { requireWorkspaceMember } from "./middlewares/dashboard-auth";
+import { PaymentDashboardService } from "./payments/payment-dashboard.service";
+
+const router = Router();
+
+/**
+ * API marchand (exposée via le gateway sous /api/v1/payment).
+ * Authentification : Authorization: Bearer <token de clé API>.
+ */
+router.use("/collections", requireMerchant);
+
+// 201 : paiement créé et envoyé à l'opérateur (statut PROCESSING en général)
+// 200 : rejeu idempotent d'une merchant_reference déjà utilisée
+router.post("/collections", asyncHandler(async (req, res) => {
+    const { payment, created } = await PaymentService.create(req.merchant!, req.body);
+    res.status(created ? 201 : 200).json(createApiResponse(
+        true,
+        PaymentService.toView(payment),
+        created ? "Paiement initié : en attente de validation par le payeur" : "Paiement déjà existant pour cette référence",
+    ));
+}));
+
+router.get("/collections", asyncHandler(async (req, res) => {
+    const result = await PaymentService.listForMerchant(req.merchant!, req.query as Record<string, unknown>);
+    res.json(createApiResponse(true, result, "Paiements récupérés"));
+}));
+
+router.get("/collections/:id", asyncHandler(async (req, res) => {
+    const id = String(req.params.id);
+    if (!/^[0-9a-f-]{36}$/i.test(id)) throw new AppError("Identifiant de paiement invalide", 400, "VALIDATION_ERROR");
+
+    const payment = await PaymentService.getForMerchant(req.merchant!, id);
+    res.json(createApiResponse(true, PaymentService.toView(payment), "Paiement récupéré"));
+}));
+
+/**
+ * Dashboard (exposé via le gateway sous /api/v1/payment/dashboard, protégé par
+ * la session utilisateur : requireAuth au niveau du gateway).
+ */
+router.use("/dashboard/workspaces/:workspace_id", requireWorkspaceMember);
+
+router.get("/dashboard/workspaces/:workspace_id/payments", asyncHandler(async (req, res) => {
+    const result = await PaymentDashboardService.list(String(req.params.workspace_id), req.query as Record<string, unknown>);
+    res.json(createApiResponse(true, result, "Paiements du workspace récupérés"));
+}));
+
+router.get("/dashboard/workspaces/:workspace_id/payments/:id", asyncHandler(async (req, res) => {
+    const payment = await PaymentDashboardService.get(String(req.params.workspace_id), String(req.params.id));
+    res.json(createApiResponse(true, payment, "Paiement récupéré"));
+}));
+
+export default router;

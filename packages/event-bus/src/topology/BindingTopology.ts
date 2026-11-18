@@ -176,6 +176,7 @@ export class BindingTopology {
                     ROUTING_KEYS.PAYMENT.CREATED,
                     ROUTING_KEYS.PAYMENT.COMPLETED,
                     ROUTING_KEYS.PAYMENT.FAILED,
+                    ROUTING_KEYS.OPERATOR.COLLECTION_UPDATED,
                 ]
 
             ),
