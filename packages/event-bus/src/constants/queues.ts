@@ -27,4 +27,7 @@ export const QUEUES = {
     NOTIFICATION_DLQ: "notification.dlq",
     NOTIFICATION_RETRY: "notification.retry",
 
+    // Copie de tous les événements (clé « # ») pour le journal d'événements de la console d'administration.
+    AUDIT: "audit.queue",
+
 } as const;

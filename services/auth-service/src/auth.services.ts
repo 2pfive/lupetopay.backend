@@ -188,6 +188,11 @@ export class AuthService {
         if (!same_pswd)
             throw new AppError("identifiants incorrects", 400)
 
+        // Vérifié après le mot de passe : on ne révèle pas l'état d'un compte à qui ne le possède pas.
+        if (existing.status !== "ACTIVE") {
+            throw new AppError("Compte administrateur suspendu ou désactivé.", 403)
+        }
+
         // récupération des rôles
         const roles = await prisma.adminAccountRole.findMany({
             where: {
@@ -1042,14 +1047,23 @@ export class AuthService {
         }
     }
 
-    // Révoque un refresh token (déconnexion). Silencieux si le token est inconnu.
+    // Révoque un refresh token (déconnexion). Silencieux si le token est inconnu ;
+    // retourne le compte concerné pour la journalisation.
     static async revokeRefreshToken(token: string) {
-        if (!token) return;
+        if (!token) return null;
+
+        const hashed = hashToken(token);
+        const existing = await prisma.refreshToken.findUnique({
+            where: { token: hashed },
+            select: { account_id: true, account_type: true }
+        });
 
         await prisma.refreshToken.updateMany({
-            where: { token: hashToken(token), revoked_at: null },
+            where: { token: hashed, revoked_at: null },
             data: { revoked_at: new Date() }
         });
+
+        return existing;
     }
 
     static async createWorkspace(workspace: CreateWorkspaceDTO) {

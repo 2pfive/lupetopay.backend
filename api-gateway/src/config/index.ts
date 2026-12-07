@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 
 import {
+    requireAdmin,
     requireAuth,
     requirePermissions,
     requireRefreshToken,
@@ -32,6 +33,8 @@ export const config: Config = {
     PARTNER_SERVICE_URL: process.env.PARTNER_SERVICE_URL || "http://localhost:3400",
     NOTIFICATION_SERVICE_URL:process.env.NOTIFICATION_SERVICE_URL || "http:localhost:3303",
     CLIENT_URL: process.env.CLIENT_URL || "http://localhost:5173",
+    // console d'administration (projet admin/)
+    ADMIN_URL: process.env.ADMIN_URL || "http://localhost:5174",
     PUBLIC_KEY
 };
 
@@ -53,6 +56,43 @@ export const routeMiddlewares = [
     {
         path: "/api/v1/auth/admin/me",
         middlewares: [requireAuth]
+    },
+    /**
+     * Console d'administration. Chaque préfixe est listé explicitement :
+     * /admin/login, /admin/refresh* et /admin/logout doivent rester accessibles sans session.
+     * register et status étaient jusqu'ici ouverts à tous.
+     */
+    {
+        path: "/api/v1/auth/admin/workspace",
+        middlewares: [requireAuth, requireAdmin]
+    },
+    {
+        path: "/api/v1/auth/admin/accounts",
+        middlewares: [requireAuth, requireAdmin]
+    },
+    {
+        path: "/api/v1/auth/admin/roles",
+        middlewares: [requireAuth, requireAdmin]
+    },
+    {
+        path: "/api/v1/auth/admin/permissions",
+        middlewares: [requireAuth, requireAdmin]
+    },
+    {
+        path: "/api/v1/auth/admin/security-logs",
+        middlewares: [requireAuth, requireAdmin]
+    },
+    {
+        path: "/api/v1/auth/admin/event-logs",
+        middlewares: [requireAuth, requireAdmin]
+    },
+    {
+        path: "/api/v1/auth/admin/register",
+        middlewares: [requireAuth, requireAdmin]
+    },
+    {
+        path: "/api/v1/auth/admin/status",
+        middlewares: [requireAuth, requireAdmin]
     },
     {
         path: "/api/v1/auth/client/me",
@@ -147,6 +187,11 @@ export const routeMiddlewares = [
         path: "/api/v1/payment/dashboard",
         middlewares: [requireAuth]
     },
+    {
+        // vue d'ensemble de la plateforme : console d'administration uniquement
+        path: "/api/v1/payment/admin",
+        middlewares: [requireAuth, requireAdmin]
+    },
 
     /**
      * APPLICATION MARCHANDE
@@ -174,6 +219,16 @@ export const routeMiddlewares = [
         middlewares: [
             requireAuth
         ]
+    },
+
+    /**
+     * Revue KYC (console d'administration) : en plus du contrôle fait par le
+     * partner-service, on refuse au gateway tout compte non administrateur.
+     * requireAuth est déjà appliqué par la règle « /api/v1/partners » ci-dessus.
+     */
+    {
+        path: "/api/v1/partners/admin",
+        middlewares: [requireAdmin]
     },
 
     /**

@@ -16,8 +16,12 @@ const app = express()
 
 
 app.use(helmet())
+// Seule autorité CORS : les en-têtes CORS des services sont retirés au proxy
+// (cf. services.ts), sinon ils écraseraient ceux-ci.
+const allowedOrigins = [config.CLIENT_URL, config.ADMIN_URL].filter(Boolean) as string[]
+
 app.use(cors({
-    origin: config.CLIENT_URL,
+    origin: allowedOrigins,
     credentials: true,
 }))
 // app.use(express.json());

@@ -1,4 +1,5 @@
 export * from "./EventBus.js";
+export type { DeliveryContext } from "./subscriber/subscriber.js";
 export * from "./factory/EventFactory.js";
 
 export * from "./constants/queues.js";

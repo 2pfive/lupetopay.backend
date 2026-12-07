@@ -4,6 +4,8 @@ import { CreateUserDTO, CreateWorkspaceDTO } from "./types";
 import { AppError, createApiResponse } from "@app/shared"
 import { handleApiResponseError, logger } from "./lib/helper";
 import { WorkspaceInvitaion } from "./workspace";
+import { SECURITY_ACTIONS, recordSecurityEvent } from "./admin-management/security-log";
+import { assertPermission } from "./admin-management/admin-management.service";
 
 export class AuthControllers {
 
@@ -19,6 +21,8 @@ export class AuthControllers {
 
     async createAdminController(req: Request, res: Response) {
         try {
+            // route historique, conservée : mêmes règles que POST /admin/accounts
+            assertPermission(req.user, "admin:create");
             const {
                 firstname,
                 lastname,
@@ -75,7 +79,25 @@ export class AuthControllers {
         try {
             const { email, password } = req.body;
 
-            const result = await AuthService.loginAdmin(email, password);
+            let result;
+            try {
+                result = await AuthService.loginAdmin(email, password);
+            } catch (loginError) {
+                // échec tracé avec l'email tenté, sans jamais le mot de passe
+                await recordSecurityEvent(req, {
+                    action: SECURITY_ACTIONS.ADMIN_LOGIN_FAILED,
+                    account_type: "admin",
+                    details: { email: typeof email === "string" ? email.slice(0, 120) : null, reason: (loginError as Error).message },
+                });
+                throw loginError;
+            }
+
+            await recordSecurityEvent(req, {
+                action: SECURITY_ACTIONS.ADMIN_LOGIN_SUCCESS,
+                account_id: result.user.id,
+                account_type: "admin",
+                details: { email: result.user.email },
+            });
 
             AuthControllers.setCookie(res, "ACCESS_TOKEN", result.tokens.access)
             AuthControllers.setCookie(res, "REFRESH_TOKEN", result.tokens.refresh, { maxAge: 2 * 86400000 })
@@ -305,6 +327,7 @@ export class AuthControllers {
 
     async updateAdminStatusController(req: Request, res: Response) {
         try {
+            assertPermission(req.user, "admin:update");
             const { account_id, status } = req.body;
 
             const result = await AuthService.updateAdminStatus(account_id, status);
@@ -814,7 +837,11 @@ export class AuthControllers {
             const refreshToken = req.cookies?.REFRESH_TOKEN;
 
             if (refreshToken) {
-                await AuthService.revokeRefreshToken(refreshToken);
+                const account = await AuthService.revokeRefreshToken(refreshToken);
+                // seules les déconnexions admin alimentent le journal de sécurité de la console
+                if (account?.account_type === "admin") {
+                    await recordSecurityEvent(req, { action: SECURITY_ACTIONS.LOGOUT, account_id: account.account_id, account_type: "admin" });
+                }
             }
 
             const cookieOptions: CookieOptions = { httpOnly: true, secure: true, sameSite: "none" };

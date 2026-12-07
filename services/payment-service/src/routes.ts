@@ -5,6 +5,8 @@ import { PaymentService } from "./payments/payment.service";
 import { asyncHandler } from "./lib/async-handler";
 import { requireWorkspaceMember } from "./middlewares/dashboard-auth";
 import { PaymentDashboardService } from "./payments/payment-dashboard.service";
+import { requireAdmin } from "./middlewares/admin-auth";
+import { PaymentAdminService } from "./payments/payment-admin.service";
 
 const router = Router();
 
@@ -43,6 +45,27 @@ router.get("/collections/:id", asyncHandler(async (req, res) => {
  * la session utilisateur : requireAuth au niveau du gateway).
  */
 router.use("/dashboard/workspaces/:workspace_id", requireWorkspaceMember);
+
+/**
+ * Console d'administration (exposé via le gateway sous /api/v1/payment/admin,
+ * protégé par requireAuth + requireAdmin au niveau du gateway).
+ */
+router.use("/admin", requireAdmin);
+
+router.get("/admin/overview", asyncHandler(async (req, res) => {
+    const overview = await PaymentAdminService.overview(req.query as Record<string, unknown>);
+    res.json(createApiResponse(true, overview, "Vue d'ensemble des paiements"));
+}));
+
+router.get("/admin/payments", asyncHandler(async (req, res) => {
+    const result = await PaymentAdminService.list(req.query as Record<string, unknown>);
+    res.json(createApiResponse(true, result, "Transactions récupérées"));
+}));
+
+router.get("/admin/payments/:id", asyncHandler(async (req, res) => {
+    const payment = await PaymentAdminService.get(String(req.params.id));
+    res.json(createApiResponse(true, payment, "Transaction récupérée"));
+}));
 
 router.get("/dashboard/workspaces/:workspace_id/payments", asyncHandler(async (req, res) => {
     const result = await PaymentDashboardService.list(String(req.params.workspace_id), req.query as Record<string, unknown>);

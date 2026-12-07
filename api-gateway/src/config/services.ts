@@ -126,6 +126,18 @@ class ServiceProxy {
                 }
             },
 
+            /**
+             * Le gateway est la seule autorité CORS. Les services posent leurs
+             * propres en-têtes (origine unique, voire « * ») qui, relayés tels
+             * quels, écraseraient ceux du gateway et bloqueraient les autres
+             * interfaces (console d'administration).
+             */
+            onProxyRes: (proxyRes) => {
+                for (const header of Object.keys(proxyRes.headers)) {
+                    if (header.startsWith("access-control-")) delete proxyRes.headers[header];
+                }
+            },
+
             onError: (err: any, _req, res: any) => {
                 logger.error(`[${service.name}] Proxy error: ${JSON.stringify(err.code)}`);
 

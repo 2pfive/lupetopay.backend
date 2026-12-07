@@ -4,6 +4,13 @@ import publisher from "../publisher/publisher.js";
 
 import { Event } from "../interfaces/event.interface.js";
 
+/** Informations de livraison RabbitMQ, transmises en second argument au callback. */
+export interface DeliveryContext {
+    /** clé de routage du message reçu (ex. payment.created, payment.retry, payment.dlq) */
+    routingKey: string;
+    redelivered: boolean;
+}
+
 import { EventValidator } from "../validator/EventValidator.js";
 
 import { RetryManager } from "../retry/RetryManager.js";
@@ -14,7 +21,7 @@ class Subscriber {
     async subscribe<T>(
         queue: string,
         routingKey: string,
-        callback: (event: Event<T>) => Promise<void> | void
+        callback: (event: Event<T>, context: DeliveryContext) => Promise<void> | void
     ): Promise<void> {
 
         const channel = rabbitmq.getChannel();
@@ -41,7 +48,7 @@ class Subscriber {
 
                     EventValidator.validate(event);
 
-                    await callback(event);
+                    await callback(event, { routingKey: message.fields.routingKey, redelivered: message.fields.redelivered });
 
                     channel.ack(message);
 

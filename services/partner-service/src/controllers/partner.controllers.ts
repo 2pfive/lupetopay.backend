@@ -114,6 +114,23 @@ export class PartnerController {
         }
     }
 
+    async listKycDossiers(req: Request, res: Response) {
+        try {
+            if (!req.user?.account_id) throw new AppError("Non authentifié", 401);
+            if (req.user.account_type !== 'admin') throw new AppError("type de compte non autorisé à faire ce type de requête", 403);
+
+            const result = await PartnerService.listKycDossiers()
+
+            res.status(200).json(createApiResponse({
+                success: true,
+                message: "dossiers KYC récupérés",
+                data: result
+            }))
+        } catch (error: any) {
+            handleApiResponseError(error, res)
+        }
+    }
+
     async getKycAttempts(req: Request, res: Response) {
         try {
             if (!req.user?.account_id) throw new AppError("Non authentifié", 401);

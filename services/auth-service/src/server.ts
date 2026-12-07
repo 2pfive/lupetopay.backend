@@ -9,6 +9,7 @@ import cookieParser from "cookie-parser";
 import { extractUser } from "@app/shared";
 import { config, eventBus } from "./config/config";
 import { startPartnerCreatedConsumer } from "./events/consumers";
+import { startEventJournalConsumer } from "./admin-management/event-journal";
 
 
 dotenv.config();
@@ -79,6 +80,8 @@ app.listen(3300, async () => {
     logger.info("Auth service started on port 3300");
     await eventBus.initialize()
     await startPartnerCreatedConsumer()
+    // journal des événements de la plateforme (console d'administration)
+    await startEventJournalConsumer()
 });
 
 export default app;

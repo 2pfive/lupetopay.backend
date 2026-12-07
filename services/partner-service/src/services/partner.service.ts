@@ -192,6 +192,12 @@ export class PartnerService {
         if (!dto.status) throw new AppError("nouveaux statut de la demande requis", 400)
         if (!dto.admin_id) throw new AppError("admin_id requis", 400)
 
+        // Première revue : accepter la demande (le KYC peut commencer) ou la rejeter.
+        // VALIDEE passe obligatoirement par finalizeMerchantRequest, qui exige un KYC validé.
+        if (dto.status !== DemandeStatut.EN_ATTENTE && dto.status !== DemandeStatut.REJETEE) {
+            throw new AppError("status doit être EN_ATTENTE ou REJETEE", 400);
+        }
+
         return prisma.$transaction(async (tx) => {
 
             const request = await tx.demandeMarchande.findUnique({
@@ -342,6 +348,61 @@ export class PartnerService {
             }
 
             return updatedRequest;
+        });
+    }
+
+    /**
+     * File de revue des dossiers KYC (console d'administration) : un résumé
+     * par dossier marchand, du plus récemment modifié au plus ancien.
+     */
+    static async listKycDossiers() {
+        const merchants = await prisma.profilMerchant.findMany({
+            orderBy: { updated_at: "desc" },
+            include: {
+                kyc_profile: {
+                    include: {
+                        policy: { include: { requirements: { select: { id: true, is_required: true } } } },
+                        requirement_submissions: { select: { requirement_id: true, status: true } },
+                        demandeMarchandes: {
+                            orderBy: { created_at: "desc" },
+                            take: 1,
+                            select: { id: true, status: true, created_at: true, updated_at: true }
+                        }
+                    }
+                }
+            }
+        });
+
+        return merchants.map((merchant) => {
+            const kyc = merchant.kyc_profile;
+            const requiredIds = new Set(
+                (kyc?.policy?.requirements ?? []).filter((r) => r.is_required).map((r) => r.id)
+            );
+            const submissions = kyc?.requirement_submissions ?? [];
+            const count = (status: RequirementSubmissionStatus) =>
+                submissions.filter((s) => s.status === status).length;
+
+            return {
+                merchant_id: merchant.id,
+                client_api_id: merchant.client_api_id,
+                workspace_id: merchant.workspace_id,
+                raison_sociale: merchant.raison_sociale,
+                secteur_activite: merchant.secteur_activite,
+                pays: merchant.pays,
+                created_at: merchant.created_at,
+                updated_at: merchant.updated_at,
+                kyc: kyc ? { id: kyc.id, type: kyc.type, status: kyc.status, step: kyc.step, updated_at: kyc.updated_at } : null,
+                demande: kyc?.demandeMarchandes[0] ?? null,
+                counts: {
+                    required: requiredIds.size,
+                    // pièces soumises en attente d'une décision admin
+                    to_review: count(RequirementSubmissionStatus.SUBMITTED),
+                    approved_required: submissions.filter(
+                        (s) => s.status === RequirementSubmissionStatus.APPROVED && requiredIds.has(s.requirement_id)
+                    ).length,
+                    rejected: count(RequirementSubmissionStatus.REJECTED),
+                },
+            };
         });
     }
 

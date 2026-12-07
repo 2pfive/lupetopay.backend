@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { AuthControllers } from "./auth.controller";
 import { apiKeyController } from "./api-keys/controller";
+import adminManagementRouter from "./admin-management/admin-management.router";
 
 const router = Router()
 const controller = new AuthControllers()
@@ -12,6 +13,8 @@ router.post('/admin/refresh', controller.refreshTokenController)
 router.post("/admin/refresh-access", controller.refreshAccessTokenController)
 router.patch("/admin/status", controller.updateAdminStatusController)
 router.get('/admin/me', controller.getCurrentUser)
+// même traitement que /client/logout : révocation du refresh token + effacement des cookies
+router.post('/admin/logout', controller.logoutController)
 router.get('/admin/workspace', controller.getAllWorkspaces)
 router.get('/admin/workspace/:workspace_id', controller.getWorkspaceById)
 router.delete('/admin/workspace/:workspace_id', controller.deleteWorkspace)
@@ -57,5 +60,8 @@ router.delete('/api-keys/app/:application_id', apiKeyController.deleteApiKeysFro
 router.get('/client/invitations/:token', controller.getInvitationPreview)
 router.post('/client/invitations/:token/accept', controller.acceptInvitation)
 router.post('/client/invitations/:token/decline', controller.declineInvitation)
+
+// Console d'administration : comptes admin, rôles, permissions, journal de sécurité
+router.use(adminManagementRouter)
 
 export default router

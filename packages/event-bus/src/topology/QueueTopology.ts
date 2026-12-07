@@ -229,6 +229,19 @@ export class QueueTopology {
                 durable: true,
             },
 
+            // =========================
+            // AUDIT (journal d'événements)
+            // =========================
+
+            {
+                name: QUEUES.AUDIT,
+                type: "main",
+                durable: true,
+                // borne la file si le consommateur du journal est arrêté :
+                // les plus anciens messages sont alors écartés, jamais les services métier bloqués
+                maxLength: 100000,
+            },
+
         ];
 
     }

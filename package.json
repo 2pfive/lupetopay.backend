@@ -15,6 +15,8 @@
     "dev:app": "npm run dev --workspace=app-merchant-service",
     "dev:partner": "npm run dev --workspace=partener-service",
     "dev:notif": "npm run dev --workspace=notification-service",
+    "dev:payment":"npm run dev --workspace=payment-service",
+    "dev:operator":"npm run dev --workspace=operator-service",
     "dev": "npm run dev:gateway"
   },
   "keywords": [],

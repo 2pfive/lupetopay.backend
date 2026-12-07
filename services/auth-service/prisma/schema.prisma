@@ -321,9 +321,42 @@ model SecurityLog {
   action       String
   ip_address   String?
   user_agent   String?
+  /// Contexte de l'action : cible (compte, rôle), valeurs avant/après, email de l'auteur…
+  details      Json?
   created_at   DateTime @default(now())
 
+  @@index([created_at])
+  @@index([action])
   @@map("security_logs")
+}
+
+/// Journal des événements échangés entre microservices (copie de l'event-bus).
+/// Une ligne par événement : ses retries et son éventuel passage en DLQ la mettent à jour.
+model EventLog {
+  /// identifiant de l'événement (Event.id)
+  id             String   @id
+  type           String
+  /// service émetteur (Event.source)
+  source         String
+  correlation_id String
+  trace_id       String?
+  /// dernière clé de routage observée (ex. payment.retry, payment.dlq)
+  routing_key    String
+  /// PUBLISHED | RETRYING | FAILED
+  status         String
+  retry_count    Int      @default(0)
+  /// nombre de passages observés sur le bus (publication initiale + retries)
+  deliveries     Int      @default(1)
+  /// charge utile expurgée des secrets (jetons, mots de passe…) et tronquée
+  payload        Json?
+  occurred_at    DateTime
+  last_seen_at   DateTime @default(now())
+
+  @@index([occurred_at])
+  @@index([type])
+  @@index([correlation_id])
+  @@index([status])
+  @@map("event_logs")
 }
 
 /**

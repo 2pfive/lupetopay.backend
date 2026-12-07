@@ -292,6 +292,20 @@ export class BindingTopology {
 
             ),
 
+            // =========================
+            // AUDIT : copie de tous les messages, retries et DLQ compris.
+            // Le consommateur ne doit jamais échouer : ses propres retries
+            // reviendraient dans cette même file.
+            // =========================
+
+            ...this.bindMainQueue(
+
+                QUEUES.AUDIT,
+
+                ["#"]
+
+            ),
+
         ];
 
     }

@@ -153,6 +153,23 @@ export const requireAuth = (
     );
 };
 
+/**
+ * Réserve une route aux comptes administrateurs.
+ * Indispensable en plus de requireAuth : les tokens client et admin sont signés
+ * avec la même clé, et les rôles portent des noms communs (ex. « admin »).
+ * À placer après requireAuth.
+ */
+export const requireAdmin = (
+    req: Request,
+    res: Response,
+    next: NextFunction
+) => {
+    if ((req.user as any)?.account_type !== "admin") {
+        return res.status(403).json({ error: "Accès réservé aux administrateurs" });
+    }
+    next();
+};
+
 export const requireRefreshToken = (
     req: Request,
     res: Response,

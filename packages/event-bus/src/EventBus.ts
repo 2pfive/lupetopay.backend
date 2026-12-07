@@ -1,5 +1,5 @@
 import publisher from "./publisher/publisher.js";
-import subscriber from "./subscriber/subscriber.js";
+import subscriber, { type DeliveryContext } from "./subscriber/subscriber.js";
 import rabbitmq from "./config/rabbitmq.js";
 import topologyManager from "./topology/TopologyManager.js";
 
@@ -36,7 +36,7 @@ export class EventBus {
     async subscribe<T>(
         queue: string,
         routingKey: string,
-        callback: (event: Event<T>) => Promise<void> | void
+        callback: (event: Event<T>, context: DeliveryContext) => Promise<void> | void
     ): Promise<void> {
 
         await subscriber.subscribe(

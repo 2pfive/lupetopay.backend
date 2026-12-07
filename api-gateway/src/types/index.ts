@@ -32,4 +32,5 @@ export interface Config {
     PARTNER_SERVICE_URL: string,
     NOTIFICATION_SERVICE_URL:string,
     CLIENT_URL?: string,
+    ADMIN_URL?: string,
 }
