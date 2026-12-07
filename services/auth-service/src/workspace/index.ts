@@ -315,7 +315,16 @@ export class WorkspaceInvitaion {
             });
 
         if (existingInvitation) {
-            throw new AppError("Une invitation est déjà en attente pour cette adresse email", 409);
+            // Le statut n'est basculé en EXPIRED qu'à l'ouverture du lien : une invitation
+            // dont la date est dépassée ne doit pas empêcher d'en envoyer une nouvelle.
+            if (existingInvitation.expires_at < new Date()) {
+                await prisma.workspaceInvitation.update({
+                    where: { id: existingInvitation.id },
+                    data: { status: "EXPIRED" }
+                });
+            } else {
+                throw new AppError("Une invitation est déjà en attente pour cette adresse email", 409);
+            }
         }
 
         // --------------------------------------------------
