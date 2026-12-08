@@ -29,6 +29,12 @@ model AdminAccount {
   created_at            DateTime           @default(now())
   updated_at            DateTime           @updatedAt
   is_temporary_password Boolean            @default(false)
+  /// Double authentification (mêmes règles que les comptes marchands)
+  totp_secret           String?
+  totp_enabled          Boolean            @default(false)
+  totp_enabled_at       DateTime?
+  totp_last_step        Int?
+  recovery_codes        AdminRecoveryCode[]
   roles                 AdminAccountRole[]
 
   @@map("admin_accounts")
@@ -55,6 +61,20 @@ model AdminPermission {
   roles AdminRolePermission[]
 
   @@map("admin_permissions")
+}
+
+/// Codes de secours 2FA des administrateurs : hachés, à usage unique.
+model AdminRecoveryCode {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  account_id String    @db.Uuid
+  code_hash  String    @unique
+  used_at    DateTime?
+  created_at DateTime  @default(now())
+
+  account AdminAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+
+  @@index([account_id])
+  @@map("admin_recovery_codes")
 }
 
 model AdminAccountRole {
@@ -129,6 +149,11 @@ model Workspace {
   owner_id String        @unique @db.Uuid
   owner    ClientAccount @relation("WorkspaceOwner", fields: [owner_id], references: [id], onDelete: Cascade)
 
+  /// SUSPENDED / DISABLED : l'API de paiement refuse les appels des applications du workspace.
+  status            workspace_status @default(ACTIVE)
+  status_reason     String?
+  status_changed_at DateTime?
+
   members     WorkspaceMember[]
   invitations WorkspaceInvitation[]
 }
@@ -144,6 +169,13 @@ model ClientAccount {
   created_at            DateTime            @default(now())
   updated_at            DateTime            @updatedAt
   is_temporary_password Boolean             @default(false)
+  /// Secret TOTP chiffré (AES-256-GCM). Renseigné dès la configuration, actif seulement si totp_enabled.
+  totp_secret           String?
+  totp_enabled          Boolean             @default(false)
+  totp_enabled_at       DateTime?
+  /// Dernier pas de temps accepté : empêche de rejouer un code déjà utilisé.
+  totp_last_step        Int?
+  recovery_codes        ClientRecoveryCode[]
   roles                 ClientAccountRole[]
   owned_workspace       Workspace?          @relation("WorkspaceOwner")
 
@@ -152,6 +184,20 @@ model ClientAccount {
   sent_invitations WorkspaceInvitation[]
 
   @@map("client_accounts")
+}
+
+/// Codes de secours 2FA : stockés hachés, à usage unique.
+model ClientRecoveryCode {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  account_id String    @db.Uuid
+  code_hash  String    @unique
+  used_at    DateTime?
+  created_at DateTime  @default(now())
+
+  account ClientAccount @relation(fields: [account_id], references: [id], onDelete: Cascade)
+
+  @@index([account_id])
+  @@map("client_recovery_codes")
 }
 
 model WorkspaceMember {
@@ -255,7 +301,11 @@ model RefreshToken {
   expires_at   DateTime
   revoked_at   DateTime?
   created_at   DateTime  @default(now())
+  /// Appareil et adresse de la connexion : alimentent la liste des sessions actives.
+  user_agent   String?
+  ip_address   String?
 
+  @@index([account_id, account_type])
   @@map("refresh_tokens")
 }
 
@@ -330,6 +380,26 @@ model SecurityLog {
   @@map("security_logs")
 }
 
+/// Activité des comptes marchands (connexions, invitations, membres…), séparée du journal
+/// de sécurité des administrateurs : rattachée au workspace pour un filtrage exact et indexé.
+model ClientActivityLog {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Acteur ; null pour un échec de connexion sur un e-mail inconnu
+  account_id   String?  @db.Uuid
+  workspace_id String?  @db.Uuid
+  action       String
+  ip_address   String?
+  user_agent   String?
+  /// Contexte : cible (target_id), e-mail invité, rôle avant/après, motif d'échec…
+  details      Json?
+  created_at   DateTime @default(now())
+
+  @@index([workspace_id, created_at])
+  @@index([account_id, created_at])
+  @@index([action])
+  @@map("client_activity_logs")
+}
+
 /// Journal des événements échangés entre microservices (copie de l'event-bus).
 /// Une ligne par événement : ses retries et son éventuel passage en DLQ la mettent à jour.
 model EventLog {
@@ -372,6 +442,12 @@ enum apikey_status {
   ACTIVE
   REVOKED
   EXPIRED
+}
+
+enum workspace_status {
+  ACTIVE
+  SUSPENDED
+  DISABLED
 }
 
 enum account_status {

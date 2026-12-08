@@ -2,6 +2,7 @@ import { Router } from "express";
 import { AuthControllers } from "./auth.controller";
 import { apiKeyController } from "./api-keys/controller";
 import adminManagementRouter from "./admin-management/admin-management.router";
+import securityRouter from "./security/security.router";
 
 const router = Router()
 const controller = new AuthControllers()
@@ -26,6 +27,8 @@ router.post("/client/login", controller.loginClientController)
 router.post("/client/google", controller.loginWithGoogleController)
 router.patch("/client/status", controller.updateClientStatusController)
 router.get('/client/me', controller.getCurrentUser)
+router.get('/client/me/profile-lock', controller.getProfileLock)
+router.patch('/client/me/profile', controller.updateClientProfile)
 router.post('/client/workspace', controller.createWorkspace)
 router.post('/client/workspace/with-members', controller.createWorkspaceWithMembers)
 router.post('/client/workspace/member', controller.addUserToWorkspace)
@@ -47,6 +50,9 @@ router.patch("/force-change-password", controller.forceChangeTemporaryPasswordCo
 // API KEYS
 
 router.post('/api-keys', apiKeyController.createApiKeys)
+// le marchand échange sa paire key/secret contre le token qui autorise les appels à l'API de paiement
+router.post('/api-keys/token', apiKeyController.generatePaymentToken)
+// ancienne route, conservée telle quelle pour les intégrations existantes (même traitement que /api-keys/token)
 router.post('/api-keys/verify', apiKeyController.verifyApiKey)
 router.patch('/api-keys/:id/revoke', apiKeyController.revokeApiKey)
 router.delete('/api-keys/:id', apiKeyController.deleteApiKey)
@@ -63,5 +69,6 @@ router.post('/client/invitations/:token/decline', controller.declineInvitation)
 
 // Console d'administration : comptes admin, rôles, permissions, journal de sécurité
 router.use(adminManagementRouter)
+router.use(securityRouter)
 
 export default router

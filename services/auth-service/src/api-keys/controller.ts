@@ -11,6 +11,7 @@ export class ApiKeyController {
         this.apiKeyService = new ApiKeysService()
         this.createApiKeys = this.createApiKeys.bind(this)
         this.verifyApiKey = this.verifyApiKey.bind(this)
+        this.generatePaymentToken = this.generatePaymentToken.bind(this)
         this.revokeApiKey = this.revokeApiKey.bind(this)
         this.deleteApiKey = this.deleteApiKey.bind(this)
         this.getApiKeysFromApp=this.getApiKeysFromApp.bind(this)
@@ -40,6 +41,24 @@ export class ApiKeyController {
             const result = await this.apiKeyService.verifyApiKey(dto)
 
             res.status(200).json(createApiResponse(true, result, "Clé API vérifiée avec succès"))
+        } catch (error: any) {
+            handleApiResponseError(error, res)
+        }
+    }
+
+    /**
+     * Génère le token d'accès à l'API de paiement à partir d'une clé API (key + secret).
+     * Route publique appelée par le serveur du marchand ; /api-keys/verify reste disponible.
+     */
+    async generatePaymentToken(req: Request, res: Response) {
+        try {
+            const { key, secret } = req.body ?? {}
+
+            const dto: VerifyApiKeyDTO = { key, secret }
+
+            const result = await this.apiKeyService.verifyApiKey(dto)
+
+            res.status(200).json(createApiResponse(true, result, "Token de paiement généré avec succès"))
         } catch (error: any) {
             handleApiResponseError(error, res)
         }

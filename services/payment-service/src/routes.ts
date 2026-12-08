@@ -7,6 +7,7 @@ import { requireWorkspaceMember } from "./middlewares/dashboard-auth";
 import { PaymentDashboardService } from "./payments/payment-dashboard.service";
 import { requireAdmin } from "./middlewares/admin-auth";
 import { PaymentAdminService } from "./payments/payment-admin.service";
+import { OperatorClient, OperatorClientError } from "./clients/operator.client";
 
 const router = Router();
 
@@ -52,6 +53,36 @@ router.use("/dashboard/workspaces/:workspace_id", requireWorkspaceMember);
  */
 router.use("/admin", requireAdmin);
 
+// ----- opérateurs (relais vers l'operator-service ; modification réservée aux super administrateurs) -----
+
+function adminRoles(req: { headers: Record<string, unknown> }): string[] {
+    try {
+        const roles = JSON.parse(String(req.headers["x-user-data"] ?? "{}"))?.roles;
+        return Array.isArray(roles) ? roles.map(String) : [];
+    } catch {
+        return [];
+    }
+}
+
+function relayOperatorError(error: unknown): never {
+    if (error instanceof OperatorClientError) {
+        throw new AppError(error.message, error.http_status && error.http_status < 500 ? error.http_status : 503, error.code ?? "OPERATOR_SERVICE_ERROR");
+    }
+    throw error;
+}
+
+router.get("/admin/operators", asyncHandler(async (_req, res) => {
+    const operators = await OperatorClient.listForAdmin().catch(relayOperatorError);
+    res.json(createApiResponse(true, operators, "Opérateurs"));
+}));
+
+router.patch("/admin/operators/:code", asyncHandler(async (req, res) => {
+    if (!adminRoles(req).includes("super_admin")) throw new AppError("Réservé aux super administrateurs", 403, "FORBIDDEN");
+    const { name, msisdn_prefixes, is_active } = req.body ?? {};
+    const operator = await OperatorClient.updateOperator(String(req.params.code), { name, msisdn_prefixes, is_active }).catch(relayOperatorError);
+    res.json(createApiResponse(true, operator, "Opérateur mis à jour"));
+}));
+
 router.get("/admin/overview", asyncHandler(async (req, res) => {
     const overview = await PaymentAdminService.overview(req.query as Record<string, unknown>);
     res.json(createApiResponse(true, overview, "Vue d'ensemble des paiements"));
@@ -70,6 +101,11 @@ router.get("/admin/payments/:id", asyncHandler(async (req, res) => {
 router.get("/dashboard/workspaces/:workspace_id/payments", asyncHandler(async (req, res) => {
     const result = await PaymentDashboardService.list(String(req.params.workspace_id), req.query as Record<string, unknown>);
     res.json(createApiResponse(true, result, "Paiements du workspace récupérés"));
+}));
+
+router.get("/dashboard/workspaces/:workspace_id/events", asyncHandler(async (req, res) => {
+    const result = await PaymentDashboardService.events(String(req.params.workspace_id), req.query as Record<string, unknown>);
+    res.json(createApiResponse(true, result, "Événements de paiement récupérés"));
 }));
 
 router.get("/dashboard/workspaces/:workspace_id/payments/:id", asyncHandler(async (req, res) => {

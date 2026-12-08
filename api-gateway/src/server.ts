@@ -14,6 +14,12 @@ import cookieParser from "cookie-parser"
 
 const app = express()
 
+// Derrière un load balancer, TRUST_PROXY (nombre de proxys, ou « true ») permet de lire la vraie IP cliente.
+if (process.env.TRUST_PROXY) {
+    const hops = Number(process.env.TRUST_PROXY)
+    app.set("trust proxy", Number.isNaN(hops) ? process.env.TRUST_PROXY === "true" : hops)
+}
+
 
 app.use(helmet())
 // Seule autorité CORS : les en-têtes CORS des services sont retirés au proxy

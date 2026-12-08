@@ -25,6 +25,66 @@ export class OperatorService {
         }));
     }
 
+    /** Vue d'administration : état réel du connecteur et activité des 30 derniers jours. */
+    static async adminList() {
+        const since = new Date(Date.now() - 30 * 86_400_000);
+        const [operators, stats] = await Promise.all([
+            prisma.operator.findMany({ orderBy: [{ country_code: "asc" }, { name: "asc" }] }),
+            prisma.operatorCollection.groupBy({
+                by: ["operator_id", "status"],
+                where: { created_at: { gte: since } },
+                _count: { _all: true },
+            }),
+        ]);
+        return operators.map((operator) => {
+            const rows = stats.filter((row) => row.operator_id === operator.id);
+            const count = (status: string) => rows.find((row) => row.status === status)?._count._all ?? 0;
+            const total = rows.reduce((sum, row) => sum + row._count._all, 0);
+            return {
+                code: operator.code,
+                name: operator.name,
+                country_code: operator.country_code,
+                dial_code: operator.dial_code,
+                currency: operator.currency,
+                msisdn_prefixes: operator.msisdn_prefixes,
+                enabled: operator.is_active,
+                has_connector: hasCollectionProvider(operator.code),
+                updated_at: operator.updated_at,
+                last_30_days: { total, successful: count("SUCCESSFUL"), failed: count("FAILED") + count("EXPIRED"), pending: count("PENDING") },
+            };
+        });
+    }
+
+    /** Modification depuis la console : nom, préfixes, activation (impossible sans connecteur). */
+    static async update(code: string, input: { name?: unknown; msisdn_prefixes?: unknown; is_active?: unknown }) {
+        const operator = await prisma.operator.findUnique({ where: { code } });
+        if (!operator) throw new AppError("Opérateur introuvable", 404);
+
+        const data: { name?: string; msisdn_prefixes?: string[]; is_active?: boolean } = {};
+        if (input.name !== undefined) {
+            const name = String(input.name).trim();
+            if (name.length < 2 || name.length > 60) throw new AppError("Nom invalide (2 à 60 caractères)", 400);
+            data.name = name;
+        }
+        if (input.msisdn_prefixes !== undefined) {
+            if (!Array.isArray(input.msisdn_prefixes)) throw new AppError("msisdn_prefixes doit être une liste", 400);
+            const prefixes = [...new Set(input.msisdn_prefixes.map((p) => String(p).trim()).filter(Boolean))];
+            if (!prefixes.length || prefixes.some((p) => !/^\d{1,4}$/.test(p))) {
+                throw new AppError("Préfixes invalides : 1 à 4 chiffres chacun, au moins un préfixe", 400);
+            }
+            data.msisdn_prefixes = prefixes;
+        }
+        if (input.is_active !== undefined) {
+            if (typeof input.is_active !== "boolean") throw new AppError("is_active doit être un booléen", 400);
+            if (input.is_active && !hasCollectionProvider(code)) {
+                throw new AppError("Aucun connecteur n'est implémenté pour cet opérateur : activation impossible", 409, "OPERATOR_NOT_SUPPORTED");
+            }
+            data.is_active = input.is_active;
+        }
+        await prisma.operator.update({ where: { code }, data });
+        return (await this.adminList()).find((o) => o.code === code);
+    }
+
     private static matchesPrefix(operator: Operator, msisdn: string) {
         if (!msisdn.startsWith(operator.dial_code)) return false;
         const national = msisdn.slice(operator.dial_code.length);

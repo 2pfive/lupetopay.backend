@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { AppError, createApiResponse } from "@app/shared";
 import { handleApiResponseError } from "./lib/helper";
 import { MerchantApplicationService } from "./app.services";
+import { AuditLogService } from "./audit-log.service";
 import { AuditContext, CreateMerchantAppDTO, UpdateMerchantAppDTO } from "./types";
 import { performed_type as PerformedType, environment_type as EnvironmentType, status_app as StatusApp } from "./generated/prisma/enums";
 
@@ -13,7 +14,8 @@ function buildAuditContext(req: Request): AuditContext {
     return {
         performed_by: req.user.account_id,
         performed_type: req.user.account_type === "admin" ? PerformedType.ADMIN : PerformedType.CLIENT,
-        ip_address: req.ip,
+        // le gateway transmet l'adresse réelle du client ; req.ip serait celle du gateway
+        ip_address: (req.headers["x-client-ip"] as string | undefined) || req.ip,
         user_agent: Array.isArray(userAgent) ? userAgent[0] : userAgent
     };
 }
@@ -323,6 +325,23 @@ export class MerchantApplicationControllers {
 
             const result = await MerchantApplicationService.getAuditLogs(id as string, page, page_size);
             res.status(200).json(createApiResponse(true, result, "Journal d'audit récupéré avec succès"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async getWorkspaceAuditLogs(req: Request, res: Response) {
+        try {
+            const q = req.query;
+            const from = q.from ? new Date(String(q.from)) : undefined;
+            const result = await AuditLogService.listForWorkspace(String(req.params.workspace_id), {
+                application_id: q.application_id ? String(q.application_id) : undefined,
+                action: q.action ? String(q.action) : undefined,
+                from: from && !Number.isNaN(from.getTime()) ? from : undefined,
+                page: q.page ? Number(q.page) : undefined,
+                page_size: q.page_size ? Number(q.page_size) : undefined
+            });
+            res.status(200).json(createApiResponse(true, result, "Journal d'audit du workspace récupéré avec succès"));
         } catch (error: any) {
             handleApiResponseError(error, res);
         }

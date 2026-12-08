@@ -1,8 +1,12 @@
 import { Router } from "express";
 import { MerchantApplicationControllers } from "./app.controller";
+import { requireWorkspaceMember } from "./middlewares/workspace-member";
 
 const router = Router();
 const controller = new MerchantApplicationControllers();
+
+// Journal d'audit de tout le workspace (réservé aux membres)
+router.get("/workspaces/:workspace_id/audit-logs", requireWorkspaceMember, controller.getWorkspaceAuditLogs.bind(controller));
 
 // CRUD
 router.post("/create", controller.createApplication.bind(controller));

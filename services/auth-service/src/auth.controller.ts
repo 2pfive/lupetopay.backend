@@ -4,7 +4,7 @@ import { CreateUserDTO, CreateWorkspaceDTO } from "./types";
 import { AppError, createApiResponse } from "@app/shared"
 import { handleApiResponseError, logger } from "./lib/helper";
 import { WorkspaceInvitaion } from "./workspace";
-import { SECURITY_ACTIONS, recordSecurityEvent } from "./admin-management/security-log";
+import { SECURITY_ACTIONS, recordClientLoginFailure, recordSecurityEvent } from "./admin-management/security-log";
 import { assertPermission } from "./admin-management/admin-management.service";
 
 export class AuthControllers {
@@ -77,11 +77,15 @@ export class AuthControllers {
 
     async loginController(req: Request, res: Response) {
         try {
-            const { email, password } = req.body;
+            const { email, password, otp } = req.body;
+            const userAgent = req.headers["user-agent"];
 
             let result;
             try {
-                result = await AuthService.loginAdmin(email, password);
+                result = await AuthService.loginAdmin(email, password, typeof otp === "string" ? otp : undefined, {
+                    ip_address: (req.headers["x-client-ip"] as string | undefined) || req.ip,
+                    user_agent: Array.isArray(userAgent) ? userAgent[0] : userAgent,
+                });
             } catch (loginError) {
                 // échec tracé avec l'email tenté, sans jamais le mot de passe
                 await recordSecurityEvent(req, {
@@ -92,11 +96,16 @@ export class AuthControllers {
                 throw loginError;
             }
 
+            // 2FA requise : mot de passe correct, aucun cookie tant que le code n'est pas fourni
+            if ("two_factor_required" in result) {
+                return res.status(200).json(createApiResponse(true, result, "Code de vérification requis"));
+            }
+
             await recordSecurityEvent(req, {
                 action: SECURITY_ACTIONS.ADMIN_LOGIN_SUCCESS,
                 account_id: result.user.id,
                 account_type: "admin",
-                details: { email: result.user.email },
+                details: { email: result.user.email, second_factor: result.second_factor },
             });
 
             AuthControllers.setCookie(res, "ACCESS_TOKEN", result.tokens.access)
@@ -245,12 +254,37 @@ export class AuthControllers {
         try {
             if (!req.body) throw new AppError("invalid request's body", 400)
 
-            const { email, password } = req.body;
+            const { email, password, otp } = req.body;
 
             if (!email || !password)
                 throw new AppError("identifiants de connexion requis", 400)
 
-            const result = await AuthService.loginClient(email, password);
+            const userAgent = req.headers["user-agent"]
+            let result
+            try {
+                result = await AuthService.loginClient(email, password, typeof otp === "string" ? otp : undefined, {
+                    // posé par le gateway ; req.ip serait l'adresse du gateway
+                    ip_address: (req.headers["x-client-ip"] as string | undefined) || req.ip,
+                    user_agent: Array.isArray(userAgent) ? userAgent[0] : userAgent
+                });
+            } catch (error) {
+                if (error instanceof AppError && error.errorCode === "INVALID_TWO_FACTOR_CODE") {
+                    await recordSecurityEvent(req, { action: SECURITY_ACTIONS.CLIENT_LOGIN_2FA_FAILED, account_type: "client", details: { email } })
+                } else if (error instanceof AppError) {
+                    await recordClientLoginFailure(req, email, error.message)
+                }
+                throw error
+            }
+
+            // 2FA requise : aucun cookie tant que le code n'est pas fourni
+            if ("two_factor_required" in result) {
+                return res.status(200).json(createApiResponse(true, result, "Code de vérification requis"))
+            }
+
+            await recordSecurityEvent(req, {
+                action: SECURITY_ACTIONS.CLIENT_LOGIN_SUCCESS, account_id: result.user.id, account_type: "client",
+                details: { second_factor: result.second_factor }
+            })
 
             AuthControllers.setCookie(res, "ACCESS_TOKEN", result.tokens.access);
             AuthControllers.setCookie(
@@ -303,6 +337,11 @@ export class AuthControllers {
             }
 
             const result = await AuthService.loginWithGoogle(id_token);
+
+            await recordSecurityEvent(req, {
+                action: SECURITY_ACTIONS.CLIENT_LOGIN_SUCCESS, account_id: result.user.id, account_type: "client",
+                details: { provider: "google" }
+            })
 
             AuthControllers.setCookie(res, "ACCESS_TOKEN", result.tokens.access);
             AuthControllers.setCookie(
@@ -419,6 +458,8 @@ export class AuthControllers {
                 newPassword,
                 req.user.account_type
             );
+
+            await recordSecurityEvent(req, { action: SECURITY_ACTIONS.PASSWORD_CHANGED })
 
             return res.status(200).json(
                 createApiResponse(
@@ -547,6 +588,47 @@ export class AuthControllers {
         }
     }
 
+    async getProfileLock(req: Request, res: Response) {
+        try {
+            if (!req.user) throw new AppError("Non authentifié", 401);
+            if (req.user.account_type !== "client") throw new AppError("Réservé aux comptes clients", 403);
+
+            const result = await AuthService.getProfileLock(req.user.account_id)
+            return res.status(200).json(createApiResponse(true, result, "statut de verrouillage du profil récupéré"))
+        } catch (error: any) {
+            handleApiResponseError(error, res)
+        }
+    }
+
+    async updateClientProfile(req: Request, res: Response) {
+        try {
+            if (!req.user) throw new AppError("Non authentifié", 401);
+            if (req.user.account_type !== "client") throw new AppError("Réservé aux comptes clients", 403);
+
+            const { firstname, lastname, telephone } = req.body ?? {}
+            const result = await AuthService.updateClientProfile(req.user.account_id, { firstname, lastname, telephone })
+
+            if (result.blocked) {
+                // tentative de modification d'identité alors que le KYC est en cours / validé
+                await recordSecurityEvent(req, {
+                    action: SECURITY_ACTIONS.CLIENT_PROFILE_UPDATE_BLOCKED,
+                    details: { fields: Object.keys(result.changes), reason: "KYC_LOCKED" },
+                })
+                throw new AppError(result.reason!, 403)
+            }
+
+            if (Object.keys(result.changes).length) {
+                await recordSecurityEvent(req, {
+                    action: SECURITY_ACTIONS.CLIENT_PROFILE_UPDATED,
+                    details: { email: result.profile.email, changes: result.changes },
+                })
+            }
+            return res.status(200).json(createApiResponse(true, result.profile, "profil mis à jour avec succès"))
+        } catch (error: any) {
+            handleApiResponseError(error, res)
+        }
+    }
+
     async createWorkspace(req: Request, res: Response) {
         try {
             if (!req.user) {
@@ -596,6 +678,10 @@ export class AuthControllers {
 
             const result = await AuthService.addUserToWorkspace(workspace_id, account_id);
 
+            await recordSecurityEvent(req, {
+                action: SECURITY_ACTIONS.MEMBER_ADDED,
+                details: { workspace_id, target_id: account_id }
+            })
             res.status(201).json(
                 createApiResponse(true, result, "Utilisateur ajouté au workspace avec succès")
             );
@@ -702,6 +788,10 @@ export class AuthControllers {
                 req.user.account_id
             );
 
+            await recordSecurityEvent(req, {
+                action: SECURITY_ACTIONS.MEMBER_REMOVED,
+                details: { workspace_id, target_id: account_id }
+            })
             res.status(200).json(
                 createApiResponse(true, result, "Membre retiré du workspace avec succès")
             );
@@ -766,6 +856,10 @@ export class AuthControllers {
             const {email,workspace_id,role}=req.body
             const payload={email,workspace_id,role,inviter_id:req.user.account_id}
             const result=await WorkspaceInvitaion.createInvitation(payload)
+            await recordSecurityEvent(req, {
+                action: SECURITY_ACTIONS.INVITATION_SENT,
+                details: { workspace_id, email: String(email).toLowerCase(), role, invitation_id: result.invitation.id }
+            })
 
             return res.status(201).json(createApiResponse(
                 true,
@@ -790,6 +884,10 @@ export class AuthControllers {
                 invitation_id as string,
                 req.user.account_id,
             );
+            await recordSecurityEvent(req, {
+                action: SECURITY_ACTIONS.INVITATION_CANCELLED,
+                details: { workspace_id, invitation_id }
+            })
 
             return res.status(200).json(createApiResponse(true, result, "Invitation annulée"));
         } catch (error) {
@@ -813,6 +911,10 @@ export class AuthControllers {
             const result = await WorkspaceInvitaion.acceptInvitation(req.params.token as string, {
                 firstname, lastname, telephone, password,
             });
+            await recordSecurityEvent(req, {
+                action: SECURITY_ACTIONS.INVITATION_ACCEPTED, account_type: "client",
+                details: { workspace_id: result.workspace.id, email: result.email, account_created: result.account_created }
+            })
             return res.status(200).json(createApiResponse(true, result, "Invitation acceptée"));
         } catch (error) {
             handleApiResponseError(error, res);
@@ -822,6 +924,10 @@ export class AuthControllers {
     async declineInvitation(req: Request, res: Response) {
         try {
             const result = await WorkspaceInvitaion.declineInvitation(req.params.token as string);
+            await recordSecurityEvent(req, {
+                action: SECURITY_ACTIONS.INVITATION_DECLINED, account_type: "client",
+                details: { workspace_id: result.workspace_id, email: result.email }
+            })
             return res.status(200).json(createApiResponse(true, result, "Invitation refusée"));
         } catch (error) {
             handleApiResponseError(error, res);
@@ -838,9 +944,8 @@ export class AuthControllers {
 
             if (refreshToken) {
                 const account = await AuthService.revokeRefreshToken(refreshToken);
-                // seules les déconnexions admin alimentent le journal de sécurité de la console
-                if (account?.account_type === "admin") {
-                    await recordSecurityEvent(req, { action: SECURITY_ACTIONS.LOGOUT, account_id: account.account_id, account_type: "admin" });
+                if (account?.account_type === "admin" || account?.account_type === "client") {
+                    await recordSecurityEvent(req, { action: SECURITY_ACTIONS.LOGOUT, account_id: account.account_id, account_type: account.account_type });
                 }
             }
 

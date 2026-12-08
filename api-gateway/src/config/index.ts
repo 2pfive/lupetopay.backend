@@ -71,6 +71,18 @@ export const routeMiddlewares = [
         middlewares: [requireAuth, requireAdmin]
     },
     {
+        path: "/api/v1/auth/admin/clients",
+        middlewares: [requireAuth, requireAdmin]
+    },
+    {
+        path: "/api/v1/auth/admin/sessions",
+        middlewares: [requireAuth, requireAdmin]
+    },
+    {
+        path: "/api/v1/auth/admin/2fa",
+        middlewares: [requireAuth, requireAdmin]
+    },
+    {
         path: "/api/v1/auth/admin/roles",
         middlewares: [requireAuth, requireAdmin]
     },
@@ -80,6 +92,10 @@ export const routeMiddlewares = [
     },
     {
         path: "/api/v1/auth/admin/security-logs",
+        middlewares: [requireAuth, requireAdmin]
+    },
+    {
+        path: "/api/v1/auth/admin/client-logs",
         middlewares: [requireAuth, requireAdmin]
     },
     {
@@ -98,6 +114,28 @@ export const routeMiddlewares = [
         path: "/api/v1/auth/client/me",
         middlewares: [requireAuth]
     },
+
+    /**
+     * Sécurité du compte marchand : 2FA, sessions, rôles. L'autorisation fine
+     * (propriétaire du workspace, mot de passe + code pour désactiver la 2FA) est
+     * vérifiée par l'auth-service.
+     */
+    {
+        path: "/api/v1/auth/client/security",
+        middlewares: [requireAuth]
+    },
+    {
+        path: "/api/v1/auth/client/2fa",
+        middlewares: [requireAuth]
+    },
+    {
+        path: "/api/v1/auth/client/sessions",
+        middlewares: [requireAuth]
+    },
+    {
+        path: "/api/v1/auth/client/roles",
+        middlewares: [requireAuth]
+    },
     {
         path: "/api/v1/auth/admins",
         middlewares: [
@@ -114,7 +152,14 @@ export const routeMiddlewares = [
     },
 
     /**
-     * 
+     * TOKEN DE PAIEMENT : /api/v1/auth/api-keys/token (et l'ancien alias /verify) est volontairement
+     * public. Il est appelé par le serveur du marchand avec sa paire key/secret ; la clé API est
+     * vérifiée par l'auth-service, qui renvoie le token RS256 attendu par le payment-service.
+     * Aucun middleware de session ne doit donc être ajouté ici.
+     */
+
+    /**
+     *
      * WORKSPACE
      */
     {
@@ -176,7 +221,7 @@ export const routeMiddlewares = [
      * PAYMENT
      *
      * Pas de requireAuth ici : l'API paiement est appelée par les serveurs des
-     * marchands avec un token de clé API (RS256, émis par /auth/api-keys/verify),
+     * marchands avec un token de clé API (RS256, émis par /auth/api-keys/token),
      * que le payment-service vérifie lui-même. requireAuth n'accepte que les
      * sessions du dashboard et rejetterait ces tokens.
      *

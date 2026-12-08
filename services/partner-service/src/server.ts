@@ -5,6 +5,7 @@ import fs from "fs";
 import { extractUser } from "@app/shared";
 import { Request, Response } from "express";
 import partnerRoutes from "./routes/partner.routes";
+import kycPolicyRoutes from "./routes/kyc-policy.routes";
 import { uploadsDir } from "./config/multer";
 import { logger } from "@app/shared";
 import { EventBus, EventFactory, ROUTING_KEYS } from "@lupetopay/event-bus";
@@ -73,6 +74,7 @@ app.get("/health", async (req: Request, res: Response) => {
 |--------------------------------------------------------------------------
 */
 
+app.use(kycPolicyRoutes);
 app.use(partnerRoutes);
 
 const PORT = process.env.PORT || 3400;

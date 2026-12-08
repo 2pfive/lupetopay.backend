@@ -40,6 +40,15 @@ router.get("/operators", asyncHandler(async (_req, res) => {
     res.json(createApiResponse(true, await OperatorService.list(), "Opérateurs"));
 }));
 
+router.get("/operators/admin", asyncHandler(async (_req, res) => {
+    res.json(createApiResponse(true, await OperatorService.adminList(), "Opérateurs (administration)"));
+}));
+
+router.patch("/operators/:code", asyncHandler(async (req, res) => {
+    const operator = await OperatorService.update(String(req.params.code).toUpperCase(), req.body ?? {});
+    res.json(createApiResponse(true, operator, "Opérateur mis à jour"));
+}));
+
 router.post("/collections", asyncHandler(async (req, res) => {
     const { payment_id, amount, currency, msisdn, environment, operator_code, payer_message, payee_note } = req.body ?? {};
     const collection = await CollectionService.initiate({

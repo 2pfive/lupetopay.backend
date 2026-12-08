@@ -41,4 +41,44 @@ export class AuditLogService {
 
         return { items, total, page, page_size };
     }
+
+    /**
+     * Journal de toutes les applications d'un workspace. Les logs d'une application supprimée
+     * perdent leur lien (SetNull) : on les retrouve grâce au workspace conservé dans old_value.
+     */
+    static async listForWorkspace(
+        workspaceId: string,
+        filters: { application_id?: string; action?: string; from?: Date; page?: number; page_size?: number } = {}
+    ) {
+        const page = filters.page && filters.page > 0 ? filters.page : 1;
+        const page_size = Math.min(filters.page_size && filters.page_size > 0 ? filters.page_size : 50, 200);
+
+        const where: Prisma.AuditLogsWhereInput = {
+            AND: [
+                {
+                    OR: [
+                        { application: { workspace_id: workspaceId } },
+                        { application_id: null, old_value: { path: ["workspace_id"], equals: workspaceId } }
+                    ]
+                },
+                ...(filters.application_id ? [{ application_id: filters.application_id }] : []),
+                ...(filters.action ? [{ action: filters.action }] : []),
+                ...(filters.from ? [{ created_at: { gte: filters.from } }] : [])
+            ]
+        };
+
+        const [items, total, actions] = await Promise.all([
+            prisma.auditLogs.findMany({
+                where,
+                orderBy: { created_at: "desc" },
+                skip: (page - 1) * page_size,
+                take: page_size,
+                include: { application: { select: { id: true, name: true, code: true } } }
+            }),
+            prisma.auditLogs.count({ where }),
+            prisma.auditLogs.findMany({ where: { application: { workspace_id: workspaceId } }, distinct: ["action"], select: { action: true } })
+        ]);
+
+        return { items, total, page, page_size, actions: actions.map((a) => a.action).sort() };
+    }
 }

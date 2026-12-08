@@ -85,6 +85,52 @@ export class PaymentDashboardService {
         };
     }
 
+    /**
+     * Journal des événements de paiement du workspace : chaque changement de statut
+     * (création, réponse de l'opérateur, réconciliation…), du plus récent au plus ancien.
+     */
+    static async events(workspaceId: string, query: Record<string, unknown>) {
+        const filters = parseFilters(query);
+        const limit = Math.min(Number(query.limit) > 0 ? Number(query.limit) : 200, 500);
+
+        const where: Prisma.PaymentStatusHistoryWhereInput = {
+            payment: {
+                workspace_id: workspaceId,
+                ...(filters.environment ? { environment: filters.environment } : {}),
+                ...(filters.application_id ? { application_id: filters.application_id } : {}),
+            },
+            ...(filters.from ? { created_at: { gte: filters.from } } : {}),
+        };
+
+        const [rows, total] = await Promise.all([
+            prisma.paymentStatusHistory.findMany({
+                where,
+                orderBy: { created_at: "desc" },
+                take: limit,
+                include: {
+                    payment: {
+                        select: { id: true, application_id: true, environment: true, merchant_reference: true, amount: true, currency: true, failure_code: true },
+                    },
+                },
+            }),
+            prisma.paymentStatusHistory.count({ where }),
+        ]);
+
+        return {
+            items: rows.map((row) => ({
+                id: row.id,
+                created_at: row.created_at,
+                from_status: row.from_status,
+                to_status: row.to_status,
+                source: row.source,
+                reason: row.reason,
+                payment: { ...row.payment, amount: row.payment.amount.toString() },
+            })),
+            total,
+            truncated: total > rows.length,
+        };
+    }
+
     private static summarize(rows: { status: payment_status; currency: string; _count: { _all: number }; _sum: { amount: Prisma.Decimal | null } }[]) {
         const counts = Object.fromEntries(STATUSES.map((status) => [status, 0])) as Record<payment_status, number>;
         const successfulAmount: Record<string, string> = {};

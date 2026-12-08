@@ -234,6 +234,7 @@ export class AdminManagementService {
         const from = typeof query.from === "string" && query.from ? new Date(query.from) : undefined;
         if (from && Number.isNaN(from.getTime())) throw new AppError("from : date invalide", 400, "VALIDATION_ERROR");
 
+        // journal des administrateurs : l'activité des comptes marchands a sa propre table (client_activity_logs)
         const where: Prisma.SecurityLogWhereInput = {
             ...(action ? { action } : {}),
             ...(accountId ? { account_id: accountId } : {}),

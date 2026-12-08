@@ -574,7 +574,7 @@ export class WorkspaceInvitaion {
             data: { status: "DECLINED", declined_at: new Date() },
         });
 
-        return { email: invitation.email, status: "DECLINED" };
+        return { email: invitation.email, status: "DECLINED", workspace_id: invitation.workspace_id };
     }
 
     /**

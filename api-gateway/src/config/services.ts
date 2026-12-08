@@ -124,6 +124,12 @@ class ServiceProxy {
                         JSON.stringify(req.user)
                     );
                 }
+
+                /**
+                 * Adresse du client telle que vue par le gateway. Toujours écrasée : une valeur
+                 * envoyée par le client ne doit jamais atteindre la vérification de whitelist.
+                 */
+                proxyReq.setHeader("x-client-ip", req.ip ?? req.socket?.remoteAddress ?? "");
             },
 
             /**

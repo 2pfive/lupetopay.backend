@@ -1,9 +1,11 @@
 import { comparePasswords, generateTemporaryPassword, hashPassword, validateCreateUser } from "./lib/helper";
+import { SecurityService, type SessionMeta } from "./security/security.service"
 import { generateRefreshToken, generateToken, hashToken } from "./lib/jsonwebtoken";
 import { prisma } from "./lib/prisma.client";
 import { CreateUserDTO, CreateWorkspaceDTO } from "./types";
 import { AppError, generateCode } from "@app/shared"
 import { OAuth2Client } from "google-auth-library";
+import axios from "axios";
 import { config } from "./config/config";
 import { account_status } from "./generated/prisma/enums";
 
@@ -166,7 +168,7 @@ export class AuthService {
         }
     }
 
-    static async loginAdmin(email: string, password: string) {
+    static async loginAdmin(email: string, password: string, otp?: string, meta: SessionMeta = {}) {
 
         if (!email || !password)
             throw new AppError("identifiants de connexion requis", 400)
@@ -191,6 +193,13 @@ export class AuthService {
         // Vérifié après le mot de passe : on ne révèle pas l'état d'un compte à qui ne le possède pas.
         if (existing.status !== "ACTIVE") {
             throw new AppError("Compte administrateur suspendu ou désactivé.", 403)
+        }
+
+        // Double authentification : sans code, aucune session n'est ouverte.
+        let secondFactor: "totp" | "recovery" | null = null
+        if (existing.totp_enabled) {
+            if (!otp) return { two_factor_required: true as const }
+            secondFactor = (await SecurityService.verifySecondFactor(existing, otp, "admin")).method
         }
 
         // récupération des rôles
@@ -239,7 +248,9 @@ export class AuthService {
                 account_id: existing.id,
                 account_type: "admin",
                 token: tokenHash,
-                expires_at: new Date(Date.now() + 48 * 60 * 60 * 1000)
+                expires_at: new Date(Date.now() + 48 * 60 * 60 * 1000),
+                user_agent: meta.user_agent?.slice(0, 300) ?? null,
+                ip_address: meta.ip_address ?? null
             }
         })
 
@@ -262,6 +273,7 @@ export class AuthService {
             },
             roles: roles.map(r => r.admin_role.name),
             permissions,
+            second_factor: secondFactor,
             tokens: {
                 access: access_token,
                 refresh: token
@@ -322,7 +334,10 @@ export class AuthService {
                 account_id,
                 account_type: existingToken.account_type,
                 token: tokenHash,
-                expires_at
+                expires_at,
+                // la session continue : on conserve l'appareil et l'adresse de la connexion d'origine
+                user_agent: existingToken.user_agent,
+                ip_address: existingToken.ip_address
             }
         })
 
@@ -358,6 +373,12 @@ export class AuthService {
 
         if (existingToken.revoked_at || existingToken.expires_at < new Date()) {
             throw new AppError("refresh token expiré ou révoqué", 401, "INVALID_REFRESH_TOKEN")
+        }
+
+        // un compte client suspendu ou désactivé ne peut plus prolonger sa session
+        if (account_type === "client") {
+            const account = await prisma.clientAccount.findUnique({ where: { id: account_id }, select: { status: true } })
+            if (!account || account.status !== "ACTIVE") throw new AppError("Compte suspendu ou désactivé", 401, "ACCOUNT_DISABLED")
         }
 
         // récupération des permissions
@@ -452,7 +473,7 @@ export class AuthService {
         }
     }
 
-    static async loginClient(email: string, password: string) {
+    static async loginClient(email: string, password: string, otp?: string, meta: SessionMeta = {}) {
 
         if (!email || !password)
             throw new AppError("identifiants de connexion requis", 400)
@@ -464,9 +485,11 @@ export class AuthService {
         if (!existing)
             throw new AppError("identifiants incorrects", 400)
 
-        if (existing.status === "INACTIVE") {
+        if (existing.status !== "ACTIVE") {
             throw new AppError(
-                "Compte bloqué. Vous n'êtes pas autorisé à accéder à ce compte.",
+                existing.status === "SUSPENDED"
+                    ? "Compte suspendu. Contactez le support LupétoPay."
+                    : "Compte bloqué. Vous n'êtes pas autorisé à accéder à ce compte.",
                 403
             );
         }
@@ -483,6 +506,13 @@ export class AuthService {
         if (!same_pswd)
             throw new AppError("identifiants incorrects", 400)
 
+        // Double authentification : sans code, aucune session n'est ouverte et le client
+        // est invité à renvoyer ses identifiants avec le code.
+        let secondFactor: "totp" | "recovery" | null = null
+        if (existing.totp_enabled) {
+            if (!otp) return { two_factor_required: true as const }
+            secondFactor = (await SecurityService.verifySecondFactor(existing, otp)).method
+        }
 
         const roles = await prisma.clientAccountRole?.findMany({
             where: { client_account_id: existing.id },
@@ -523,7 +553,9 @@ export class AuthService {
                 account_id: existing.id,
                 account_type: "client",
                 token: tokenHash,
-                expires_at: new Date(Date.now() + 48 * 60 * 60 * 1000)
+                expires_at: new Date(Date.now() + 48 * 60 * 60 * 1000),
+                user_agent: meta.user_agent?.slice(0, 300) ?? null,
+                ip_address: meta.ip_address ?? null
             }
         })
 
@@ -546,6 +578,7 @@ export class AuthService {
             roles: roleNames,
             permissions,
             workspace,
+            second_factor: secondFactor,
             tokens: {
                 access: access_token,
                 refresh: token
@@ -652,9 +685,11 @@ export class AuthService {
             }
         }
 
-        if (clientAccount.status === "INACTIVE") {
+        if (clientAccount.status !== "ACTIVE") {
             throw new AppError(
-                "Compte bloqué. Vous n'êtes pas autorisé à accéder à ce compte.",
+                clientAccount.status === "SUSPENDED"
+                    ? "Compte suspendu. Contactez le support LupétoPay."
+                    : "Compte bloqué. Vous n'êtes pas autorisé à accéder à ce compte.",
                 403
             );
         }
@@ -1006,7 +1041,85 @@ export class AuthService {
         }
     }
 
-    // récupérer les données de session de l'utilisateur courant 
+    /**
+     * Les informations d'identité (nom, prénom, téléphone) du propriétaire du workspace
+     * sont rattachées à son dossier KYC : elles sont verrouillées dès que le dossier est
+     * en cours d'examen ou validé. Les autres membres ne sont pas concernés par le KYC.
+     * Échec fermé : si le partner-service est injoignable, on refuse la modification.
+     */
+    static async getProfileLock(account_id: string): Promise<{ locked: boolean; reason?: string }> {
+        const workspace = await prisma.workspace.findUnique({
+            where: { owner_id: account_id },
+            select: { id: true }
+        })
+        if (!workspace) return { locked: false }
+
+        let kycStatus: string | undefined
+        try {
+            const response = await axios.get(
+                `${config.partner_service_url}/workspace/${workspace.id}/verify/status`
+            )
+            kycStatus = response.data?.data?.kyc_status
+        } catch (error: any) {
+            if (error.response?.status === 404) return { locked: false }
+            throw new AppError("Impossible de vérifier le statut KYC. Réessayez plus tard.", 503)
+        }
+
+        if (kycStatus === "IN_REVIEW" || kycStatus === "VALIDATED") {
+            return {
+                locked: true,
+                reason: "Votre dossier KYC est en cours d'examen ou validé : ces informations ne sont plus modifiables. Contactez le support LupétoPay."
+            }
+        }
+        return { locked: false }
+    }
+
+    static async updateClientProfile(
+        account_id: string,
+        dto: { firstname?: string; lastname?: string; telephone?: string }
+    ) {
+        const user = await prisma.clientAccount.findUnique({ where: { id: account_id } })
+        if (!user) throw new AppError("Compte introuvable", 404)
+
+        const data: { firstname?: string; lastname?: string; telephone?: string } = {}
+        const changes: Record<string, { before: string; after: string }> = {}
+
+        const track = (field: "firstname" | "lastname" | "telephone", value: string) => {
+            if (value === user[field]) return
+            data[field] = value
+            changes[field] = { before: user[field], after: value }
+        }
+
+        if (dto.firstname !== undefined) {
+            const value = String(dto.firstname).trim()
+            if (value.length < 2 || value.length > 50) throw new AppError("Le prénom doit contenir entre 2 et 50 caractères", 400)
+            track("firstname", value)
+        }
+        if (dto.lastname !== undefined) {
+            const value = String(dto.lastname).trim()
+            if (value.length < 2 || value.length > 50) throw new AppError("Le nom doit contenir entre 2 et 50 caractères", 400)
+            track("lastname", value)
+        }
+        if (dto.telephone !== undefined) {
+            const value = String(dto.telephone).trim()
+            if (!/^[0-9+\-\s()]{8,20}$/.test(value)) {
+                throw new AppError("Format de téléphone invalide (8-20 caractères, chiffres, +, -, espaces, parenthèses)", 400)
+            }
+            track("telephone", value)
+        }
+
+        const { password_hash: _hash, ...unchanged } = user
+        if (!Object.keys(data).length) return { profile: unchanged, changes, blocked: false }
+
+        const lock = await AuthService.getProfileLock(account_id)
+        if (lock.locked) return { profile: unchanged, changes, blocked: true, reason: lock.reason! }
+
+        const updated = await prisma.clientAccount.update({ where: { id: account_id }, data })
+        const { password_hash, ...safe } = updated
+        return { profile: safe, changes, blocked: false }
+    }
+
+    // récupérer les données de session de l'utilisateur courant
     static async getCurrentUser(account_id: string, account_type: 'admin' | 'client') {
         if (!account_id) throw new AppError("account_id manquant", 400)
         switch (account_type) {
@@ -1302,14 +1415,10 @@ export class AuthService {
             throw new AppError("Membre introuvable dans ce workspace", 404);
         }
 
-        // // Vérifier permissions de l'action
-        // if (currentUserId) {
-        //     const isOwner = workspace.owner_id === currentUserId;
-
-        //     if (!isOwner) {
-        //         throw new AppError("Seul le propriétaire peut retirer un membre", 403);
-        //     }
-        // }
+        // Seul le propriétaire retire un membre ; un membre peut se retirer lui-même.
+        if (currentUserId && workspace.owner_id !== currentUserId && currentUserId !== accountId) {
+            throw new AppError("Seul le propriétaire peut retirer un membre", 403);
+        }
 
         // Suppression
         return await prisma.workspaceMember.delete({

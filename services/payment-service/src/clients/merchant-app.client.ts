@@ -13,6 +13,7 @@ export interface MerchantApplication {
     country_code: string | null;
     webhook_url: string | null;
     callback_url: string | null;
+    white_list?: { ip_address: string }[];
 }
 
 /** Cache court : évite un appel à chaque paiement sans masquer longtemps une suspension. */

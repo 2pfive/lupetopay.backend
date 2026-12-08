@@ -1,5 +1,5 @@
 import axios from "axios";
-import { AppError, generateCode } from "@app/shared";
+import { AppError, generateCode, parseWhitelistEntry } from "@app/shared";
 import { validateCreateMerchantApp, validateUpdateMerchantApp, isValidUrl } from "./lib/helper";
 import { prisma } from "./lib/prisma.client";
 import { config } from "./config/config";
@@ -18,6 +18,7 @@ import {
 } from "./types";
 
 const MAX_REDIRECT_URLS = 5;
+const MAX_WHITELIST_ENTRIES = 50;
 
 export class MerchantApplicationService {
 
@@ -551,18 +552,24 @@ export class MerchantApplicationService {
     // =====================================================
 
     static async addWhitelistIP(id: string, dto: CreateIpWhitelistDTO, actor: AuditContext) {
-        if (!dto.ip_address) throw new AppError("ip_address requis", 400);
+        const ip_address = this.validateWhitelistEntry(dto.ip_address);
+        const label = this.validateWhitelistLabel(dto.label);
 
         await this.getApplicationById(id);
 
+        const count = await prisma.applicationIpWhitelists.count({ where: { app_id: id } });
+        if (count >= MAX_WHITELIST_ENTRIES) {
+            throw new AppError(`Limite de ${MAX_WHITELIST_ENTRIES} adresses atteinte : utilisez une plage CIDR`, 400);
+        }
+
         const duplicate = await prisma.applicationIpWhitelists.findFirst({
-            where: { app_id: id, ip_address: dto.ip_address }
+            where: { app_id: id, ip_address }
         });
         if (duplicate) throw new AppError("Cette IP est déjà dans la whitelist", 409);
 
         return prisma.$transaction(async (tx) => {
             const created = await tx.applicationIpWhitelists.create({
-                data: { app_id: id, ip_address: dto.ip_address, label: dto.label }
+                data: { app_id: id, ip_address, label }
             });
 
             await AuditLogService.log({
@@ -602,9 +609,12 @@ export class MerchantApplicationService {
     static async updateWhitelistIP(id: string, whitelistId: number, dto: UpdateIpWhitelistDTO, actor: AuditContext) {
         const existing = await this.getWhitelistEntry(id, whitelistId);
 
-        if (dto.ip_address && dto.ip_address !== existing.ip_address) {
+        const ip_address = dto.ip_address === undefined ? undefined : this.validateWhitelistEntry(dto.ip_address);
+        const label = dto.label === undefined ? undefined : this.validateWhitelistLabel(dto.label);
+
+        if (ip_address && ip_address !== existing.ip_address) {
             const duplicate = await prisma.applicationIpWhitelists.findFirst({
-                where: { app_id: id, ip_address: dto.ip_address, NOT: { id: whitelistId } }
+                where: { app_id: id, ip_address, NOT: { id: whitelistId } }
             });
             if (duplicate) throw new AppError("Cette IP est déjà dans la whitelist", 409);
         }
@@ -612,7 +622,7 @@ export class MerchantApplicationService {
         return prisma.$transaction(async (tx) => {
             const updated = await tx.applicationIpWhitelists.update({
                 where: { id: whitelistId },
-                data: { ip_address: dto.ip_address, label: dto.label }
+                data: { ip_address, label }
             });
 
             await AuditLogService.log({
@@ -637,6 +647,21 @@ export class MerchantApplicationService {
             where: { app_id: id },
             orderBy: { created_at: "desc" }
         });
+    }
+
+    private static validateWhitelistEntry(raw: unknown): string {
+        try {
+            return parseWhitelistEntry(String(raw ?? "")).value;
+        } catch (error: any) {
+            throw new AppError(error.message, 400);
+        }
+    }
+
+    private static validateWhitelistLabel(raw: unknown): string | undefined {
+        if (raw === undefined || raw === null) return undefined;
+        const label = String(raw).trim();
+        if (label.length > 50) throw new AppError("Le libellé ne doit pas dépasser 50 caractères", 400);
+        return label || undefined;
     }
 
     private static async getWhitelistEntry(appId: string, whitelistId: number) {

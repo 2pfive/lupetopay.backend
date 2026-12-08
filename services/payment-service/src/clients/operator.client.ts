@@ -62,7 +62,36 @@ function toClientError(error: unknown): OperatorClientError {
     );
 }
 
+export interface AdminOperator {
+    code: string;
+    name: string;
+    country_code: string;
+    dial_code: string;
+    currency: string;
+    msisdn_prefixes: string[];
+    enabled: boolean;
+    has_connector: boolean;
+    updated_at: string;
+    last_30_days: { total: number; successful: number; failed: number; pending: number };
+}
+
 export const OperatorClient = {
+    async listForAdmin(): Promise<AdminOperator[]> {
+        try {
+            return (await http.get("/operators/admin")).data.data;
+        } catch (error) {
+            throw toClientError(error);
+        }
+    },
+
+    async updateOperator(code: string, input: Record<string, unknown>): Promise<AdminOperator> {
+        try {
+            return (await http.patch(`/operators/${encodeURIComponent(code)}`, input)).data.data;
+        } catch (error) {
+            throw toClientError(error);
+        }
+    },
+
     async initiateCollection(input: InitiateCollectionInput): Promise<OperatorCollection> {
         try {
             const response = await http.post("/collections", input);
