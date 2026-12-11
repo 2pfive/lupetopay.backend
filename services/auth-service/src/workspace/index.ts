@@ -5,6 +5,7 @@ import { EventFactory, ROUTING_KEYS, SERVICES } from "@lupetopay/event-bus";
 import { config, eventBus } from "../config/config";
 import { hashPassword, logger, validateCreateUser } from "../lib/helper";
 import { AppError } from "@app/shared";
+import { MAX_OWNED_WORKSPACES } from "./current";
 import { generateCode } from "@app/shared";
 
 export class WorkspaceInvitaion {
@@ -120,12 +121,8 @@ export class WorkspaceInvitaion {
 
             if (!owner) throw new AppError("Compte client introuvable", 404);
 
-            const existingWorkspace = await tx.workspace.findFirst({
-                where: { owner_id: data.owner_id },
-            });
-
-            if (existingWorkspace) {
-                throw new AppError("User already owner of an existing workspace", 400);
+            if ((await tx.workspace.count({ where: { owner_id: data.owner_id } })) >= MAX_OWNED_WORKSPACES) {
+                throw new AppError(`Vous ne pouvez pas posséder plus de ${MAX_OWNED_WORKSPACES} workspaces`, 409);
             }
 
             if (uniqueEmails.includes(owner.email.toLowerCase().trim())) {
@@ -179,6 +176,9 @@ export class WorkspaceInvitaion {
 
                 invitations.push({ invitation, token, account });
             }
+
+            // le nouveau workspace devient le workspace actif de son propriétaire
+            await tx.clientAccount.update({ where: { id: data.owner_id }, data: { last_workspace_id: workspace.id } });
 
             return { workspace, invitations };
         });
@@ -483,7 +483,7 @@ export class WorkspaceInvitaion {
      * Acceptation d'une invitation.
      * - compte existant : le token (reçu par email) prouve la possession de l'adresse ;
      * - pas de compte : création du compte avec les informations fournies.
-     * Un compte n'évolue que dans un seul workspace (cf. resolveUserWorkspace).
+     * Un compte peut appartenir à plusieurs workspaces (cf. workspace/current.ts).
      */
     static async acceptInvitation(token: string, data: AcceptInvitationDTO) {
         const invitation = await WorkspaceInvitaion.findByToken(token);
@@ -492,7 +492,7 @@ export class WorkspaceInvitaion {
         const existing = await prisma.clientAccount.findUnique({
             where: { email: invitation.email },
             include: {
-                owned_workspace: { select: { id: true } },
+                owned_workspaces: { select: { id: true } },
                 workspaces: { select: { workspace_id: true } },
             },
         });
@@ -501,11 +501,8 @@ export class WorkspaceInvitaion {
             if (existing.workspaces.some((m) => m.workspace_id === invitation.workspace_id)) {
                 throw new AppError("Vous êtes déjà membre de ce workspace", 409);
             }
-            if (existing.owned_workspace || existing.workspaces.length > 0) {
-                throw new AppError(
-                    "Votre compte est déjà rattaché à un workspace. Un compte ne peut appartenir qu'à un seul workspace.",
-                    409,
-                );
+            if (existing.owned_workspaces.some((w) => w.id === invitation.workspace_id)) {
+                throw new AppError("Vous êtes le propriétaire de ce workspace", 409);
             }
         } else {
             const errors = validateCreateUser({
@@ -537,12 +534,7 @@ export class WorkspaceInvitaion {
                     },
                 });
 
-            // Les permissions proviennent des rôles du compte : on aligne le
-            // rôle du compte sur celui attribué par l'invitation.
-            await tx.clientAccountRole.deleteMany({ where: { client_account_id: account.id } });
-            await tx.clientAccountRole.create({
-                data: { client_account_id: account.id, client_role_id: invitation.role_id },
-            });
+            // les droits proviennent du rôle d'adhésion (workspace_members), propre à ce workspace
 
             await tx.workspaceMember.create({
                 data: {

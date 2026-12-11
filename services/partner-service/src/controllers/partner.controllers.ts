@@ -12,6 +12,18 @@ import { DocumentType } from "../generated/prisma/enums";
 import { json, text } from "node:stream/consumers";
 
 
+/**
+ * Workspace auquel se limite un appel. Un compte marchand n'agit que sur son workspace actif
+ * (celui de son jeton) ; l'administrateur peut préciser ?workspace_id=.
+ */
+function scopeOf(req: Request): string | undefined {
+    if (req.user?.account_type === "client") {
+        if (!req.user.workspace_id) throw new AppError("Aucun workspace actif", 403);
+        return req.user.workspace_id;
+    }
+    return typeof req.query.workspace_id === "string" ? req.query.workspace_id : undefined;
+}
+
 export class PartnerController {
 
     async createPartner(req: Request, res: Response) {
@@ -110,7 +122,7 @@ export class PartnerController {
         const { client_api_id } = req.params
         if (!client_api_id) throw new AppError('id client api requis', 400)
         try {
-            const result = await PartnerService.getMerchantOnboarding(client_api_id as string)
+            const result = await PartnerService.getMerchantOnboarding(client_api_id as string, scopeOf(req))
             res.status(200).json(createApiResponse({
                 success: true,
                 message: "opération réussie",
@@ -149,7 +161,7 @@ export class PartnerController {
             const { client_api_id } = req.params;
             if (!client_api_id) throw new AppError('id client api requis', 400)
 
-            const result = await PartnerService.getKycAttempts(client_api_id as string)
+            const result = await PartnerService.getKycAttempts(client_api_id as string, scopeOf(req))
 
             res.status(200).json(createApiResponse({
                 success: true,
@@ -165,6 +177,10 @@ export class PartnerController {
         try {
             const { account_id } = req.params;
             if (!account_id) throw new AppError("account_id requis", 400);
+            // seul le propriétaire du dossier dépose les pièces, dans son workspace actif
+            if (req.user?.account_type !== "client" || req.user.account_id !== account_id) {
+                throw new AppError("Vous n'êtes pas autorisé à effectuer cette opération", 403);
+            }
 
             /**
              * 1. Structure initiale FIXE basée sur DocumentType,
@@ -258,7 +274,7 @@ export class PartnerController {
 
             console.log("payload", payload);
 
-            const result = await PartnerService.submitKYC(account_id as string, payload);
+            const result = await PartnerService.submitKYC(account_id as string, payload, scopeOf(req));
             void notifyKyc(result.kyc.id, "Dossier KYC soumis", "Des pièces ont été envoyées pour vérification.");
 
             res.status(201).json(createApiResponse({
@@ -336,7 +352,7 @@ export class PartnerController {
             const { account_id } = req.params
             if (!account_id) throw new AppError("account_id requis", 400)
 
-            const result = await PartnerService.verifyEligibility(account_id as string)
+            const result = await PartnerService.verifyEligibility(account_id as string, scopeOf(req))
             res.status(200).json(createApiResponse({
                 success: true,
                 data: result,

@@ -84,7 +84,7 @@ export class ApiKeysService {
     }
 
     /** Un marchand n'agit que sur les clés des applications de son workspace. */
-    public async assertApplicationAccess(application_id: string, account_id: string) {
+    public async assertApplicationAccess(application_id: string, account_id: string, active_workspace_id?: string | null) {
         const application = await this.ensureApplicationExists(application_id)
 
         const workspace = await prisma.workspace.findUnique({
@@ -95,11 +95,15 @@ export class ApiKeysService {
         if (!workspace || (workspace.owner_id !== account_id && workspace.members.length === 0)) {
             throw new AppError("Vous n'êtes pas autorisé à effectuer cette opération", 403)
         }
+        // les droits du jeton sont ceux du workspace actif uniquement
+        if (active_workspace_id?.toLowerCase() !== String(application.workspace_id).toLowerCase()) {
+            throw new AppError("Cette ressource appartient à un autre de vos workspaces : sélectionnez-le d'abord", 403)
+        }
     }
 
-    public async assertApiKeyAccess(id: string, account_id: string) {
+    public async assertApiKeyAccess(id: string, account_id: string, active_workspace_id?: string | null) {
         const apiKey = await this.findApiKeyOrThrow(id)
-        await this.assertApplicationAccess(apiKey.application_id, account_id)
+        await this.assertApplicationAccess(apiKey.application_id, account_id, active_workspace_id)
     }
 
     private async findApiKeyOrThrow(id: string) {

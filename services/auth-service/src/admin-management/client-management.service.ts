@@ -40,7 +40,7 @@ export class ClientManagementService {
                 skip: (page - 1) * page_size,
                 take: page_size,
                 include: {
-                    owned_workspace: { select: { id: true, name: true, status: true } },
+                    owned_workspaces: { select: { id: true, name: true, status: true } },
                     workspaces: { include: { workspace: { select: { id: true, name: true, status: true } }, role: { select: { name: true } } } },
                     identities: { select: { provider: true } },
                 },
@@ -68,8 +68,8 @@ export class ClientManagementService {
                 created_at: row.created_at,
                 two_factor: row.totp_enabled,
                 providers: [...(row.password_hash ? ["password"] : []), ...row.identities.map((i) => i.provider)],
-                workspace: row.owned_workspace
-                    ? { ...row.owned_workspace, membership: "owner" as const, role: "super_admin" }
+                workspace: row.owned_workspaces[0]
+                    ? { ...row.owned_workspaces[0], membership: "owner" as const, role: "super_admin" }
                     : row.workspaces[0]
                         ? { ...row.workspaces[0].workspace, membership: "member" as const, role: row.workspaces[0].role?.name ?? null }
                         : null,
@@ -86,7 +86,7 @@ export class ClientManagementService {
         const account = await prisma.clientAccount.findUnique({
             where: { id },
             include: {
-                owned_workspace: { select: { id: true, name: true, code: true, status: true } },
+                owned_workspaces: { select: { id: true, name: true, code: true, status: true } },
                 workspaces: { include: { workspace: { select: { id: true, name: true, code: true, status: true } }, role: { select: { name: true } } } },
                 identities: { select: { provider: true, created_at: true } },
                 roles: { include: { client_role: { select: { name: true } } } },

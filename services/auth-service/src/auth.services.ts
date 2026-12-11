@@ -18,6 +18,8 @@ const googleClient = new OAuth2Client(config.google_client_id);
  */
 
 
+import { currentWorkspaceOf, listUserWorkspaces, MAX_OWNED_WORKSPACES, type UserWorkspace } from "./workspace/current";
+
 export class AuthService {
 
     static async getUserPermissions(
@@ -55,7 +57,8 @@ export class AuthService {
 
             return {
                 roles: roles.map(r => r.admin_role.name),
-                permissions: permissionsArrays.flat()
+                permissions: permissionsArrays.flat(),
+                workspace_id: null as string | null
             };
         }
 
@@ -63,7 +66,8 @@ export class AuthService {
         // CLIENT
         // =========================
 
-        const roles = await AuthService.getWorkspaceRoles(account_id);
+        const workspace = await AuthService.resolveUserWorkspace(account_id);
+        const roles = await AuthService.getWorkspaceRoles(account_id, workspace);
 
         const permissionsArrays = await Promise.all(
             roles.map(async (r) => {
@@ -88,7 +92,8 @@ export class AuthService {
 
         return {
             roles: roles.map(r => r.name),
-            permissions: permissionsArrays.flat()
+            permissions: permissionsArrays.flat(),
+            workspace_id: workspace?.id ?? null
         };
     }
 
@@ -97,8 +102,10 @@ export class AuthService {
      * de son adhésion (developer, le moins privilégié, s'il n'en a pas). Les rôles du compte
      * ne servent que tant qu'il n'a pas encore de workspace.
      */
-    static async getWorkspaceRoles(account_id: string): Promise<{ id: string; name: string }[]> {
-        const workspace = await AuthService.resolveUserWorkspace(account_id);
+    static async getWorkspaceRoles(
+        account_id: string,
+        workspace: { id: string; membership: "owner" | "member" } | null
+    ): Promise<{ id: string; name: string }[]> {
 
         if (!workspace) {
             const accountRoles = await prisma.clientAccountRole.findMany({
@@ -417,6 +424,7 @@ export class AuthService {
             account_id,
             roles: user_permissions.roles,
             permissions: user_permissions.permissions,
+            workspace_id: user_permissions.workspace_id,
             account_type: account_type
         })
 
@@ -561,6 +569,7 @@ export class AuthService {
             account_id: existing.id,
             roles: roleNames,
             permissions,
+            workspace_id: workspace?.id ?? null,
             account_type: "client"
         })
 
@@ -711,6 +720,7 @@ export class AuthService {
             account_id: clientAccount.id,
             roles: roleNames,
             permissions,
+            workspace_id: workspace?.id ?? null,
             account_type: "client"
         });
 
@@ -732,30 +742,36 @@ export class AuthService {
         }
     }
 
-    // Résout le workspace du compte : celui qu'il possède, sinon celui dont il est membre.
-    // Un compte client évolue dans un seul workspace à la fois (cf. getWorkspaceByOwnerId).
+    /**
+     * Workspace actif d'un compte : le dernier utilisé, sinon le premier accessible. Les droits,
+     * le jeton et le journal d'activité s'y rapportent. Cf. workspace/current.ts.
+     */
     static async resolveUserWorkspace(accountId: string) {
-        const owned = await prisma.workspace.findUnique({
-            where: { owner_id: accountId },
-            select: { id: true, name: true, code: true }
-        });
+        const current = await currentWorkspaceOf(accountId);
+        return current && { id: current.id, name: current.name, code: current.code, membership: current.membership };
+    }
 
-        if (owned) {
-            return { ...owned, membership: "owner" as const };
-        }
+    /** Jeton d'accès et droits du compte dans son workspace actif (après connexion, création ou changement). */
+    static async issueClientSession(accountId: string) {
+        const { roles, permissions, workspace_id } = await AuthService.getUserPermissions(accountId, "client")
+        const workspace = await AuthService.resolveUserWorkspace(accountId)
+        const access = await generateToken({ account_id: accountId, roles, permissions, workspace_id, account_type: "client" })
+        return { access, roles, permissions, workspace }
+    }
 
-        const membership = await prisma.workspaceMember.findFirst({
-            where: { account_id: accountId },
-            select: {
-                workspace: {
-                    select: { id: true, name: true, code: true }
-                }
-            }
-        });
+    static listWorkspaces(accountId: string): Promise<UserWorkspace[]> {
+        return listUserWorkspaces(accountId);
+    }
 
-        if (!membership) return null;
+    /** Change de workspace actif ; l'appelant doit ensuite réémettre le jeton d'accès. */
+    static async switchWorkspace(accountId: string, workspaceId: string) {
+        const workspaces = await listUserWorkspaces(accountId);
+        const target = workspaces.find((w) => w.id === workspaceId);
+        if (!target) throw new AppError("Vous n'êtes pas membre de ce workspace", 403);
+        if (target.status !== "ACTIVE") throw new AppError("Ce workspace est suspendu ou désactivé", 403);
 
-        return { ...membership.workspace, membership: "member" as const };
+        await prisma.clientAccount.update({ where: { id: accountId }, data: { last_workspace_id: workspaceId } });
+        return target;
     }
 
     static async updateAdminStatus(account_id: string, status: string) {
@@ -1018,27 +1034,25 @@ export class AuthService {
      * Échec fermé : si le partner-service est injoignable, on refuse la modification.
      */
     static async getProfileLock(account_id: string): Promise<{ locked: boolean; reason?: string }> {
-        const workspace = await prisma.workspace.findUnique({
-            where: { owner_id: account_id },
-            select: { id: true }
-        })
-        if (!workspace) return { locked: false }
+        const owned = await prisma.workspace.findMany({ where: { owner_id: account_id }, select: { id: true } })
 
-        let kycStatus: string | undefined
-        try {
-            const response = await axios.get(
-                `${config.partner_service_url}/workspace/${workspace.id}/verify/status`
-            )
-            kycStatus = response.data?.data?.kyc_status
-        } catch (error: any) {
-            if (error.response?.status === 404) return { locked: false }
-            throw new AppError("Impossible de vérifier le statut KYC. Réessayez plus tard.", 503)
-        }
+        for (const workspace of owned) {
+            let kycStatus: string | undefined
+            try {
+                const response = await axios.get(
+                    `${config.partner_service_url}/workspace/${workspace.id}/verify/status`
+                )
+                kycStatus = response.data?.data?.kyc_status
+            } catch (error: any) {
+                if (error.response?.status === 404) continue
+                throw new AppError("Impossible de vérifier le statut KYC. Réessayez plus tard.", 503)
+            }
 
-        if (kycStatus === "IN_REVIEW" || kycStatus === "VALIDATED") {
-            return {
-                locked: true,
-                reason: "Votre dossier KYC est en cours d'examen ou validé : ces informations ne sont plus modifiables. Contactez le support LupétoPay."
+            if (kycStatus === "IN_REVIEW" || kycStatus === "VALIDATED") {
+                return {
+                    locked: true,
+                    reason: "Votre dossier KYC est en cours d'examen ou validé : ces informations ne sont plus modifiables. Contactez le support LupétoPay."
+                }
             }
         }
         return { locked: false }
@@ -1155,17 +1169,13 @@ export class AuthService {
 
         if (!existing_client) throw new AppError("Compte client introuvable", 404)
 
-        const existing_workspace = await prisma.workspace.findFirst({
-            where: {
-                owner_id: workspace.onwer_id
-            }
-        })
-
-        if (existing_workspace) throw new AppError("User already owner of an existing workspace", 400)
+        const owned = await prisma.workspace.count({ where: { owner_id: workspace.onwer_id } })
+        if (owned >= MAX_OWNED_WORKSPACES) {
+            throw new AppError(`Vous ne pouvez pas posséder plus de ${MAX_OWNED_WORKSPACES} workspaces`, 409)
+        }
 
         const code = generateCode("WORK-", 8)
 
-        console.log("code workspace", code);
         const new_workspace = await prisma.workspace.create({
             data: {
                 owner_id: workspace.onwer_id,
@@ -1173,6 +1183,8 @@ export class AuthService {
                 code
             }
         })
+
+        await prisma.clientAccount.update({ where: { id: workspace.onwer_id }, data: { last_workspace_id: new_workspace.id } })
 
         return new_workspace
     }
@@ -1303,19 +1315,13 @@ export class AuthService {
     static async getWorkspaceByOwnerId(accountId: string) {
         if (!accountId) throw new AppError("accountId requis", 400);
 
-        const workspace = await prisma.workspace.findUnique({
-            where: { owner_id: accountId },
-            select: {
-                id: true,
-                name: true,
-                code: true,
-                owner_id: true
-            }
-        });
+        const owned = (await listUserWorkspaces(accountId)).filter((w) => w.membership === "owner");
+        const current = await currentWorkspaceOf(accountId);
+        const workspace = owned.find((w) => w.id === current?.id) ?? owned[0];
 
         if (!workspace) throw new AppError("Aucun workspace trouvé pour ce compte", 404);
 
-        return workspace;
+        return { id: workspace.id, name: workspace.name, code: workspace.code, owner_id: accountId };
     }
 
     static async getAllWorkspaces() {

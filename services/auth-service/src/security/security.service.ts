@@ -299,8 +299,6 @@ export class SecurityService {
                 where: { workspace_id_account_id: { workspace_id: workspaceId, account_id: targetId } },
                 data: { role_id: role.id },
             }),
-            prisma.clientAccountRole.deleteMany({ where: { client_account_id: targetId } }),
-            prisma.clientAccountRole.create({ data: { client_account_id: targetId, client_role_id: role.id } }),
             // le jeton d'accès embarque les permissions : on invalide les sessions pour qu'elles se rafraîchissent
             prisma.refreshToken.updateMany({
                 where: { account_id: targetId, account_type: "client", revoked_at: null },

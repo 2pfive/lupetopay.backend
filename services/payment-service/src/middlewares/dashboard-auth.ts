@@ -7,6 +7,8 @@ import { config } from "../config/config";
 export interface DashboardUser {
     account_id: string;
     account_type: string;
+    /** Workspace actif du jeton. */
+    workspace_id?: string | null;
 }
 
 declare global {
@@ -44,6 +46,10 @@ export async function requireWorkspaceMember(req: Request, _res: Response, next:
 
         const workspaceId = String(req.params.workspace_id ?? "");
         if (!/^[0-9a-f-]{36}$/i.test(workspaceId)) throw new AppError("workspace_id invalide", 400, "VALIDATION_ERROR");
+        // les droits du jeton sont ceux du workspace actif uniquement
+        if (user.workspace_id?.toLowerCase() !== workspaceId.toLowerCase()) {
+            throw new AppError("Cette ressource appartient à un autre de vos workspaces : sélectionnez-le d'abord", 403, "FORBIDDEN");
+        }
 
         const cacheKey = `${user.account_id}:${workspaceId}`;
         if ((accessCache.get(cacheKey) ?? 0) < Date.now()) {

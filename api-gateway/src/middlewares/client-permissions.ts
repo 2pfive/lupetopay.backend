@@ -45,12 +45,25 @@ const RULES: Rule[] = [
 /** Échange key/secret du serveur marchand : volontairement sans session. */
 const PUBLIC_API_KEY_ROUTES = route(`/auth/api-keys/(token|verify)`);
 
+/** Un id de workspace dans le chemin : /…/workspace/<id>/… ou /…/workspaces/<id>/… */
+const WORKSPACE_IN_PATH = /\/workspaces?\/([0-9a-f]{8}-[0-9a-f-]{27})(?:\/|$)/i;
+
 function check(req: Request, _res: Response, next: NextFunction) {
     const user = req.user as any;
     // les administrateurs et les appels inter-services ont leurs propres contrôles
     if (user?.account_type !== "client") return next();
 
     const path = req.originalUrl.split("?")[0];
+
+    // Les droits du jeton sont ceux du workspace actif : aucun accès aux autres workspaces
+    // du compte sans l'avoir sélectionné. Un jeton antérieur à cette règle est renouvelé (401).
+    const targeted = WORKSPACE_IN_PATH.exec(path)?.[1];
+    if (targeted) {
+        if (!("workspace_id" in user)) return next(new AppError("Session à renouveler", 401));
+        if (user.workspace_id?.toLowerCase() !== targeted.toLowerCase()) {
+            return next(new AppError("Cette ressource appartient à un autre de vos workspaces : sélectionnez-le d'abord", 403));
+        }
+    }
     const rule = RULES.find(([methods, pattern]) => methods.split("|").includes(req.method) && pattern.test(path));
     if (!rule) return next();
 

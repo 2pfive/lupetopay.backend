@@ -16,7 +16,8 @@ datasource db {
 model ProfilMerchant {
   id String @id @default(uuid())
 
-  client_api_id String @unique
+  /// Compte propriétaire du workspace. Un compte peut posséder plusieurs workspaces, donc plusieurs profils.
+  client_api_id String
 
   // Workspace proprietaire du dossier marchand (auth-service). Nullable le temps
   // du backfill des lignes existantes ; deviendra NOT NULL une fois celui-ci termine.
@@ -31,6 +32,8 @@ model ProfilMerchant {
   updated_at DateTime @updatedAt
 
   kyc_profile KYCProfile?
+
+  @@index([client_api_id])
 }
 
 //

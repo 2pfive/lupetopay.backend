@@ -406,16 +406,17 @@ export class PartnerService {
         });
     }
 
-    static async getMerchantOnboarding(clientApiId: string) {
+    static async getMerchantOnboarding(clientApiId: string, workspaceId?: string) {
 
         if (!clientApiId) {
             throw new AppError("clientApiId requis", 400);
         }
 
-        const merchant = await prisma.profilMerchant.findUnique({
+        const merchant = await prisma.profilMerchant.findFirst({
 
             where: {
-                client_api_id: clientApiId
+                client_api_id: clientApiId,
+                ...(workspaceId ? { workspace_id: workspaceId } : {})
             },
 
             include: {
@@ -500,13 +501,13 @@ export class PartnerService {
      * Historique complet des tentatives de soumission d'un client API
      * (KYCAttempt), du plus récent au plus ancien.
      */
-    static async getKycAttempts(clientApiId: string) {
+    static async getKycAttempts(clientApiId: string, workspaceId?: string) {
         if (!clientApiId) {
             throw new AppError("clientApiId requis", 400);
         }
 
-        const merchant = await prisma.profilMerchant.findUnique({
-            where: { client_api_id: clientApiId },
+        const merchant = await prisma.profilMerchant.findFirst({
+            where: { client_api_id: clientApiId, ...(workspaceId ? { workspace_id: workspaceId } : {}) },
             include: {
                 kyc_profile: {
                     include: {
@@ -533,15 +534,15 @@ export class PartnerService {
         };
     }
 
-    static async submitKYC(account_id: string, kyc_dto: KycSubmissionDto[]) {
+    static async submitKYC(account_id: string, kyc_dto: KycSubmissionDto[], workspaceId?: string) {
         if (!account_id) throw new AppError('account_id requis', 400)
         if (kyc_dto.length == 0) throw new AppError('none requirement kyc provided', 400)
 
         return prisma.$transaction(async (tx) => {
 
             // récupérer le KYC
-            const merchant = await tx.profilMerchant.findUnique({
-                where: { client_api_id: account_id }
+            const merchant = await tx.profilMerchant.findFirst({
+                where: { client_api_id: account_id, ...(workspaceId ? { workspace_id: workspaceId } : {}) }
             });
             if (!merchant) throw new AppError("Merchant introuvable", 404);
 
@@ -705,13 +706,13 @@ export class PartnerService {
         })
     }
 
-    static async verifyEligibility(account_id: string) {
+    static async verifyEligibility(account_id: string, workspaceId?: string) {
 
         if (!account_id)
             throw new AppError("account_id requis", 400);
 
-        const merchant = await prisma.profilMerchant.findUnique({
-            where: { client_api_id: account_id }
+        const merchant = await prisma.profilMerchant.findFirst({
+            where: { client_api_id: account_id, ...(workspaceId ? { workspace_id: workspaceId } : {}) }
         });
 
         return this.computeEligibility(merchant);

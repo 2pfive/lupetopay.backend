@@ -637,9 +637,48 @@ export class AuthControllers {
             const { name } = req.body
             const payload = { onwer_id: req.user.account_id, name } as CreateWorkspaceDTO
             const result = await AuthService.createWorkspace(payload)
-            res.status(201).json(createApiResponse(true, result, "workspace créé avec succès"))
+            // le propriétaire est super_admin du nouveau workspace : le jeton doit être réémis
+            const session = await AuthService.issueClientSession(req.user.account_id)
+            AuthControllers.setCookie(res, "ACCESS_TOKEN", session.access)
+            res.status(201).json(createApiResponse(true, { ...result, session: { roles: session.roles, permissions: session.permissions, workspace: session.workspace } }, "workspace créé avec succès"))
         } catch (error: any) {
             handleApiResponseError(error, res)
+        }
+    }
+
+    async listMyWorkspaces(req: Request, res: Response) {
+        try {
+            if (!req.user || req.user.account_type !== "client") throw new AppError("Non authentifié", 401);
+            const workspaces = await AuthService.listWorkspaces(req.user.account_id);
+            const current = await AuthService.resolveUserWorkspace(req.user.account_id);
+            res.status(200).json(createApiResponse(true, { current_id: current?.id ?? null, workspaces }, "Workspaces récupérés avec succès"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async switchWorkspace(req: Request, res: Response) {
+        try {
+            if (!req.user || req.user.account_type !== "client") throw new AppError("Non authentifié", 401);
+            const workspaceId = String(req.body?.workspace_id ?? "");
+            if (!/^[0-9a-f-]{36}$/i.test(workspaceId)) throw new AppError("workspace_id invalide", 400);
+
+            await AuthService.switchWorkspace(req.user.account_id, workspaceId);
+            const session = await AuthService.issueClientSession(req.user.account_id);
+            AuthControllers.setCookie(res, "ACCESS_TOKEN", session.access);
+
+            await recordSecurityEvent(req, {
+                action: SECURITY_ACTIONS.WORKSPACE_SWITCHED,
+                details: { workspace_id: workspaceId },
+            });
+
+            res.status(200).json(createApiResponse(
+                true,
+                { roles: session.roles, permissions: session.permissions, workspace: session.workspace },
+                "Workspace actif modifié",
+            ));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
         }
     }
 
@@ -656,8 +695,15 @@ export class AuthControllers {
                 owner_id: req.user.account_id,
             });
 
+            const session = await AuthService.issueClientSession(req.user.account_id);
+            AuthControllers.setCookie(res, "ACCESS_TOKEN", session.access);
+
             return res.status(201).json(
-                createApiResponse(true, result, "Workspace créé et invitations envoyées avec succès"),
+                createApiResponse(
+                    true,
+                    { ...result, session: { roles: session.roles, permissions: session.permissions, workspace: session.workspace } },
+                    "Workspace créé et invitations envoyées avec succès",
+                ),
             );
         } catch (error: any) {
             handleApiResponseError(error, res);
@@ -705,8 +751,12 @@ export class AuthControllers {
             const result = await AuthService.getWorkspaceById(workspace_id as string);
 
             // un marchand ne consulte que les workspaces dont il fait partie
-            const user = req.user as { account_id?: string; account_type?: string };
+            const user = req.user as { account_id?: string; account_type?: string; workspace_id?: string | null };
             if (user.account_type === "client") {
+                // les droits du jeton sont ceux du workspace actif uniquement
+                if (user.workspace_id?.toLowerCase() !== String(workspace_id).toLowerCase()) {
+                    throw new AppError("Cette ressource appartient à un autre de vos workspaces : sélectionnez-le d'abord", 403);
+                }
                 const workspace = result as any;
                 const isMember = workspace?.owner?.id === user.account_id || workspace?.owner_id === user.account_id
                     || (workspace?.members ?? []).some((m: any) => (m.account?.id ?? m.account_id) === user.account_id);
@@ -863,6 +913,9 @@ export class AuthControllers {
 
             // L'inviteur est toujours l'utilisateur connecté, jamais une valeur du body.
             const {email,workspace_id,role}=req.body
+            if (req.user.workspace_id?.toLowerCase() !== String(workspace_id).toLowerCase()) {
+                throw new AppError("Cette ressource appartient à un autre de vos workspaces : sélectionnez-le d'abord", 403);
+            }
             const payload={email,workspace_id,role,inviter_id:req.user.account_id}
             const result=await WorkspaceInvitaion.createInvitation(payload)
             await recordSecurityEvent(req, {

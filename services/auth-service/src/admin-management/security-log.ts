@@ -1,3 +1,4 @@
+import { currentWorkspaceOf } from "../workspace/current";
 import type { Request } from "express";
 import { prisma } from "../lib/prisma.client";
 import { logger } from "../lib/helper";
@@ -33,6 +34,7 @@ export const SECURITY_ACTIONS = {
     SESSION_REVOKED: "SESSION_REVOKED",
     CLIENT_STATUS_CHANGED: "CLIENT_STATUS_CHANGED",
     WORKSPACE_STATUS_CHANGED: "WORKSPACE_STATUS_CHANGED",
+    WORKSPACE_SWITCHED: "WORKSPACE_SWITCHED",
     CLIENT_PROFILE_UPDATED: "CLIENT_PROFILE_UPDATED",
     CLIENT_PROFILE_UPDATE_BLOCKED: "CLIENT_PROFILE_UPDATE_BLOCKED",
 } as const;
@@ -56,13 +58,10 @@ function clientIp(req: Request): string | null {
     return first || req.ip || null;
 }
 
-/** Workspace d'un compte marchand : celui qu'il possède, sinon celui dont il est membre. */
+/** Workspace actif d'un compte marchand (cf. workspace/current.ts). */
 async function workspaceOf(accountId: string | null | undefined): Promise<string | null> {
     if (!accountId || !/^[0-9a-f-]{36}$/i.test(accountId)) return null;
-    const owned = await prisma.workspace.findUnique({ where: { owner_id: accountId }, select: { id: true } });
-    if (owned) return owned.id;
-    const member = await prisma.workspaceMember.findFirst({ where: { account_id: accountId }, select: { workspace_id: true } });
-    return member?.workspace_id ?? null;
+    return (await currentWorkspaceOf(accountId))?.id ?? null;
 }
 
 /**
@@ -88,7 +87,9 @@ export async function recordSecurityEvent(req: Request, event: SecurityEvent) {
                 data: {
                     ...common,
                     account_id: accountId && /^[0-9a-f-]{36}$/i.test(accountId) ? accountId : null,
-                    workspace_id: fromContext && /^[0-9a-f-]{36}$/i.test(fromContext) ? fromContext : await workspaceOf(accountId),
+                    workspace_id: fromContext && /^[0-9a-f-]{36}$/i.test(fromContext)
+                        ? fromContext
+                        : (typeof req.user?.workspace_id === "string" ? req.user.workspace_id : await workspaceOf(accountId)),
                 },
             });
             return;

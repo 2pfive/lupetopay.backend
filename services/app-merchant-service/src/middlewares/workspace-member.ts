@@ -11,6 +11,8 @@ const accessCache = new Map<string, number>();
 interface Caller {
     account_id?: string;
     account_type?: string;
+    /** Workspace actif du jeton. */
+    workspace_id?: string | null;
 }
 
 /** Utilisateur transmis par le gateway ; undefined pour un appel direct entre services. */
@@ -30,6 +32,10 @@ export async function assertWorkspaceMember(req: Request, workspaceId: string) {
     if (!user) throw new AppError("Non authentifié", 401);
     if (!user.account_id || user.account_type !== "client") throw new AppError("Accès réservé aux comptes clients", 403);
     if (!/^[0-9a-f-]{36}$/i.test(workspaceId)) throw new AppError("workspace_id invalide", 400);
+    // les droits du jeton sont ceux du workspace actif uniquement
+    if (user.workspace_id?.toLowerCase() !== workspaceId.toLowerCase()) {
+        throw new AppError("Cette ressource appartient à un autre de vos workspaces : sélectionnez-le d'abord", 403);
+    }
 
     const cacheKey = `${user.account_id}:${workspaceId}`;
     if ((accessCache.get(cacheKey) ?? 0) >= Date.now()) return;

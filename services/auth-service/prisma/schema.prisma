@@ -146,7 +146,7 @@ model Workspace {
   id       String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name     String        @db.VarChar(50)
   code     String        @db.VarChar(20)
-  owner_id String        @unique @db.Uuid
+  owner_id String        @db.Uuid
   owner    ClientAccount @relation("WorkspaceOwner", fields: [owner_id], references: [id], onDelete: Cascade)
 
   /// SUSPENDED / DISABLED : l'API de paiement refuse les appels des applications du workspace.
@@ -156,6 +156,8 @@ model Workspace {
 
   members     WorkspaceMember[]
   invitations WorkspaceInvitation[]
+
+  @@index([owner_id])
 }
 
 model ClientAccount {
@@ -177,7 +179,9 @@ model ClientAccount {
   totp_last_step        Int?
   recovery_codes        ClientRecoveryCode[]
   roles                 ClientAccountRole[]
-  owned_workspace       Workspace?          @relation("WorkspaceOwner")
+  owned_workspaces      Workspace[]         @relation("WorkspaceOwner")
+  /// Dernier workspace utilisé : celui dans lequel le compte se reconnecte.
+  last_workspace_id     String?             @db.Uuid
 
   workspaces       WorkspaceMember[]
   identities       ExternalIdentity[]

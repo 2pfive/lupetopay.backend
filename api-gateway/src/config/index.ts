@@ -177,6 +177,12 @@ export const routeMiddlewares = [
             requireAuth
         ]
     },
+    {
+        path: "/api/v1/auth/client/workspaces",
+        middlewares: [
+            requireAuth
+        ]
+    },
     /**
     * 
     * RESET PSWD

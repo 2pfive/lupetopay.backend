@@ -24,6 +24,10 @@ export class ApiKeyController {
         return user?.account_type === "client" ? user.account_id ?? null : null
     }
 
+    private activeWorkspace(req: Request): string | null {
+        return (req.user as { workspace_id?: string | null } | undefined)?.workspace_id ?? null
+    }
+
     async createApiKeys(req: Request, res: Response) {
         try {
             const { application_id, environnement, credentials_name, expires_in_days } = req.body
@@ -31,7 +35,7 @@ export class ApiKeyController {
             const dto: CreateApiKeyDTO = { application_id, environnement, credentials_name, expires_in_days }
 
             const account_id = this.clientId(req)
-            if (account_id) await this.apiKeyService.assertApplicationAccess(application_id, account_id)
+            if (account_id) await this.apiKeyService.assertApplicationAccess(application_id, account_id, this.activeWorkspace(req))
 
             const result = await this.apiKeyService.createApiKey(dto)
 
@@ -78,7 +82,7 @@ export class ApiKeyController {
             const { id } = req.params
 
             const account_id = this.clientId(req)
-            if (account_id) await this.apiKeyService.assertApiKeyAccess(id as string, account_id)
+            if (account_id) await this.apiKeyService.assertApiKeyAccess(id as string, account_id, this.activeWorkspace(req))
 
             const result = await this.apiKeyService.revokeApiKey(id as string)
 
@@ -93,7 +97,7 @@ export class ApiKeyController {
             const { id } = req.params
 
             const account_id = this.clientId(req)
-            if (account_id) await this.apiKeyService.assertApiKeyAccess(id as string, account_id)
+            if (account_id) await this.apiKeyService.assertApiKeyAccess(id as string, account_id, this.activeWorkspace(req))
 
             const result = await this.apiKeyService.deleteApiKey(id as string)
 
@@ -128,7 +132,7 @@ export class ApiKeyController {
             const { application_id } = req.params
 
             const account_id = this.clientId(req)
-            if (account_id) await this.apiKeyService.assertApplicationAccess(application_id as string, account_id)
+            if (account_id) await this.apiKeyService.assertApplicationAccess(application_id as string, account_id, this.activeWorkspace(req))
 
             const result = await this.apiKeyService.findAPiKeysFromApp(application_id as string)
 
