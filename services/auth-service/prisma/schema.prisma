@@ -463,3 +463,45 @@ enum WorkspaceInvitationStatus {
   EXPIRED
   CANCELLED
 }
+
+// ======================================================
+// NOTIFICATIONS DANS L'INTERFACE
+// ======================================================
+
+model WorkspaceNotification {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspace_id String   @db.Uuid
+  /// PRODUCTION_REQUEST, APP_DELETION ou KYC
+  category     String
+  title        String
+  message      String
+  link         String?
+  created_at   DateTime @default(now())
+
+  recipients NotificationRecipient[]
+
+  @@index([workspace_id, created_at])
+  @@map("workspace_notifications")
+}
+
+model NotificationRecipient {
+  notification_id String    @db.Uuid
+  account_id      String    @db.Uuid
+  read_at         DateTime?
+
+  notification WorkspaceNotification @relation(fields: [notification_id], references: [id], onDelete: Cascade)
+
+  @@id([notification_id, account_id])
+  @@index([account_id])
+  @@map("notification_recipients")
+}
+
+/// Catégories partagées avec tous les membres (sinon : propriétaire et personnes concernées).
+model NotificationSetting {
+  workspace_id String  @db.Uuid
+  category     String
+  shared       Boolean
+
+  @@id([workspace_id, category])
+  @@map("notification_settings")
+}

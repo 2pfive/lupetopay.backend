@@ -5,6 +5,7 @@ import { config } from "./config/config";
 import { AuditLogService } from "./audit-log.service";
 import { status_app } from "./generated/prisma/enums";
 import { AuditContext } from "./types";
+import { notifyWorkspace } from "./lib/notify";
 
 const MIN_REASON_LENGTH = 10;
 const purposeOf = (id: string) => `app-deletion:${id}`;
@@ -66,7 +67,7 @@ export class ApplicationDeletionService {
         // les clés d'abord : en cas d'échec, l'application reste intacte
         await callAuth(`/internal/api-keys/app/${id}/revoke`, {});
 
-        return prisma.$transaction(async (tx) => {
+        const deleted = await prisma.$transaction(async (tx) => {
             const updated = await tx.merchantApplications.update({
                 where: { id },
                 data: { status: status_app.DISABLED },
@@ -83,5 +84,16 @@ export class ApplicationDeletionService {
             }, tx);
             return updated;
         });
+
+        await notifyWorkspace({
+            workspace_id: deleted.workspace_id,
+            category: "APP_DELETION",
+            title: "Application supprimée",
+            message: `L'application « ${deleted.name} » a été supprimée. Motif : ${checked.reason}`,
+            link: "/dashboard/notifications",
+            recipients: [actor.performed_by],
+        });
+
+        return deleted;
     }
 }

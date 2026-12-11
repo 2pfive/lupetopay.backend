@@ -12,6 +12,10 @@ router.param("code", guardApplication("code"));
 // Journal d'audit de tout le workspace (réservé aux membres)
 router.get("/workspaces/:workspace_id/audit-logs", requireWorkspaceMember, controller.getWorkspaceAuditLogs.bind(controller));
 
+// Demandes de mise en production (validation réservée au propriétaire, vérifiée par le service)
+router.get("/workspaces/:workspace_id/production-requests", requireWorkspaceMember, controller.listProductionRequests.bind(controller));
+router.post("/production-requests/:requestId/:decision(approve|reject)", controller.decideProductionRequest.bind(controller));
+
 // CRUD
 router.post("/create", controller.createApplication.bind(controller));
 router.get("/all", requireListScope, controller.listApplications.bind(controller));

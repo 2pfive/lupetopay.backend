@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { PartnerService } from "../services/partner.service";
 import { KycReviewService } from "../services/kyc-review.service";
+import { notifyKyc } from "../utils/notify";
 import { createApiResponse } from "../utils/apiResponse";
 import { CreateProfilMerchantDTO } from "../dto/create-profil-merchant.dto";
 import { CreateKYCProfileDTO } from "../dto/create-kyc-profile.dto";
@@ -85,6 +86,15 @@ export class PartnerController {
             const result = await PartnerService.finalizeMerchantRequest({
                 status, demande_id: demande_id as string, comment, admin_id: req.user.account_id
             })
+
+            const approved = result.status === "VALIDEE";
+            void notifyKyc(
+                result.kyc_id,
+                approved ? "Demande marchande validée" : "Demande marchande rejetée",
+                approved
+                    ? "Votre demande marchande est validée : vos applications peuvent passer en production."
+                    : `Votre demande marchande a été rejetée.${comment ? ` Motif : ${comment}` : ""}`,
+            );
 
             res.status(200).json(createApiResponse({
                 success: true,
@@ -249,6 +259,7 @@ export class PartnerController {
             console.log("payload", payload);
 
             const result = await PartnerService.submitKYC(account_id as string, payload);
+            void notifyKyc(result.kyc.id, "Dossier KYC soumis", "Des pièces ont été envoyées pour vérification.");
 
             res.status(201).json(createApiResponse({
                 success: true,
@@ -278,6 +289,12 @@ export class PartnerController {
                 admin_id: req.user.account_id
             });
 
+            void notifyKyc(
+                kyc_id as string,
+                "Une pièce de votre dossier KYC a été examinée",
+                `Consultez votre dossier pour voir le résultat.${reviewer_comment ? ` Commentaire : ${reviewer_comment}` : ""}`,
+            );
+
             res.status(200).json(createApiResponse({
                 success: true,
                 data: result,
@@ -301,6 +318,8 @@ export class PartnerController {
                 reason,
                 admin_id: req.user.account_id
             });
+
+            void notifyKyc(kyc_id as string, "Dossier KYC clôturé", `Votre dossier a été clôturé. Motif : ${reason}`);
 
             res.status(200).json(createApiResponse({
                 success: true,

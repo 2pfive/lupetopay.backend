@@ -3,6 +3,7 @@ import { createApiResponse, handleApiResponseError } from "@app/shared";
 import { config } from "./config/config";
 import { prisma } from "./lib/prisma.client";
 import { ActionOtpService } from "./security/action-otp";
+import { WorkspaceNotificationService } from "./notifications/notification.service";
 
 /** Routes réservées aux autres services (secret partagé). */
 const router = Router();
@@ -45,5 +46,7 @@ router.post("/internal/api-keys/app/:application_id/revoke", internal(async (req
     });
     return { revoked: count };
 }));
+
+router.post("/internal/notifications", internal(async (req) => WorkspaceNotificationService.publish(req.body ?? {})));
 
 export default router;

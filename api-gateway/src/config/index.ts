@@ -134,6 +134,14 @@ export const routeMiddlewares = [
         middlewares: [requireAuth]
     },
     {
+        path: "/api/v1/auth/client/notifications",
+        middlewares: [requireAuth]
+    },
+    {
+        path: "/api/v1/auth/client/notification-settings",
+        middlewares: [requireAuth]
+    },
+    {
         path: "/api/v1/auth/client/roles",
         middlewares: [requireAuth]
     },

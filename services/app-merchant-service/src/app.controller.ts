@@ -1,5 +1,6 @@
 import { callerOf } from "./middlewares/workspace-member";
 import { ApplicationDeletionService } from "./deletion.service";
+import { ProductionRequestService } from "./production-request.service";
 import { Request, Response } from "express";
 import { AppError, createApiResponse } from "@app/shared";
 import { handleApiResponseError } from "./lib/helper";
@@ -173,6 +174,32 @@ export class MerchantApplicationControllers {
         }
     }
 
+    async listProductionRequests(req: Request, res: Response) {
+        try {
+            const result = await ProductionRequestService.listPending(String(req.params.workspace_id));
+            res.status(200).json(createApiResponse(true, result, "Demandes de mise en production"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async decideProductionRequest(req: Request, res: Response) {
+        try {
+            const actor = buildAuditContext(req);
+            if (callerOf(req)?.account_type !== "client") throw new AppError("Vous n'êtes pas autorisé à effectuer cette opération", 403);
+            const result = await ProductionRequestService.decide(
+                String(req.params.requestId),
+                req.params.decision === "approve",
+                req.body?.comment,
+                actor,
+                req.headers["x-user-data"] as string,
+            );
+            res.status(200).json(createApiResponse(true, result, "Demande traitée"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
     // ================= ETAT DE L'APPLICATION =================
 
     async suspendApplication(req: Request, res: Response) {
@@ -227,6 +254,17 @@ export class MerchantApplicationControllers {
         try {
             const actor = buildAuditContext(req);
             const { id } = req.params;
+            // un membre qui n'est pas propriétaire dépose une demande au lieu de basculer
+            if (callerOf(req)?.account_type === "client") {
+                const application = await MerchantApplicationService.getApplicationById(id as string);
+                const header = req.headers["x-user-data"] as string;
+                if (!(await ProductionRequestService.isOwner(application.workspace_id, actor.performed_by, header))) {
+                    const request = await ProductionRequestService.create(id as string, actor);
+                    res.status(202).json(createApiResponse(true, { pending_approval: true, request }, "Demande envoyée au propriétaire du workspace"));
+                    return;
+                }
+            }
+
             const result = await MerchantApplicationService.switchToProduction(id as string, actor);
             res.status(200).json(createApiResponse(true, result, "Application basculée en PRODUCTION avec succès"));
         } catch (error: any) {

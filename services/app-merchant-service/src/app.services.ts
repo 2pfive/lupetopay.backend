@@ -398,6 +398,12 @@ export class MerchantApplicationService {
     // propriétaire de l'application (pas sur un client isolé). Ce service exécute
     // le changement une fois cette éligibilité confirmée et la config technique complète.
     static async switchToProduction(id: string, actor: AuditContext) {
+        const existing = await this.assertCanSwitchToProduction(id);
+        return this.switchEnvironment(id, environment_type.PRODUCTION, "APPLICATION_ENVIRONMENT_SWITCHED_PRODUCTION", existing, actor);
+    }
+
+    /** Conditions du passage en production ; renvoie l'application si elles sont réunies. */
+    static async assertCanSwitchToProduction(id: string) {
         const existing = await this.getApplicationById(id);
 
         if (existing.environment === environment_type.PRODUCTION) {
@@ -428,7 +434,7 @@ export class MerchantApplicationService {
             throw new AppError("Le workspace n'est pas encore éligible pour la production (KYC ou demande marchande non validés).", 409);
         }
 
-        return this.switchEnvironment(id, environment_type.PRODUCTION, "APPLICATION_ENVIRONMENT_SWITCHED_PRODUCTION", existing, actor);
+        return existing;
     }
 
     private static evaluateConfiguration(app: {
