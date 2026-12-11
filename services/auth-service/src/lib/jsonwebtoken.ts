@@ -11,7 +11,7 @@ import { AppError } from "@app/shared"
  * | Jeton                | Fonction               | Durée   | Format            | Stocké en base ?       |
  * |----------------------|------------------------|---------|-------------------|------------------------|
  * | Jeton d'accès        | generateToken          | 15 min  | JWT signé RS256   | non (stateless)        |
- * | Jeton de clé API     | generateApiKeyToken    | 1 h     | JWT signé RS256   | non (stateless)        |
+ * | Jeton de clé API     | generateApiKeyToken    | 15 min  | JWT signé RS256   | non (stateless)        |
  * | Jeton de rafraîchis. | generateRefreshToken   | 48 h    | 128 car. aléatoires | oui, **haché** (hashToken) |
  *
  * Les JWT sont signés avec une clé privée RSA ; le gateway et le payment-service les
@@ -66,7 +66,7 @@ export const generateApiKeyToken = async (payload: any) => {
         passphrase: config.api_key_jwt_passphrase
     })
 
-    const token = jwt.sign({ payload }, privateKey, { algorithm: 'RS256', expiresIn: '1h' })
+    const token = jwt.sign({ payload }, privateKey, { algorithm: 'RS256', expiresIn: '15m' })
 
     return token
 }

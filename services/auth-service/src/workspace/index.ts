@@ -234,6 +234,8 @@ export class WorkspaceInvitaion {
         if (!data.email) throw new AppError("email de reception requis", 400)
         if (!data.workspace_id) throw new AppError("worspace_id requis", 400)
         if(!data.role)  throw new AppError("role requis", 400)
+        // super_admin est réservé au propriétaire : il ne s'attribue pas par invitation
+        if (!["admin", "developer"].includes(data.role)) throw new AppError("Rôle non attribuable", 400)
         const workspace = await prisma.workspace.findUnique({
             where: {
                 id: data.workspace_id

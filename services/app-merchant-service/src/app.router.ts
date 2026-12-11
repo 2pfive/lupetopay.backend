@@ -1,20 +1,27 @@
 import { Router } from "express";
 import { MerchantApplicationControllers } from "./app.controller";
-import { requireWorkspaceMember } from "./middlewares/workspace-member";
+import { guardApplication, requireListScope, requireWorkspaceMember } from "./middlewares/workspace-member";
 
 const router = Router();
 const controller = new MerchantApplicationControllers();
+
+// toute route visant une application vérifie qu'elle appartient au workspace de l'appelant
+router.param("id", guardApplication("id"));
+router.param("code", guardApplication("code"));
 
 // Journal d'audit de tout le workspace (réservé aux membres)
 router.get("/workspaces/:workspace_id/audit-logs", requireWorkspaceMember, controller.getWorkspaceAuditLogs.bind(controller));
 
 // CRUD
 router.post("/create", controller.createApplication.bind(controller));
-router.get("/all", controller.listApplications.bind(controller));
+router.get("/all", requireListScope, controller.listApplications.bind(controller));
 router.get("/code/:code", controller.getApplicationByCode.bind(controller));
 router.get("/:id", controller.getApplicationById.bind(controller));
 router.patch("/:id", controller.updateApplication.bind(controller));
 router.delete("/:id", controller.deleteApplication.bind(controller));
+// Suppression par un marchand : motif + nom de l'application, puis code reçu par e-mail
+router.post("/:id/deletion/otp", controller.requestDeletionCode.bind(controller));
+router.post("/:id/deletion/confirm", controller.confirmDeletion.bind(controller));
 // Suppression definitive (annulation de creation) : efface la ligne et ses dependances
 router.delete("/:id/purge", controller.purgeApplication.bind(controller));
 

@@ -63,15 +63,12 @@ export class AuthService {
         // CLIENT
         // =========================
 
-        const roles = await prisma.clientAccountRole.findMany({
-            where: { client_account_id: account_id },
-            include: { client_role: true }
-        });
+        const roles = await AuthService.getWorkspaceRoles(account_id);
 
         const permissionsArrays = await Promise.all(
             roles.map(async (r) => {
                 const res = await prisma.clientRolePermission.findMany({
-                    where: { client_role_id: r.client_role_id },
+                    where: { client_role_id: r.id },
                     select: {
                         client_permission: {
                             select: {
@@ -90,9 +87,38 @@ export class AuthService {
         );
 
         return {
-            roles: roles.map(r => r.client_role.name),
+            roles: roles.map(r => r.name),
             permissions: permissionsArrays.flat()
         };
+    }
+
+    /**
+     * Rôle d'un client dans son workspace courant : propriétaire = super_admin, membre = rôle
+     * de son adhésion (developer, le moins privilégié, s'il n'en a pas). Les rôles du compte
+     * ne servent que tant qu'il n'a pas encore de workspace.
+     */
+    static async getWorkspaceRoles(account_id: string): Promise<{ id: string; name: string }[]> {
+        const workspace = await AuthService.resolveUserWorkspace(account_id);
+
+        if (!workspace) {
+            const accountRoles = await prisma.clientAccountRole.findMany({
+                where: { client_account_id: account_id },
+                include: { client_role: true }
+            });
+            return accountRoles.map(r => r.client_role);
+        }
+
+        if (workspace.membership === "member") {
+            const member = await prisma.workspaceMember.findUnique({
+                where: { workspace_id_account_id: { workspace_id: workspace.id, account_id } },
+                include: { role: true }
+            });
+            if (member?.role) return [member.role];
+        }
+
+        const name = workspace.membership === "owner" ? "super_admin" : "developer";
+        const role = await prisma.clientRole.findUnique({ where: { name } });
+        return role ? [role] : [];
     }
 
     static async createAdmin(admin: CreateUserDTO) {
@@ -514,35 +540,7 @@ export class AuthService {
             secondFactor = (await SecurityService.verifySecondFactor(existing, otp)).method
         }
 
-        const roles = await prisma.clientAccountRole?.findMany({
-            where: { client_account_id: existing.id },
-            include: { client_role: true }
-        }) ?? []
-
-        const roleNames = roles.map(r => r.client_role.name)
-
-        const permissionsArrays = await Promise.all(
-            roles.map(async (r) => {
-                const res = await prisma.clientRolePermission.findMany({
-                    where: { client_role_id: r.client_role_id },
-                    select: {
-                        client_permission: {
-                            select: {
-                                code: true,
-                                description: true
-                            }
-                        }
-                    }
-                })
-
-                return res.map(p => ({
-                    code: p.client_permission.code,
-                    description: p.client_permission.description
-                }))
-            })
-        )
-
-        const permissions = permissionsArrays.flat()
+        const { roles: roleNames, permissions } = await AuthService.getUserPermissions(existing.id, "client")
 
         const workspace = await AuthService.resolveUserWorkspace(existing.id)
 
@@ -694,35 +692,7 @@ export class AuthService {
             );
         }
 
-        const roles = await prisma.clientAccountRole.findMany({
-            where: { client_account_id: clientAccount.id },
-            include: { client_role: true }
-        });
-
-        const roleNames = roles.map(r => r.client_role.name);
-
-        const permissionsArrays = await Promise.all(
-            roles.map(async (r) => {
-                const res = await prisma.clientRolePermission.findMany({
-                    where: { client_role_id: r.client_role_id },
-                    select: {
-                        client_permission: {
-                            select: {
-                                code: true,
-                                description: true
-                            }
-                        }
-                    }
-                });
-
-                return res.map(p => ({
-                    code: p.client_permission.code,
-                    description: p.client_permission.description
-                }));
-            })
-        );
-
-        const permissions = permissionsArrays.flat();
+        const { roles: roleNames, permissions } = await AuthService.getUserPermissions(clientAccount.id, "client");
 
         const workspace = await AuthService.resolveUserWorkspace(clientAccount.id)
 
@@ -1141,12 +1111,7 @@ export class AuthService {
                 if (!user) throw new AppError("Compte introuvable", 404)
                 const { password_hash, ...safe } = user
 
-                const roles = await prisma.clientAccountRole?.findMany({
-                    where: { client_account_id: safe.id },
-                    include: { client_role: true }
-                }) ?? []
-
-                const roleNames = roles.map(r => r.client_role.name)
+                const { roles: roleNames, permissions } = await AuthService.getUserPermissions(safe.id, "client")
                 const workspace = await AuthService.resolveUserWorkspace(safe.id)
 
                 return {
@@ -1154,6 +1119,7 @@ export class AuthService {
                     // qui ne peut donc pas changer de mot de passe.
                     user: { ...safe, account_type: "client", has_password: Boolean(password_hash) },
                     roles: roleNames,
+                    permissions,
                     workspace
                 }
             }

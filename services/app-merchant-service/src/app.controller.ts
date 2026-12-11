@@ -1,3 +1,5 @@
+import { callerOf } from "./middlewares/workspace-member";
+import { ApplicationDeletionService } from "./deletion.service";
 import { Request, Response } from "express";
 import { AppError, createApiResponse } from "@app/shared";
 import { handleApiResponseError } from "./lib/helper";
@@ -30,7 +32,11 @@ export class MerchantApplicationControllers {
             const { id } = req.params;
             if (!id) throw new AppError("ID de l'application requis", 400);
 
-            const result = await MerchantApplicationService.purgeApplication(id as string, actor);
+            // un marchand ne purge que sa propre création récente (annulation) ; sinon,
+            // la suppression passe par le processus avec code de confirmation
+            const onlyOwnDraft = callerOf(req)?.account_type === "client";
+
+            const result = await MerchantApplicationService.purgeApplication(id as string, actor, onlyOwnDraft);
             res.status(200).json(createApiResponse(true, result, "Application supprimee definitivement"));
         } catch (error: any) {
             handleApiResponseError(error, res);
@@ -135,7 +141,32 @@ export class MerchantApplicationControllers {
         try {
             const actor = buildAuditContext(req);
             const { id } = req.params;
+            if (callerOf(req)?.account_type === "client") {
+                throw new AppError("La suppression exige un motif et un code de confirmation", 409);
+            }
             const result = await MerchantApplicationService.deleteApplication(id as string, actor);
+            res.status(200).json(createApiResponse(true, result, "Application supprimée avec succès"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async requestDeletionCode(req: Request, res: Response) {
+        try {
+            const actor = buildAuditContext(req);
+            const { reason, confirm_name } = req.body ?? {};
+            const result = await ApplicationDeletionService.requestCode(String(req.params.id), actor.performed_by, reason, confirm_name);
+            res.status(200).json(createApiResponse(true, result, "Code de confirmation envoyé par e-mail"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async confirmDeletion(req: Request, res: Response) {
+        try {
+            const actor = buildAuditContext(req);
+            const { reason, confirm_name, code } = req.body ?? {};
+            const result = await ApplicationDeletionService.confirm(String(req.params.id), actor, reason, confirm_name, code);
             res.status(200).json(createApiResponse(true, result, "Application supprimée avec succès"));
         } catch (error: any) {
             handleApiResponseError(error, res);

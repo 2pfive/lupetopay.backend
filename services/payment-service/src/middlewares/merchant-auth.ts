@@ -52,6 +52,27 @@ async function workspaceStatus(workspaceId: string): Promise<string | null> {
     }
 }
 
+/** État des clés API (auth-service), mis en cache quelques secondes. */
+const API_KEY_TTL_MS = 15_000;
+const apiKeyCache = new Map<string, { active: boolean; expires_at: number }>();
+
+async function isApiKeyActive(apiKeyId: string): Promise<boolean> {
+    const cached = apiKeyCache.get(apiKeyId);
+    if (cached && cached.expires_at > Date.now()) return cached.active;
+    try {
+        const response = await axios.get(`${config.auth_service_url}/internal/api-keys/${apiKeyId}/status`, {
+            timeout: 5_000,
+            headers: { "x-service-secret": config.internal_service_secret },
+        });
+        const active = response.data?.data?.active === true;
+        apiKeyCache.set(apiKeyId, { active, expires_at: Date.now() + API_KEY_TTL_MS });
+        return active;
+    } catch {
+        // auth-service injoignable : dernière valeur connue, sinon le jeton (15 min au plus) est accepté.
+        return cached?.active ?? true;
+    }
+}
+
 /** IP du client : posée par le gateway (jamais prise dans un en-tête fourni par l'appelant). */
 function clientIpOf(req: Request): string {
     const header = req.headers["x-client-ip"];
@@ -81,6 +102,10 @@ export async function requireMerchant(req: Request, _res: Response, next: NextFu
         const { api_key_id, application_id, environment } = decoded.payload ?? {};
         if (!api_key_id || !application_id || (environment !== "SANDBOX" && environment !== "PRODUCTION")) {
             throw new AppError("Token de clé API invalide", 401, "UNAUTHORIZED");
+        }
+
+        if (!(await isApiKeyActive(api_key_id))) {
+            throw new AppError("Clé API révoquée ou expirée", 401, "API_KEY_REVOKED");
         }
 
         const application = await MerchantAppClient.getApplication(application_id);

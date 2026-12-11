@@ -26,6 +26,15 @@ export interface InvitationEmailPayload {
     workspace_id?: string;
 }
 
+export interface OtpEmailPayload {
+    template: "otp-code";
+    recipient: string;
+    recipient_name?: string;
+    subject?: string;
+    code: string;
+    action: string;
+}
+
 const INVITATION_EMAIL_TEMPLATE = `
 <html>
     <body style="margin:0;padding:0;background-color:#f4f5f7;font-family:Arial,Helvetica,sans-serif;">
@@ -79,6 +88,23 @@ const INVITATION_EMAIL_TEMPLATE = `
 </html>
 `;
 
+const OTP_EMAIL_TEMPLATE = `
+<html>
+    <body style="margin:0;padding:32px 16px;background-color:#f4f5f7;font-family:Arial,Helvetica,sans-serif;">
+        <div style="max-width:560px;margin:0 auto;background-color:#ffffff;border-radius:12px;border:1px solid #e4e7ec;padding:32px;color:#475467;font-size:15px;line-height:1.6;">
+            <h2 style="margin:0 0 16px;color:#101828;font-size:18px;">Code de vérification</h2>
+            <p>Bonjour {{recipient_name}},</p>
+            <p>Saisissez ce code pour {{action}} :</p>
+            <p style="font-size:28px;font-weight:bold;letter-spacing:8px;color:#101828;">{{code}}</p>
+            <p>Il expire dans 10 minutes. Si vous n'êtes pas à l'origine de cette demande, changez votre mot de passe.</p>
+        </div>
+    </body>
+</html>
+`;
+
+const escapeHtml = (value: string) =>
+    value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
 export class NotificationConsumer {
     private readonly emailService = new EmailService();
     private readonly notificationService = new NotificationService();
@@ -92,6 +118,39 @@ export class NotificationConsumer {
         );
     }
 
+    private async sendOtpEmail(payload: OtpEmailPayload): Promise<void> {
+        const subject = payload.subject || "Votre code de vérification";
+        const render = (code: string) =>
+            this.templateEngine.render(OTP_EMAIL_TEMPLATE, {
+                recipient_name: escapeHtml(payload.recipient_name || payload.recipient),
+                action: escapeHtml(payload.action),
+                code,
+            });
+
+        // le code n'est jamais conservé en base
+        const notification = await this.notificationService.create({
+            recipient: payload.recipient,
+            recipientName: payload.recipient_name,
+            subject,
+            content: render("******"),
+            channel: NotificationChannel.EMAIL,
+            metadata: { template: "otp-code" },
+        });
+
+        try {
+            await this.emailService.send(payload.recipient, subject, render(payload.code));
+            await this.notificationService.updateStatus(notification.id, { status: "SENT", provider: "smtp" });
+        } catch (error) {
+            await this.notificationService.updateStatus(notification.id, {
+                status: "FAILED",
+                provider: "smtp",
+                message: error instanceof Error ? error.message : String(error),
+            });
+            logger.error(error, "Échec de l'envoi du code de vérification");
+            throw error;
+        }
+    }
+
     private async handleEmail(
         event: Event<InvitationEmailPayload>,
     ): Promise<void> {
@@ -100,6 +159,11 @@ export class NotificationConsumer {
         }
 
         const payload = event.payload;
+
+        if (payload?.template === "otp-code") {
+            await this.sendOtpEmail(payload as unknown as OtpEmailPayload);
+            return;
+        }
 
         if (!payload?.recipient || !payload?.accept_url) {
             throw new Error(

@@ -704,6 +704,15 @@ export class AuthControllers {
 
             const result = await AuthService.getWorkspaceById(workspace_id as string);
 
+            // un marchand ne consulte que les workspaces dont il fait partie
+            const user = req.user as { account_id?: string; account_type?: string };
+            if (user.account_type === "client") {
+                const workspace = result as any;
+                const isMember = workspace?.owner?.id === user.account_id || workspace?.owner_id === user.account_id
+                    || (workspace?.members ?? []).some((m: any) => (m.account?.id ?? m.account_id) === user.account_id);
+                if (!isMember) throw new AppError("Vous n'êtes pas membre de ce workspace", 403);
+            }
+
             res.status(200).json(
                 createApiResponse(true, result, "Workspace récupéré avec succès")
             );

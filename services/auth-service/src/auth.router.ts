@@ -3,6 +3,7 @@ import { AuthControllers } from "./auth.controller";
 import { apiKeyController } from "./api-keys/controller";
 import adminManagementRouter from "./admin-management/admin-management.router";
 import securityRouter from "./security/security.router";
+import internalRouter from "./internal.router";
 
 const router = Router()
 const controller = new AuthControllers()
@@ -70,5 +71,6 @@ router.post('/client/invitations/:token/decline', controller.declineInvitation)
 // Console d'administration : comptes admin, rôles, permissions, journal de sécurité
 router.use(adminManagementRouter)
 router.use(securityRouter)
+router.use(internalRouter)
 
 export default router

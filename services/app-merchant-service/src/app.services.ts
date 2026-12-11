@@ -240,12 +240,19 @@ export class MerchantApplicationService {
      *
      * Utilisee lorsqu'une creation d'application est annulee.
      */
-    static async purgeApplication(id: string, actor: AuditContext) {
+    static async purgeApplication(id: string, actor: AuditContext, onlyOwnDraft = false) {
         const existing = await prisma.merchantApplications.findUnique({
             where: { id }
         });
 
         if (!existing) throw new AppError("Application introuvable", 404);
+
+        if (onlyOwnDraft) {
+            const isRecent = Date.now() - (existing.created_at?.getTime() ?? 0) < 60 * 60 * 1000;
+            if (existing.created_by !== actor.performed_by || !isRecent || existing.environment !== environment_type.SANDBOX) {
+                throw new AppError("Vous n'êtes pas autorisé à effectuer cette opération", 403);
+            }
+        }
 
         try {
             await axios.delete(`${config.auth_service_url}/api-keys/app/${id}`, {
@@ -312,6 +319,10 @@ export class MerchantApplicationService {
 
         if (existing.status === status_app.DISABLED) {
             throw new AppError("Application déjà désactivée", 409);
+        }
+        // la désactivation est définitive : en production elle passe par le processus de suppression
+        if (existing.environment === environment_type.PRODUCTION) {
+            throw new AppError("Une application en production ne peut pas être désactivée directement : utilisez la suppression", 409);
         }
 
         return this.changeStatus(id, status_app.DISABLED, "APPLICATION_DISABLED", existing, actor);
@@ -421,16 +432,11 @@ export class MerchantApplicationService {
     }
 
     private static evaluateConfiguration(app: {
-        webhook_url: string | null;
-        callback_url: string | null;
-        redirect_ursl: { url: string }[];
         white_list: { ip_address: string }[];
     }): ApplicationConfigurationStatus {
         const errors: string[] = [];
 
-        if (!app.webhook_url) errors.push("Webhook URL manquante");
-        if (!app.callback_url) errors.push("Callback URL manquante");
-        if (app.redirect_ursl.length === 0) errors.push("Aucune Redirect URL");
+        // Webhook, callback et redirect URLs sont optionnelles : elles ne bloquent pas la production.
         if (app.white_list.length === 0) errors.push("Aucune IP whitelist");
 
         return { ready: errors.length === 0, errors };

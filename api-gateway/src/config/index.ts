@@ -9,6 +9,7 @@ import {
     requireRefreshToken,
     requireRoles
 } from "../middlewares/auth.middlewares";
+import { enforceClientPermissions } from "../middlewares/client-permissions";
 
 const PUBLIC_KEY = fs.readFileSync(
     path.join(
@@ -168,29 +169,6 @@ export const routeMiddlewares = [
             requireAuth
         ]
     },
-    {
-        path: "/api/v1/auth/client/workspace/:workspace_id",
-        middlewares: [
-            requireAuth,
-            requirePermissions("workspace:read_one", "workspace_member:read")
-        ]
-    },
-    {
-        path: "/api/v1/auth/client/workspace/member",
-        middlewares: [
-            requireAuth,
-            requirePermissions("workspace:read_one", "workspace_member:add")
-        ]
-    }
-    ,
-    {
-        path: "/api/v1/auth/client/workspace/:workspace_id/member/account_id",
-        middlewares: [
-            requireAuth,
-            requirePermissions("workspace:read_one", "workspace_member:delete")
-        ]
-    },
-
     /**
     * 
     * RESET PSWD
@@ -285,5 +263,14 @@ export const routeMiddlewares = [
             requireAuth,
             requireRoles("super_admin")
         ]
+    },
+
+    /**
+     * Permissions des comptes marchands (cf. client-permissions.ts). En dernier :
+     * les règles requireAuth ci-dessus ont déjà renseigné req.user.
+     */
+    {
+        path: "/api/v1",
+        middlewares: [enforceClientPermissions]
     }
 ];

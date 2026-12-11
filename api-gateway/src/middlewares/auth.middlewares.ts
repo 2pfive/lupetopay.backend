@@ -31,7 +31,7 @@ export function requireRoles(...allowedRoles: string[]) {
             if (!hasRole) {
 
                 throw new AppError(
-                    "Accès refusé",
+                    "Vous n'êtes pas autorisé à effectuer cette opération",
                     403
                 );
             }
@@ -59,11 +59,6 @@ export function requirePermissions(
 
             const user = req.user;
 
-            console.log(
-                "req user permissions middleware",
-                req.user
-            );
-
             if (!user) {
 
                 throw new AppError(
@@ -80,7 +75,7 @@ export function requirePermissions(
             if (!hasPermission) {
 
                 throw new AppError(
-                    "Permission refusée",
+                    "Vous n'êtes pas autorisé à effectuer cette opération",
                     403
                 );
             }

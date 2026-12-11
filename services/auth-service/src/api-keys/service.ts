@@ -83,6 +83,25 @@ export class ApiKeysService {
         }
     }
 
+    /** Un marchand n'agit que sur les clés des applications de son workspace. */
+    public async assertApplicationAccess(application_id: string, account_id: string) {
+        const application = await this.ensureApplicationExists(application_id)
+
+        const workspace = await prisma.workspace.findUnique({
+            where: { id: application.workspace_id },
+            select: { owner_id: true, members: { where: { account_id }, select: { account_id: true } } }
+        })
+
+        if (!workspace || (workspace.owner_id !== account_id && workspace.members.length === 0)) {
+            throw new AppError("Vous n'êtes pas autorisé à effectuer cette opération", 403)
+        }
+    }
+
+    public async assertApiKeyAccess(id: string, account_id: string) {
+        const apiKey = await this.findApiKeyOrThrow(id)
+        await this.assertApplicationAccess(apiKey.application_id, account_id)
+    }
+
     private async findApiKeyOrThrow(id: string) {
         if (!id) throw new AppError('id requis', 400)
 
@@ -113,18 +132,31 @@ export class ApiKeysService {
         const expires_at = this.computeExpiryDate(expires_in_days)
 
         let created
+        let revoked_keys = 0
         try {
-            created = await prisma.apiKey.create({
-                data: {
-                    application_id,
-                    key: public_key,
-                    secret_hash: hash,
-                    status: API_KEY_STATUS.ACTIVE,
-                    environment,
-                    prefix,
-                    credential_name: credentials_name,
-                    expires_at
+            // Une seule clé de production active par application : la nouvelle révoque les
+            // précédentes dans la même transaction.
+            created = await prisma.$transaction(async (tx) => {
+                if (environment === environment_type.PRODUCTION) {
+                    const { count } = await tx.apiKey.updateMany({
+                        where: { application_id, environment, status: API_KEY_STATUS.ACTIVE },
+                        data: { status: API_KEY_STATUS.REVOKED, revoked_at: new Date() }
+                    })
+                    revoked_keys = count
                 }
+
+                return tx.apiKey.create({
+                    data: {
+                        application_id,
+                        key: public_key,
+                        secret_hash: hash,
+                        status: API_KEY_STATUS.ACTIVE,
+                        environment,
+                        prefix,
+                        credential_name: credentials_name,
+                        expires_at
+                    }
+                })
             })
         } catch (error: any) {
             if (error.code === "P2002") {
@@ -148,6 +180,7 @@ export class ApiKeysService {
             environment: created.environment,
             credential_name: created.credential_name,
             expires_at: created.expires_at,
+            revoked_keys,
             token
         }
     }

@@ -18,11 +18,20 @@ export class ApiKeyController {
         this.deleteApiKeysFromApp=this.deleteApiKeysFromApp.bind(this)
     }
 
+    /** Sans utilisateur (appel inter-services) ou pour un administrateur, aucun filtrage. */
+    private clientId(req: Request): string | null {
+        const user = req.user as { account_id?: string; account_type?: string } | undefined
+        return user?.account_type === "client" ? user.account_id ?? null : null
+    }
+
     async createApiKeys(req: Request, res: Response) {
         try {
             const { application_id, environnement, credentials_name, expires_in_days } = req.body
 
             const dto: CreateApiKeyDTO = { application_id, environnement, credentials_name, expires_in_days }
+
+            const account_id = this.clientId(req)
+            if (account_id) await this.apiKeyService.assertApplicationAccess(application_id, account_id)
 
             const result = await this.apiKeyService.createApiKey(dto)
 
@@ -68,6 +77,9 @@ export class ApiKeyController {
         try {
             const { id } = req.params
 
+            const account_id = this.clientId(req)
+            if (account_id) await this.apiKeyService.assertApiKeyAccess(id as string, account_id)
+
             const result = await this.apiKeyService.revokeApiKey(id as string)
 
             res.status(200).json(createApiResponse(true, result, "Clé API révoquée avec succès"))
@@ -79,6 +91,9 @@ export class ApiKeyController {
     async deleteApiKey(req: Request, res: Response) {
         try {
             const { id } = req.params
+
+            const account_id = this.clientId(req)
+            if (account_id) await this.apiKeyService.assertApiKeyAccess(id as string, account_id)
 
             const result = await this.apiKeyService.deleteApiKey(id as string)
 
@@ -111,6 +126,9 @@ export class ApiKeyController {
     async getApiKeysFromApp(req: Request, res: Response) {
         try {
             const { application_id } = req.params
+
+            const account_id = this.clientId(req)
+            if (account_id) await this.apiKeyService.assertApplicationAccess(application_id as string, account_id)
 
             const result = await this.apiKeyService.findAPiKeysFromApp(application_id as string)
 
