@@ -21,6 +21,10 @@ export interface InitiateCollectionInput {
     amount: string;
     currency: string;
     msisdn: string;
+    /** Identité du payeur (facultative) : utilisée par l'exécuteur YabetooPay en production. */
+    payer_first_name?: string;
+    payer_last_name?: string;
+    payer_email?: string;
     environment: "SANDBOX" | "PRODUCTION";
     operator_code?: string;
     payer_message?: string;

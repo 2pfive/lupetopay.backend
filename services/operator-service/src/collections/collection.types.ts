@@ -8,6 +8,7 @@ export interface InitiateCollectionDTO {
     msisdn: string;
     environment: Environment;
     operator_code?: string;
+    payer?: { first_name?: string; last_name?: string; email?: string };
     payer_message?: string;
     payee_note?: string;
 }

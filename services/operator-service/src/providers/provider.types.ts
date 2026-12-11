@@ -14,6 +14,8 @@ export interface CollectionRequest {
     payer_message?: string;
     payee_note?: string;
     callback_url?: string;
+    /** Identité du payeur, quand le marchand la fournit (utilisée par l'exécuteur YabetooPay). */
+    payer?: { first_name?: string; last_name?: string; email?: string };
 }
 
 export interface CollectionStatusResult {
@@ -22,6 +24,26 @@ export interface CollectionStatusResult {
     provider_transaction_id?: string;
     failure_reason?: string;
     raw: unknown;
+}
+
+/**
+ * Exécuteur de la demande : DIRECT = appel direct à l'opérateur (comportement par défaut),
+ * YABETOO = exécution déléguée à YabetooPay (production uniquement).
+ */
+export interface CollectionExecution {
+    executor: "DIRECT" | "YABETOO";
+    /** Identifiant de la demande chez l'exécuteur (absent en DIRECT : la référence de l'opérateur est la nôtre). */
+    reference?: string | null;
+}
+
+export interface CollectionRequestResult extends CollectionExecution {
+    http_status: number;
+    /**
+     * Exécuteurs dont la validation par le payeur se déroule dans un appel long (YabetooPay) :
+     * se résout quand l'appel est terminé (le statut est alors relu), se rejette avec une
+     * ProviderError définitive si la demande a été refusée.
+     */
+    settled?: Promise<void>;
 }
 
 export interface BalanceResult {
@@ -37,8 +59,9 @@ export interface CollectionProvider {
     readonly operator_code: string;
     /** Devise imposée par l'environnement (ex: EUR en sandbox MoMo), sinon null. */
     forcedCurrency(environment: Environment): string | null;
-    requestCollection(environment: Environment, request: CollectionRequest): Promise<{ http_status: number }>;
-    getCollectionStatus(environment: Environment, reference: string): Promise<CollectionStatusResult>;
+    requestCollection(environment: Environment, request: CollectionRequest): Promise<CollectionRequestResult>;
+    /** `execution` : par qui la demande a été exécutée (mémorisé sur la collecte), pour relire le statut au même endroit. */
+    getCollectionStatus(environment: Environment, reference: string, execution?: CollectionExecution): Promise<CollectionStatusResult>;
     isAccountHolderActive(environment: Environment, msisdn: string): Promise<boolean>;
     getBalance(environment: Environment): Promise<BalanceResult>;
 }

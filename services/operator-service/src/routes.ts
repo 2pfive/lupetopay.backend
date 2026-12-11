@@ -5,6 +5,8 @@ import { OperatorService } from "./operators/operator.service";
 import { getCollectionProvider } from "./providers/registry";
 import { normalizeMsisdn } from "./lib/msisdn";
 import { requireInternalService } from "./middlewares";
+import { config } from "./config/config";
+import { verifyWebhookSignature } from "./executors/yabetoo.client";
 import { asyncHandler } from "./lib/async-handler";
 import type { Environment } from "./config/config";
 
@@ -30,6 +32,38 @@ router.put("/callbacks/:operator/collections", (req: Request, res: Response) => 
     });
 });
 
+// Webhook YabetooPay (exécuteur de production). La signature est vérifiée sur le corps brut ; le statut
+// est ensuite relu auprès de YabetooPay (le contenu de la notification n'est jamais cru sur parole).
+router.post("/callbacks/yabetoo", (req: Request & { rawBody?: Buffer }, res: Response) => {
+    const secret = config.yabetoo?.webhook_secret ?? "";
+    if (!secret) {
+        res.status(503).json({ error: "webhook_not_configured" });
+        return;
+    }
+    const valid = verifyWebhookSignature(
+        req.rawBody ?? Buffer.from(""),
+        req.get("x-yabetoo-webhook-signature") ?? "",
+        req.get("x-yabetoo-webhook-timestamp") ?? "",
+        secret,
+    );
+    if (!valid) {
+        logger.warn("Webhook YabetooPay : signature invalide, notification ignorée");
+        res.status(401).json({ error: "invalid_signature" });
+        return;
+    }
+
+    res.status(200).json({ received: true });
+
+    const data = (req.body?.data ?? {}) as Record<string, unknown>;
+    const intentId = [data.intentId, data.paymentIntentId, data.payment_intent_id, data.id]
+        .find((value): value is string => typeof value === "string" && value.startsWith("pi_"));
+    if (intentId) {
+        CollectionService.handleExecutorNotification(intentId).catch((error) => {
+            logger.error("Traitement du webhook YabetooPay impossible", error);
+        });
+    }
+});
+
 // =====================================================
 // ROUTES INTERNES (x-service-secret)
 // =====================================================
@@ -50,7 +84,7 @@ router.patch("/operators/:code", asyncHandler(async (req, res) => {
 }));
 
 router.post("/collections", asyncHandler(async (req, res) => {
-    const { payment_id, amount, currency, msisdn, environment, operator_code, payer_message, payee_note } = req.body ?? {};
+    const { payment_id, amount, currency, msisdn, environment, operator_code, payer_message, payee_note, payer_first_name, payer_last_name, payer_email } = req.body ?? {};
     const collection = await CollectionService.initiate({
         payment_id,
         amount: String(amount ?? ""),
@@ -58,6 +92,7 @@ router.post("/collections", asyncHandler(async (req, res) => {
         msisdn,
         environment: parseEnvironment(environment),
         operator_code,
+        payer: { first_name: payer_first_name, last_name: payer_last_name, email: payer_email },
         payer_message,
         payee_note,
     });

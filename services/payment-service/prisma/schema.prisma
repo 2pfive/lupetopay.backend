@@ -32,7 +32,11 @@ model Payment {
   amount                  Decimal          @db.Decimal(18, 2)
   currency                String           @db.VarChar(3)
   payer_msisdn            String           @db.VarChar(20)
-  /// Code opérateur demandé par le marchand (facultatif) puis réellement utilisé.
+  /// Identité du payeur
+  payer_first_name        String?          @db.VarChar(60)
+  payer_last_name         String?          @db.VarChar(60)
+  payer_email             String?          @db.VarChar(120)
+  /// Code opérateur demandé par le marchand 
   operator_code           String?          @db.VarChar(30)
   description             String?          @db.VarChar(160)
   metadata                Json?
@@ -40,7 +44,7 @@ model Payment {
   failure_code            String?          @db.VarChar(50)
   failure_reason          String?
   operator_collection_id  String?          @db.Uuid
-  /// Référence de la transaction chez l'opérateur (financialTransactionId MoMo)
+  /// Référence de la transaction chez l'opérateur 
   operator_transaction_id String?          @db.VarChar(64)
   /// Tentatives d'envoi à l'operator-service (relances si injoignable)
   dispatch_attempts       Int              @default(0)

@@ -2,12 +2,15 @@ import type { Environment } from "../../config/config";
 import {
     ProviderError,
     type BalanceResult,
+    type CollectionExecution,
     type CollectionProvider,
     type CollectionRequest,
+    type CollectionRequestResult,
     type CollectionStatusResult,
     type ProviderCollectionStatus,
 } from "../provider.types";
 import { getMomoCollectionClient } from "./momo.client";
+import { yabetooExecutor } from "../../executors/yabetoo.executor";
 
 /** Réponse de GET /collection/v1_0/requesttopay/{referenceId}. */
 interface MomoRequestToPayStatus {
@@ -53,7 +56,13 @@ export class MomoCollectionProvider implements CollectionProvider {
         return environment === "SANDBOX" ? getMomoCollectionClient(environment).settingsSnapshot.currency : null;
     }
 
-    async requestCollection(environment: Environment, request: CollectionRequest) {
+    async requestCollection(environment: Environment, request: CollectionRequest): Promise<CollectionRequestResult> {
+        // Production : l'exécution de la demande est déléguée à YabetooPay quand il est configuré.
+        // Le connecteur reste MoMo ; seul l'accès à l'opérateur est contourné.
+        if (environment === "PRODUCTION" && yabetooExecutor.isEnabled()) {
+            return yabetooExecutor.requestCollection(request, "mtn");
+        }
+
         const client = getMomoCollectionClient(environment);
 
         const response = await client.request({
@@ -77,10 +86,13 @@ export class MomoCollectionProvider implements CollectionProvider {
             },
         });
 
-        return { http_status: response.status };
+        return { http_status: response.status, executor: "DIRECT" };
     }
 
-    async getCollectionStatus(environment: Environment, reference: string): Promise<CollectionStatusResult> {
+    async getCollectionStatus(environment: Environment, reference: string, execution?: CollectionExecution): Promise<CollectionStatusResult> {
+        // Le statut est relu chez l'exécuteur qui a reçu la demande, même si la configuration a changé depuis.
+        if (execution?.executor === "YABETOO") return yabetooExecutor.getStatus(execution.reference);
+
         const client = getMomoCollectionClient(environment);
         const response = await client.request<MomoRequestToPayStatus>({
             method: "GET",

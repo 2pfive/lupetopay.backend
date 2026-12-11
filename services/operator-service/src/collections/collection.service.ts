@@ -46,7 +46,7 @@ export class CollectionService {
             );
         }
 
-        const collection = await prisma.operatorCollection.create({
+        let collection = await prisma.operatorCollection.create({
             data: {
                 id: crypto.randomUUID(),
                 payment_id: dto.payment_id,
@@ -61,7 +61,7 @@ export class CollectionService {
         });
 
         try {
-            const { http_status } = await provider.requestCollection(dto.environment, {
+            const result = await provider.requestCollection(dto.environment, {
                 reference: collection.id,
                 amount: collection.amount,
                 currency: collection.operator_currency,
@@ -69,9 +69,24 @@ export class CollectionService {
                 external_id: dto.payment_id,
                 payer_message: dto.payer_message,
                 payee_note: dto.payee_note,
+                payer: dto.payer,
                 callback_url: CollectionService.callbackUrl(operator.code),
             });
-            await CollectionService.logEvent(collection.id, "REQUEST_SENT", http_status, null);
+
+            if (result.executor === "DIRECT") {
+                await CollectionService.logEvent(collection.id, "REQUEST_SENT", result.http_status, null);
+            } else {
+                // Exécution déléguée (YabetooPay) : on mémorise l'exécuteur et sa référence pour relire le statut au même endroit.
+                collection = await prisma.operatorCollection.update({
+                    where: { id: collection.id },
+                    data: { executor: result.executor, executor_reference: result.reference ?? null },
+                    include: { operator: true },
+                });
+                await CollectionService.logEvent(collection.id, "REQUEST_SENT", result.http_status, {
+                    executor: result.executor, executor_reference: result.reference ?? null,
+                });
+                if (result.settled) CollectionService.watchSettlement(collection.id, result.settled);
+            }
         } catch (error) {
             if (!(error instanceof ProviderError)) throw error;
 
@@ -142,7 +157,10 @@ export class CollectionService {
         let result: CollectionStatusResult;
 
         try {
-            result = await provider.getCollectionStatus(collection.environment as Environment, collection.id);
+            result = await provider.getCollectionStatus(collection.environment as Environment, collection.id, {
+                executor: collection.executor === "YABETOO" ? "YABETOO" : "DIRECT",
+                reference: collection.executor_reference,
+            });
         } catch (error) {
             if (!(error instanceof ProviderError)) throw error;
 
@@ -236,6 +254,52 @@ export class CollectionService {
 
         await CollectionService.logEvent(collection.id, "CALLBACK_RECEIVED", null, body);
         await CollectionService.refreshStatus(collection);
+    }
+
+    /**
+     * Webhook YabetooPay : sert uniquement de déclencheur (la signature est vérifiée par la route),
+     * le statut est relu auprès de YabetooPay.
+     */
+    static async handleExecutorNotification(executorReference: string) {
+        const collection = await prisma.operatorCollection.findFirst({
+            where: { executor: "YABETOO", executor_reference: executorReference },
+            include: { operator: true },
+        });
+        if (!collection) return;
+
+        await CollectionService.logEvent(collection.id, "CALLBACK_RECEIVED", null, { executor: "YABETOO", executor_reference: executorReference });
+        await CollectionService.refreshStatus(collection);
+    }
+
+    /**
+     * Suit l'appel long d'un exécuteur (confirmation YabetooPay, ouverte jusqu'à la validation du payeur).
+     * Terminé : le statut est relu. Refus définitif : la collecte échoue tout de suite.
+     * Issue inconnue : la réconciliation prend le relais.
+     */
+    private static watchSettlement(collectionId: string, settled: Promise<void>) {
+        const load = () => prisma.operatorCollection.findUnique({ where: { id: collectionId }, include: { operator: true } });
+
+        settled
+            .then(async () => {
+                const current = await load();
+                if (current) await CollectionService.refreshStatus(current);
+            })
+            .catch(async (error) => {
+                const current = await load();
+                if (!current) return;
+                if (error instanceof ProviderError && !error.outcome_unknown) {
+                    await CollectionService.logEvent(collectionId, "REQUEST_FAILED", error.http_status, {
+                        message: error.message, code: error.code, raw: error.raw ?? null,
+                    });
+                    await CollectionService.finalize(current, "FAILED", {
+                        provider_status: error.code ?? `HTTP_${error.http_status}`,
+                        failure_reason: error.message,
+                    });
+                    return;
+                }
+                logger.error(`Suivi de l'exécution de la collecte ${collectionId} impossible`, error);
+            })
+            .catch((error) => logger.error(`Suivi de l'exécution de la collecte ${collectionId} en échec`, error));
     }
 
     // =====================================================

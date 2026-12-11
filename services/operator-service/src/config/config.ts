@@ -26,6 +26,45 @@ function momoConfig(prefix: "SANDBOX" | "PRODUCTION", defaults: { base_url: stri
     };
 }
 
+/**
+ * YabetooPay : exécuteur des demandes de collecte en PRODUCTION, utilisé à la place de l'appel direct
+ * à l'opérateur. Il ne remplace aucun connecteur. Désactivé (donc appel direct) sans YABETOO_SECRET_KEY.
+ */
+export interface YabetooConfig {
+    secret_key: string;
+    base_url: string;
+    /** Secret de signature des webhooks ; vide : webhooks refusés (le polling suffit). */
+    webhook_secret: string;
+    /** YabetooPay exige l'identité du payeur ; LupétoPay ne la collecte pas : valeurs par défaut. */
+    payer_first_name: string;
+    payer_last_name: string;
+    receipt_email: string;
+}
+
+function loadYabetoo(): YabetooConfig | null {
+    const secret_key = process.env.YABETOO_SECRET_KEY || "";
+    if (!secret_key) return null;
+
+    if (!/^sk_(test|live)_/.test(secret_key)) {
+        throw new Error("YABETOO_SECRET_KEY doit commencer par sk_test_ ou sk_live_");
+    }
+    const receipt_email = process.env.YABETOO_RECEIPT_EMAIL || "";
+    if (!receipt_email) {
+        throw new Error("YABETOO_RECEIPT_EMAIL doit être défini (adresse de reçu exigée par YabetooPay)");
+    }
+
+    return {
+        secret_key,
+        base_url: (process.env.YABETOO_BASE_URL
+            || (secret_key.startsWith("sk_live_") ? "https://pay.api.yabetoopay.com" : "https://pay.sandbox.yabetoopay.com")
+        ).replace(/\/+$/, ""),
+        webhook_secret: process.env.YABETOO_WEBHOOK_SECRET || "",
+        payer_first_name: process.env.YABETOO_PAYER_FIRST_NAME || "Client",
+        payer_last_name: process.env.YABETOO_PAYER_LAST_NAME || "LupétoPay",
+        receipt_email,
+    };
+}
+
 const internal_service_secret = process.env.INTERNAL_SERVICE_SECRET || "";
 
 if (!internal_service_secret) {
@@ -48,6 +87,7 @@ export const config = {
             currency: "XAF",
         }),
     } satisfies Record<Environment, MomoEnvironmentConfig>,
+    yabetoo: loadYabetoo(),
     /** Vide en local : MoMo ne peut pas joindre localhost, le polling prend le relais. */
     momo_callback_base_url: (process.env.MOMO_CALLBACK_BASE_URL || "").replace(/\/+$/, ""),
     reconciliation_interval_ms: Number(process.env.RECONCILIATION_INTERVAL_MS) || 20_000,

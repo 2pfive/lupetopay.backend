@@ -60,6 +60,11 @@ model OperatorCollection {
   /// Référence de la transaction financière chez l'opérateur (financialTransactionId)
   provider_transaction_id  String?           @db.VarChar(64)
   failure_reason           String?
+  /// Qui exécute la demande auprès de l'opérateur : DIRECT (appel direct) ou YABETOO (exécuteur en production).
+  /// Figé à la création : le statut est toujours relu via l'exécuteur qui a reçu la demande.
+  executor                 String            @default("DIRECT") @db.VarChar(20)
+  /// Identifiant de la demande chez l'exécuteur (ex: payment intent YabetooPay) ; null en DIRECT.
+  executor_reference       String?           @db.VarChar(64)
   last_checked_at          DateTime?         @db.Timestamptz(6)
   completed_at             DateTime?         @db.Timestamptz(6)
   created_at               DateTime          @default(now()) @db.Timestamptz(6)
@@ -69,6 +74,7 @@ model OperatorCollection {
   events   OperatorCollectionEvent[]
 
   @@index([status, created_at])
+  @@index([executor_reference])
   @@map("operator_collections")
 }
 

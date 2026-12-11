@@ -8,7 +8,10 @@ import { startReconciliationJob } from "./collections/reconciliation.job";
 const app = express();
 
 // Pas de CORS : ce service n'est appelé que par d'autres services et par l'opérateur.
-app.use(express.json());
+// Le corps brut est conservé : la signature des webhooks YabetooPay se calcule dessus.
+app.use(express.json({
+    verify: (req, _res, buf) => { (req as express.Request & { rawBody?: Buffer }).rawBody = buf; },
+}));
 
 app.use((req, _res, next) => {
     logger.info("Incoming request", { method: req.method, url: req.url });
