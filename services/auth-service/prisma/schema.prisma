@@ -182,6 +182,8 @@ model ClientAccount {
   owned_workspaces      Workspace[]         @relation("WorkspaceOwner")
   /// Dernier workspace utilisé : celui dans lequel le compte se reconnecte.
   last_workspace_id     String?             @db.Uuid
+  /// Photo de profil : image JPEG/PNG/WebP réduite, en data URL.
+  avatar                String?             @db.Text
 
   workspaces       WorkspaceMember[]
   identities       ExternalIdentity[]

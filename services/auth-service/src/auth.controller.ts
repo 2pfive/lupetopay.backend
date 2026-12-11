@@ -443,10 +443,32 @@ export class AuthControllers {
         }
     }
 
+    async updateAvatarController(req: Request, res: Response) {
+        try {
+            if (!req.user || req.user.account_type !== "client") throw new AppError("Non authentifié", 401);
+            const avatar = req.method === "DELETE" ? null : req.body?.avatar;
+            const result = await AuthService.updateAvatar(req.user.account_id, avatar);
+            res.status(200).json(createApiResponse(true, result, avatar === null ? "Photo supprimée" : "Photo mise à jour"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async requestPasswordChangeCodeController(req: Request, res: Response) {
+        try {
+            if (!req.user) throw new AppError("Non authentifié", 401);
+            if (req.user.account_type !== "client") throw new AppError("Réservé aux comptes marchands", 403);
+            const { oldPassword, newPassword } = req.body ?? {};
+            const result = await AuthService.requestPasswordChangeCode(req.user.account_id, oldPassword, newPassword);
+            res.status(200).json(createApiResponse(true, result, "Code de vérification envoyé par e-mail"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
     async changePasswordController(req: Request, res: Response) {
         try {
-            const { oldPassword, newPassword } = req.body;
-            // console.log("req user",req.user);
+            const { oldPassword, newPassword, code } = req.body;
 
             if (!req.user) {
                 throw new AppError("Non authentifié", 401);
@@ -456,7 +478,8 @@ export class AuthControllers {
                 req.user.account_id,
                 oldPassword,
                 newPassword,
-                req.user.account_type
+                req.user.account_type,
+                code
             );
 
             await recordSecurityEvent(req, { action: SECURITY_ACTIONS.PASSWORD_CHANGED })

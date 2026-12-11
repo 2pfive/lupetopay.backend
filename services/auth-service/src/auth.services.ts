@@ -18,6 +18,7 @@ const googleClient = new OAuth2Client(config.google_client_id);
  */
 
 
+import { ActionOtpService } from "./security/action-otp";
 import { currentWorkspaceOf, listUserWorkspaces, MAX_OWNED_WORKSPACES, type UserWorkspace } from "./workspace/current";
 
 export class AuthService {
@@ -579,6 +580,7 @@ export class AuthService {
                 email: existing.email,
                 firstname: existing.firstname,
                 lastname: existing.lastname,
+                avatar: existing.avatar,
                 is_temporary_password: existing.is_temporary_password,
                 account_type: "client"
             },
@@ -730,6 +732,7 @@ export class AuthService {
                 email: clientAccount.email,
                 firstname: clientAccount.firstname,
                 lastname: clientAccount.lastname,
+                avatar: clientAccount.avatar,
                 account_type: "client"
             },
             roles: roleNames,
@@ -835,11 +838,29 @@ export class AuthService {
     }
 
     // Changer Mot de passe, utilisateur connecté
+    /**
+     * Première étape du changement de mot de passe d'un compte marchand : vérifie l'ancien mot
+     * de passe puis envoie un code par e-mail, à saisir avec la confirmation.
+     */
+    static async requestPasswordChangeCode(account_id: string, oldPassword: string, newPassword: string) {
+        if (!oldPassword || !newPassword) throw new AppError("ancien et nouveau mot de passe requis", 400);
+        if (newPassword.length < 8) throw new AppError("Le nouveau mot de passe doit contenir au moins 8 caractères", 400);
+        if (oldPassword === newPassword) throw new AppError("Le nouveau mot de passe doit être différent de l'actuel", 400);
+
+        const user = await prisma.clientAccount.findUnique({ where: { id: account_id } });
+        if (!user) throw new AppError("Compte introuvable", 404);
+        if (!user.password_hash) throw new AppError("Ce compte utilise uniquement une connexion externe (Google)", 400);
+        if (!(await comparePasswords(user.password_hash, oldPassword))) throw new AppError("Ancien mot de passe incorrect", 400);
+
+        return ActionOtpService.send(account_id, "password-change", "modifier votre mot de passe LupétoPay");
+    }
+
     static async changePassword(
         account_id: string,
         oldPassword: string,
         newPassword: string,
-        account_type: "admin" | "client"
+        account_type: "admin" | "client",
+        code?: string
     ) {
         if (!account_id) throw new AppError("account_id requis", 400);
         if (!oldPassword || !newPassword) {
@@ -882,6 +903,9 @@ export class AuthService {
 
                 const isValid = await comparePasswords(user.password_hash, oldPassword);
                 if (!isValid) throw new AppError("Ancien mot de passe incorrect", 400);
+
+                // le code reçu par e-mail confirme que le titulaire du compte est bien à l'origine du changement
+                ActionOtpService.verify(account_id, "password-change", String(code ?? "").trim());
 
                 const updated = await prisma.clientAccount.update({
                     where: { id: account_id },
@@ -1058,6 +1082,18 @@ export class AuthService {
         return { locked: false }
     }
 
+    /** Photo de profil : data URL image/jpeg|png|webp réduite par l'interface ; null pour la retirer. */
+    static async updateAvatar(account_id: string, avatar: unknown) {
+        if (avatar !== null) {
+            if (typeof avatar !== "string" || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(avatar)) {
+                throw new AppError("Image invalide : formats acceptés JPEG, PNG ou WebP", 400)
+            }
+            if (avatar.length > 90_000) throw new AppError("Image trop volumineuse", 413)
+        }
+        await prisma.clientAccount.update({ where: { id: account_id }, data: { avatar } })
+        return { avatar }
+    }
+
     static async updateClientProfile(
         account_id: string,
         dto: { firstname?: string; lastname?: string; telephone?: string }
@@ -1123,7 +1159,8 @@ export class AuthService {
                 })
 
                 if (!user) throw new AppError("Compte introuvable", 404)
-                const { password_hash, ...safe } = user
+                // secrets du compte : jamais renvoyés à l'interface
+                const { password_hash, totp_secret, totp_last_step, ...safe } = user
 
                 const { roles: roleNames, permissions } = await AuthService.getUserPermissions(safe.id, "client")
                 const workspace = await AuthService.resolveUserWorkspace(safe.id)

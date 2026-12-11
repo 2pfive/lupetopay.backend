@@ -31,6 +31,8 @@ router.patch("/client/status", controller.updateClientStatusController)
 router.get('/client/me', controller.getCurrentUser)
 router.get('/client/me/profile-lock', controller.getProfileLock)
 router.patch('/client/me/profile', controller.updateClientProfile)
+router.put('/client/me/avatar', controller.updateAvatarController)
+router.delete('/client/me/avatar', controller.updateAvatarController)
 router.post('/client/workspace', controller.createWorkspace)
 router.get('/client/workspaces', controller.listMyWorkspaces)
 router.post('/client/workspace/switch', controller.switchWorkspace)
@@ -46,6 +48,7 @@ router.delete('/client/workspace/:workspace_id/invitations/:invitation_id', cont
 router.post('/client/logout', controller.logoutController)
 
 // gestion des mots de passe (admin/client)
+router.post("/change-password/request-code", controller.requestPasswordChangeCodeController);
 router.patch("/change-password", controller.changePasswordController);
 router.post("/reset-password", controller.resetPasswordController);
 router.patch("/force-change-password", controller.forceChangeTemporaryPasswordController);
