@@ -1,4 +1,5 @@
 import { AppError, logger } from "@app/shared";
+import { describeFailure } from "./failure-messages";
 import { EventFactory, ROUTING_KEYS, SERVICES } from "@lupetopay/event-bus";
 import { config, eventBus } from "../config/config";
 import { prisma } from "../lib/prisma.client";
@@ -287,7 +288,7 @@ export class PaymentService {
             description: payment.description,
             metadata: payment.metadata,
             environment: payment.environment,
-            failure: payment.failure_code ? { code: payment.failure_code, reason: payment.failure_reason } : null,
+            failure: payment.failure_code ? describeFailure(payment.failure_code, payment.failure_reason) : null,
             operator_transaction_id: payment.operator_transaction_id,
             application_id: payment.application_id,
             created_at: payment.created_at,

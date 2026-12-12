@@ -1,4 +1,5 @@
 import { AppError } from "@app/shared";
+import { historyReason } from "./failure-messages";
 import { prisma } from "../lib/prisma.client";
 import { Prisma } from "../generated/prisma/client";
 import type { environment_type, payment_status } from "../generated/prisma/enums";
@@ -116,7 +117,7 @@ export class PaymentAdminService {
             api_key_id: payment.api_key_id,
             dispatch_attempts: payment.dispatch_attempts,
             history: payment.history.map((h) => ({
-                from_status: h.from_status, to_status: h.to_status, source: h.source, reason: h.reason, created_at: h.created_at,
+                from_status: h.from_status, to_status: h.to_status, source: h.source, reason: historyReason(h.to_status, h.reason, payment.failure_code), created_at: h.created_at,
             })),
             operator_collection: operator,
             operator_error: operatorError,

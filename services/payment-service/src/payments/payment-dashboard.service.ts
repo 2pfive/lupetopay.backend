@@ -1,4 +1,5 @@
 import { AppError } from "@app/shared";
+import { historyReason } from "./failure-messages";
 import { prisma } from "../lib/prisma.client";
 import type { Prisma } from "../generated/prisma/client";
 import type { environment_type, payment_status } from "../generated/prisma/enums";
@@ -172,7 +173,7 @@ export class PaymentDashboardService {
                 from_status: entry.from_status,
                 to_status: entry.to_status,
                 source: entry.source,
-                reason: entry.reason,
+                reason: historyReason(entry.to_status, entry.reason, payment.failure_code),
                 created_at: entry.created_at,
             })),
         };

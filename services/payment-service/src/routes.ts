@@ -2,6 +2,7 @@ import { Router, type NextFunction, type Request, type Response } from "express"
 import { AppError, adminFromHeader, assertAdminPermission, createApiResponse } from "@app/shared";
 import { requireMerchant } from "./middlewares/merchant-auth";
 import { PaymentService } from "./payments/payment.service";
+import { paymentMessage } from "./payments/failure-messages";
 import { asyncHandler } from "./lib/async-handler";
 import { requireWorkspaceMember } from "./middlewares/dashboard-auth";
 import { PaymentDashboardService } from "./payments/payment-dashboard.service";
@@ -21,10 +22,15 @@ router.use("/collections", requireMerchant);
 // 200 : rejeu idempotent d'une merchant_reference déjà utilisée
 router.post("/collections", asyncHandler(async (req, res) => {
     const { payment, created } = await PaymentService.create(req.merchant!, req.body);
+    const view = PaymentService.toView(payment);
     res.status(created ? 201 : 200).json(createApiResponse(
         true,
-        PaymentService.toView(payment),
-        created ? "Paiement initié : en attente de validation par le payeur" : "Paiement déjà existant pour cette référence",
+        view,
+        paymentMessage(
+            view.status,
+            view.failure,
+            created ? "Paiement initié : en attente de validation par le payeur" : "Paiement déjà existant pour cette référence",
+        ),
     ));
 }));
 
@@ -38,7 +44,8 @@ router.get("/collections/:id", asyncHandler(async (req, res) => {
     if (!/^[0-9a-f-]{36}$/i.test(id)) throw new AppError("Identifiant de paiement invalide", 400, "VALIDATION_ERROR");
 
     const payment = await PaymentService.getForMerchant(req.merchant!, id);
-    res.json(createApiResponse(true, PaymentService.toView(payment), "Paiement récupéré"));
+    const view = PaymentService.toView(payment);
+    res.json(createApiResponse(true, view, paymentMessage(view.status, view.failure, "Paiement récupéré")));
 }));
 
 /**

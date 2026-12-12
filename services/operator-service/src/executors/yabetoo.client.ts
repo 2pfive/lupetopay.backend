@@ -32,11 +32,26 @@ const FAILED = new Set(["failed", "expired", "canceled", "cancelled", "rejected"
 export function toIntentState(body: Record<string, unknown>): YabetooIntentState {
     const raw_status = String(body.status ?? "").toLowerCase();
     const text = (value: unknown) => (typeof value === "string" && value !== "" ? value : null);
+    // Le motif d'un échec est porté par la charge (charges[]), pas par l'intention : on prend
+    // celui de la dernière charge qui en renseigne un. Exemple reçu : failureCode « account_blocked »,
+    // failureMessage « LOW_BALANCE_OR_PAYEE_LIMIT_REACHED_OR_NOT_ALLOWED ».
+    const charges = Array.isArray(body.charges) ? (body.charges as unknown[]) : [];
+    const failedCharge = [...charges].reverse().find(
+        (charge): charge is Record<string, unknown> =>
+            !!charge && typeof charge === "object" && Boolean((charge as Record<string, unknown>).failureCode || (charge as Record<string, unknown>).failureMessage),
+    );
+    const failureCode = text(body.failureCode) ?? text(failedCharge?.failureCode);
+    const failureMessage = text(body.failureMessage) ?? text(failedCharge?.failureMessage);
+
     return {
         status: SUCCEEDED.has(raw_status) ? "SUCCESSFUL" : FAILED.has(raw_status) ? "FAILED" : "PENDING",
         raw_status: raw_status.toUpperCase() || "UNKNOWN",
-        transaction_id: text(body.financialTransactionId) ?? text(body.transactionId),
-        failure_reason: text(body.failureMessage) ?? text(body.failureCode),
+        transaction_id: text(body.financialTransactionId) ?? text(body.transactionId)
+            ?? text((charges[charges.length - 1] as Record<string, unknown> | undefined)?.financialTransactionId),
+        // Le message reprend le motif de l'opérateur (ex. MTN : LOW_BALANCE_OR_PAYEE_LIMIT_REACHED_OR_NOT_ALLOWED),
+        // plus précis que le code propre à Yabetoo (ex. account_blocked) : il est conservé en premier, en
+        // majuscules pour être reconnu comme code par le payment-service. Le code Yabetoo reste dans les événements.
+        failure_reason: failureMessage ?? (failureCode ? failureCode.toUpperCase() : null),
         raw: body,
     };
 }
