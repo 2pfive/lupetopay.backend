@@ -1,4 +1,5 @@
 import axios from "axios";
+import crypto from "crypto";
 import { AppError, generateCode, parseWhitelistEntry } from "@app/shared";
 import { validateCreateMerchantApp, validateUpdateMerchantApp, isValidUrl } from "./lib/helper";
 import { prisma } from "./lib/prisma.client";
@@ -557,6 +558,50 @@ export class MerchantApplicationService {
 
             return newUrls;
         });
+    }
+
+    // =====================================================
+    // SECRET DE SIGNATURE DES WEBHOOKS
+    // =====================================================
+
+    private static newWebhookSecret() {
+        return `whsec_${crypto.randomBytes(32).toString("base64url")}`;
+    }
+
+    /** Secret de l'application, créé à la première demande (par le marchand ou par le payment-service). */
+    static async getWebhookSecret(id: string) {
+        await this.getApplicationById(id);
+        const existing = await prisma.applicationWebhookSecret.findUnique({ where: { app_id: id } });
+        if (existing) return { secret: existing.secret, created_at: existing.created_at, rotated_at: existing.rotated_at };
+
+        const created = await prisma.applicationWebhookSecret.upsert({
+            where: { app_id: id },
+            create: { app_id: id, secret: this.newWebhookSecret() },
+            update: {},
+        });
+        return { secret: created.secret, created_at: created.created_at, rotated_at: created.rotated_at };
+    }
+
+    /** Nouveau secret : l'ancien cesse de signer immédiatement, le marchand doit mettre à jour son serveur. */
+    static async regenerateWebhookSecret(id: string, actor: AuditContext) {
+        await this.getApplicationById(id);
+        const now = new Date();
+        const saved = await prisma.applicationWebhookSecret.upsert({
+            where: { app_id: id },
+            create: { app_id: id, secret: this.newWebhookSecret(), rotated_at: now },
+            update: { secret: this.newWebhookSecret(), rotated_at: now },
+        });
+
+        await AuditLogService.log({
+            action: "APPLICATION_WEBHOOK_SECRET_ROTATED",
+            performed_by: actor.performed_by,
+            performed_type: actor.performed_type,
+            application_id: id,
+            ip_address: actor.ip_address,
+            user_agent: actor.user_agent
+        });
+
+        return { secret: saved.secret, created_at: saved.created_at, rotated_at: saved.rotated_at };
     }
 
     // =====================================================

@@ -72,3 +72,36 @@ enum NotificationStatus {
   CANCELLED
   PROCESSING
 }
+
+enum WebhookStatus {
+  PENDING
+  DELIVERED
+  FAILED
+}
+
+/// Notification HTTP (webhook) d'un paiement terminé vers le serveur du marchand. Un seul envoi par
+/// paiement et par événement ; réessayé avec un délai croissant tant que le serveur ne répond pas 2xx.
+model WebhookDelivery {
+  id               String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  payment_id       String        @db.Uuid
+  application_id   String        @db.Uuid
+  /// payment.completed, payment.failed ou payment.expired
+  event_type       String        @db.VarChar(30)
+  url              String
+  /// Corps envoyé, figé à la création : chaque tentative envoie exactement le même contenu.
+  payload          Json
+  /// PRODUCTION ou SANDBOX (https obligatoire en production)
+  environment      String        @db.VarChar(12)
+  status           WebhookStatus @default(PENDING)
+  attempts         Int           @default(0)
+  next_attempt_at  DateTime      @default(now()) @db.Timestamptz(6)
+  last_http_status Int?
+  last_error       String?
+  delivered_at     DateTime?     @db.Timestamptz(6)
+  created_at       DateTime      @default(now()) @db.Timestamptz(6)
+
+  @@unique([payment_id, event_type])
+  @@index([status, next_attempt_at])
+  @@index([application_id, created_at])
+  @@map("webhook_deliveries")
+}

@@ -4,6 +4,7 @@ import { env, logger } from "./config";
 import { EmailService } from "./services/email.service";
 import { NotificationConsumer } from "./events/notification.consumer";
 import { EventBus } from "@lupetopay/event-bus";
+import { WebhookService } from "./webhooks/webhook.service";
 import dotenv from "dotenv";
 
 
@@ -57,6 +58,11 @@ async function start() {
         );
 
         logger.info(" Email de test envoyé.");
+
+        // envois de webhooks à faire ou à réessayer
+        setInterval(() => {
+            WebhookService.processDue().catch((error) => logger.error(error, "Traitement des webhooks en échec"));
+        }, 30_000).unref();
 
         app.listen(env.PORT, () => {
             logger.info(

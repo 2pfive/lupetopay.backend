@@ -26,6 +26,8 @@ const RULES: Rule[] = [
     ["PATCH", route(`/applications/${ID}/(suspend|activate|webhook|callback)`), "app:update"],
     ["PATCH", route(`/applications/${ID}`), "app:update"],
     ["PUT", route(`/applications/${ID}/redirect-urls`), "app:update"],
+    // le secret de signature des webhooks se lit et se renouvelle avec le droit de modifier l'application
+    ["GET|POST", route(`/applications/${ID}/webhook-secret(/regenerate)?`), "app:update"],
     ["POST|PATCH|DELETE", route(`/applications/${ID}/whitelist(/${ID})?`), "app:update"],
 
     // clés API

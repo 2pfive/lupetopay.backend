@@ -39,6 +39,10 @@ router.patch("/:id/environment/sandbox", controller.switchToSandbox.bind(control
 router.patch("/:id/environment/production", controller.switchToProduction.bind(controller));
 router.get("/:id/configuration-status", controller.getConfigurationStatus.bind(controller));
 
+// Secret de signature des webhooks (lu aussi par le payment-service avec le secret interne)
+router.get("/:id/webhook-secret", controller.getWebhookSecret.bind(controller));
+router.post("/:id/webhook-secret/regenerate", controller.regenerateWebhookSecret.bind(controller));
+
 // Callbacks
 router.patch("/:id/webhook", controller.updateWebhook.bind(controller));
 router.patch("/:id/callback", controller.updateCallback.bind(controller));

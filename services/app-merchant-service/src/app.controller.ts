@@ -174,6 +174,24 @@ export class MerchantApplicationControllers {
         }
     }
 
+    async getWebhookSecret(req: Request, res: Response) {
+        try {
+            const result = await MerchantApplicationService.getWebhookSecret(String(req.params.id));
+            res.status(200).json(createApiResponse(true, result, "Secret de signature des webhooks"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async regenerateWebhookSecret(req: Request, res: Response) {
+        try {
+            const result = await MerchantApplicationService.regenerateWebhookSecret(String(req.params.id), buildAuditContext(req));
+            res.status(200).json(createApiResponse(true, result, "Nouveau secret généré : mettez à jour votre serveur"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
     async listProductionRequests(req: Request, res: Response) {
         try {
             const result = await ProductionRequestService.listPending(String(req.params.workspace_id));

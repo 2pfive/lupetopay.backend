@@ -269,7 +269,7 @@ export class PaymentService {
 
     private static async publish(routingKey: string, payment: Payment) {
         try {
-            await eventBus.publish(EventFactory.create(routingKey, SERVICES.PAYMENT, PaymentService.toView(payment)));
+            await eventBus.publish(EventFactory.create(routingKey, SERVICES.PAYMENT, { ...PaymentService.toView(payment), workspace_id: payment.workspace_id }));
         } catch (error) {
             logger.error(`Publication de l'événement ${routingKey} impossible pour ${payment.id}`, error);
         }

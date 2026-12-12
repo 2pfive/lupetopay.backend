@@ -49,6 +49,7 @@ model MerchantApplications {
   redirect_ursl   ApplicationRedirectUrls[]
   audit_logs      AuditLogs[]
   production_requests ProductionRequest[]
+  webhook_secret      ApplicationWebhookSecret?
   created_by      String                    @db.Uuid
 
   @@index([workspace_id], map: "idx_app_workspace")
@@ -122,4 +123,17 @@ model ProductionRequest {
 
   @@index([workspace_id, status])
   @@map("production_requests")
+}
+
+/// Secret qui signe les webhooks envoyés au marchand. Table à part : il n'est jamais renvoyé avec les
+/// données de l'application, seulement par les routes dédiées.
+model ApplicationWebhookSecret {
+  app_id     String    @id @db.Uuid
+  secret     String    @db.VarChar(80)
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  rotated_at DateTime? @db.Timestamptz(6)
+
+  merchant_app MerchantApplications @relation(fields: [app_id], references: [id], onDelete: Cascade)
+
+  @@map("application_webhook_secrets")
 }

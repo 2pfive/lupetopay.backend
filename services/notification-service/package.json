@@ -12,6 +12,7 @@
   "dependencies": {
     "@lupetopay/event-bus": "1.0.0",
     "@prisma/adapter-pg": "^7.9.0",
+    "axios": "^1.18.1",
     "compression": "^1.8.1",
     "cors": "^2.8.5",
     "dotenv": "^17.2.1",

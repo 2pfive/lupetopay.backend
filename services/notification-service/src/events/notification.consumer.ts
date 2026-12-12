@@ -11,6 +11,7 @@ import { logger } from "../config";
 import { EmailService } from "../services/email.service";
 import { NotificationService } from "../services/notification.service";
 import { TemplateEngineService } from "../services/template-engine.service";
+import { handlePaymentEvent, PaymentEventPayload } from "../webhooks/payment-events";
 
 export interface InvitationEmailPayload {
     template?: string;
@@ -133,11 +134,21 @@ export class NotificationConsumer {
     private readonly notificationService = new NotificationService();
     private readonly templateEngine = new TemplateEngineService();
 
+    /**
+     * Une seule souscription à la file : deux abonnés d'une même file se partageraient les messages.
+     * Chaque message est aiguillé selon son type.
+     */
     async start(eventBus: EventBus): Promise<void> {
-        await eventBus.subscribe<InvitationEmailPayload>(
+        await eventBus.subscribe<unknown>(
             QUEUES.NOTIFICATION,
             ROUTING_KEYS.NOTIFICATION.EMAIL,
-            (event) => this.handleEmail(event),
+            async (event) => {
+                if (event.type === ROUTING_KEYS.PAYMENT.COMPLETED || event.type === ROUTING_KEYS.PAYMENT.FAILED) {
+                    await handlePaymentEvent(event.payload as PaymentEventPayload);
+                    return;
+                }
+                await this.handleEmail(event as Event<InvitationEmailPayload>);
+            },
         );
     }
 

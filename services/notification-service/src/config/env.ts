@@ -11,3 +11,9 @@ export const env = {
     SMTP_PASSWORD: process.env.SMTP_PASSWORD || "",
     SMTP_FROM: process.env.SMTP_FROM || "",
 };
+
+export const services = {
+    internalSecret: process.env.INTERNAL_SERVICE_SECRET || "",
+    appMerchantUrl: (process.env.APP_MERCHANT_SERVICE_URL || "http://localhost:3302").replace(/\/+$/, ""),
+    authUrl: (process.env.AUTH_SERVICE_URL || "http://localhost:3300").replace(/\/+$/, ""),
+};

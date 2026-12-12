@@ -10,6 +10,7 @@ export const CATEGORIES = {
     PRODUCTION_REQUEST: { label: "Demandes de mise en production", shared: false },
     APP_DELETION: { label: "Suppression d'applications", shared: true },
     KYC: { label: "Dossier marchand et KYC", shared: false },
+    PAYMENT: { label: "Paiements", shared: false },
 } as const;
 
 export type Category = keyof typeof CATEGORIES;
@@ -25,6 +26,8 @@ export interface PublishInput {
     link?: string;
     /** Comptes concernés, notifiés même si la catégorie n'est pas partagée. */
     recipients?: string[];
+    /** Faux : notification dans le dashboard uniquement, sans e-mail (défaut : e-mail envoyé). */
+    email?: boolean;
 }
 
 export class WorkspaceNotificationService {
@@ -61,9 +64,11 @@ export class WorkspaceNotificationService {
             },
         });
 
-        await this.sendEmails([...targets], workspace.name, input).catch((error) =>
-            logger.error("Impossible d'envoyer les e-mails de notification", error),
-        );
+        if (input.email !== false) {
+            await this.sendEmails([...targets], workspace.name, input).catch((error) =>
+                logger.error("Impossible d'envoyer les e-mails de notification", error),
+            );
+        }
 
         return { id: notification.id, recipients: targets.size };
     }

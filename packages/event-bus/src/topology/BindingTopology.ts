@@ -272,6 +272,9 @@ export class BindingTopology {
                     ROUTING_KEYS.NOTIFICATION.EMAIL,
                     ROUTING_KEYS.NOTIFICATION.SMS,
                     ROUTING_KEYS.NOTIFICATION.PUSH,
+                    // paiements terminés : webhook marchand + notification du dashboard
+                    ROUTING_KEYS.PAYMENT.COMPLETED,
+                    ROUTING_KEYS.PAYMENT.FAILED,
                 ]
 
             ),
