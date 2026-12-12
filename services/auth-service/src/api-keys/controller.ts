@@ -69,7 +69,8 @@ export class ApiKeyController {
 
             const dto: VerifyApiKeyDTO = { key, secret }
 
-            const result = await this.apiKeyService.verifyApiKey(dto)
+            const fromConsole = req.headers["x-lupetopay-console"] === "sandbox"
+            const result = await this.apiKeyService.verifyApiKey(dto, { fromConsole })
 
             res.status(200).json(createApiResponse(true, result, "Token de paiement généré avec succès"))
         } catch (error: any) {

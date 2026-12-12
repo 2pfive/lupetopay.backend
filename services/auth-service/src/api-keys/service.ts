@@ -189,13 +189,21 @@ export class ApiKeysService {
         }
     }
 
-    public async verifyApiKey(dto: VerifyApiKeyDTO) {
+    /**
+     * `fromConsole` : appel venu de la console sandbox du dashboard. Une clé de production y est refusée
+     * avant même la vérification du secret : un secret de production ne doit jamais être saisi dans un navigateur.
+     */
+    public async verifyApiKey(dto: VerifyApiKeyDTO, options: { fromConsole?: boolean } = {}) {
         const { key, secret } = dto
 
         if (!key || !secret) throw new AppError("key et secret requis", 400)
 
         const apiKey = await prisma.apiKey.findUnique({ where: { key } })
         if (!apiKey) throw new AppError("Clé API invalide", 401)
+
+        if (options.fromConsole && apiKey.environment === environment_type.PRODUCTION) {
+            throw new AppError("La console sandbox n'accepte pas les clés de production. Utilisez une clé Sandbox (LPSDX-…).", 403, "CONSOLE_PRODUCTION_FORBIDDEN")
+        }
 
         if (apiKey.status === API_KEY_STATUS.REVOKED) {
             throw new AppError("Clé API révoquée", 401)

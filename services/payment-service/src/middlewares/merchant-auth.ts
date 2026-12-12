@@ -108,6 +108,12 @@ export async function requireMerchant(req: Request, _res: Response, next: NextFu
             throw new AppError("Clé API révoquée ou expirée", 401, "API_KEY_REVOKED");
         }
 
+        // Console sandbox du dashboard : jamais de clé de production (déjà refusée à la délivrance du token ;
+        // ceci couvre un token de production réutilisé dans la console).
+        if (req.headers["x-lupetopay-console"] === "sandbox" && environment === "PRODUCTION") {
+            throw new AppError("La console sandbox n'accepte pas les clés de production.", 403, "CONSOLE_PRODUCTION_FORBIDDEN");
+        }
+
         const application = await MerchantAppClient.getApplication(application_id);
 
         if (application.status && application.status !== "VALIDE") {
