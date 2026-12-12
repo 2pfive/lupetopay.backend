@@ -8,6 +8,7 @@ import { config } from "../lib/config";
 import { KycSubmissionDto } from "../dto/submission-kyc.dto";
 import { computeKycProfileStatus, computeKycStep } from "../utils/kyc-status.util";
 import { snapshotKycAttempt } from "../utils/kyc-attempt.util";
+import { lookupDirectory } from "../utils/directory";
 
 // Classe de validation
 class CreateProfilMerchantValidator {
@@ -373,6 +374,11 @@ export class PartnerService {
             }
         });
 
+        const directory = await lookupDirectory(
+            [...new Set(merchants.map((m) => m.client_api_id))],
+            [...new Set(merchants.map((m) => m.workspace_id).filter((id): id is string => Boolean(id)))],
+        );
+
         return merchants.map((merchant) => {
             const kyc = merchant.kyc_profile;
             const requiredIds = new Set(
@@ -386,6 +392,9 @@ export class PartnerService {
                 merchant_id: merchant.id,
                 client_api_id: merchant.client_api_id,
                 workspace_id: merchant.workspace_id,
+                /** Propriétaire du dossier et workspace rattaché (annuaire de l'auth-service). */
+                owner: directory.accounts[merchant.client_api_id] ?? null,
+                workspace: merchant.workspace_id ? directory.workspaces[merchant.workspace_id] ?? null : null,
                 raison_sociale: merchant.raison_sociale,
                 secteur_activite: merchant.secteur_activite,
                 pays: merchant.pays,
@@ -704,6 +713,20 @@ export class PartnerService {
                 submissions: results
             }
         })
+    }
+
+    /** Workspaces dont le propriétaire a fait valider son KYC et sa demande : « vérifiés » dans la console. */
+    static async listVerifiedWorkspaceIds(): Promise<string[]> {
+        const rows = await prisma.profilMerchant.findMany({
+            where: { workspace_id: { not: null }, kyc_profile: { status: KYCStatus.VALIDATED } },
+            select: {
+                workspace_id: true,
+                kyc_profile: { select: { demandeMarchandes: { orderBy: { created_at: "desc" }, take: 1, select: { status: true } } } },
+            },
+        });
+        return rows
+            .filter((row) => row.kyc_profile?.demandeMarchandes[0]?.status === DemandeStatut.VALIDEE)
+            .map((row) => row.workspace_id as string);
     }
 
     static async verifyEligibility(account_id: string, workspaceId?: string) {

@@ -141,7 +141,7 @@ router.patch("/admin/clients/:id/status", handle(async (req, res) => {
 // ----- statut des workspaces -----
 
 router.patch("/admin/workspace/:id/status", handle(async (req, res) => {
-    assertPermission(req.user, "client:update");
+    assertPermission(req.user, "workspace:update");
     const result = await ClientManagementService.setWorkspaceStatus(String(req.params.id), req.body?.status, req.body?.reason);
     await recordSecurityEvent(req, {
         action: SECURITY_ACTIONS.WORKSPACE_STATUS_CHANGED,

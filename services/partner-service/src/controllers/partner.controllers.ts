@@ -2,11 +2,12 @@ import { Request, Response } from "express";
 import { PartnerService } from "../services/partner.service";
 import { KycReviewService } from "../services/kyc-review.service";
 import { notifyKyc } from "../utils/notify";
+import { lookupDirectory } from "../utils/directory";
 import { createApiResponse } from "../utils/apiResponse";
 import { CreateProfilMerchantDTO } from "../dto/create-profil-merchant.dto";
 import { CreateKYCProfileDTO } from "../dto/create-kyc-profile.dto";
 import { UploadDocumentDTO } from "../dto/upload-document.dto";
-import { AppError, handleApiResponseError } from "@app/shared";
+import { AppError, assertAdminPermission, handleApiResponseError } from "@app/shared";
 import { KycSubmissionDto } from "../dto/submission-kyc.dto";
 import { DocumentType } from "../generated/prisma/enums";
 import { json, text } from "node:stream/consumers";
@@ -64,7 +65,7 @@ export class PartnerController {
             if (!req.body) throw new AppError("invalid request's body", 400)
             if (!req.user?.account_id) throw new AppError("Non authentifié", 401)
 
-            if (req.user.account_type !== 'admin') throw new AppError("type de compte non autorisé à faire ce type de requête", 403)
+            assertAdminPermission(req.user, "kyc:review");
 
             const { status, comment } = req.body
             const { demande_id } = req.params
@@ -90,7 +91,7 @@ export class PartnerController {
             if (!req.body) throw new AppError("invalid request's body", 400)
             if (!req.user?.account_id) throw new AppError("Non authentifié", 401)
 
-            if (req.user.account_type !== 'admin') throw new AppError("type de compte non autorisé à faire ce type de requête", 403)
+            assertAdminPermission(req.user, "kyc:review");
 
             const { status, comment } = req.body
             const { demande_id } = req.params
@@ -122,7 +123,18 @@ export class PartnerController {
         const { client_api_id } = req.params
         if (!client_api_id) throw new AppError('id client api requis', 400)
         try {
-            const result = await PartnerService.getMerchantOnboarding(client_api_id as string, scopeOf(req))
+            if (req.user?.account_type === "admin") assertAdminPermission(req.user, "kyc:read")
+            const onboarding = await PartnerService.getMerchantOnboarding(client_api_id as string, scopeOf(req))
+            // la console affiche le propriétaire et le workspace du dossier
+            let result: any = onboarding
+            if (req.user?.account_type === "admin") {
+                const directory = await lookupDirectory([onboarding.account_id], onboarding.workspace_id ? [onboarding.workspace_id] : [])
+                result = {
+                    ...onboarding,
+                    owner: directory.accounts[onboarding.account_id] ?? null,
+                    workspace: onboarding.workspace_id ? directory.workspaces[onboarding.workspace_id] ?? null : null,
+                }
+            }
             res.status(200).json(createApiResponse({
                 success: true,
                 message: "opération réussie",
@@ -139,7 +151,7 @@ export class PartnerController {
     async listKycDossiers(req: Request, res: Response) {
         try {
             if (!req.user?.account_id) throw new AppError("Non authentifié", 401);
-            if (req.user.account_type !== 'admin') throw new AppError("type de compte non autorisé à faire ce type de requête", 403);
+            assertAdminPermission(req.user, "kyc:read");
 
             const result = await PartnerService.listKycDossiers()
 
@@ -156,7 +168,7 @@ export class PartnerController {
     async getKycAttempts(req: Request, res: Response) {
         try {
             if (!req.user?.account_id) throw new AppError("Non authentifié", 401);
-            if (req.user.account_type !== 'admin') throw new AppError("type de compte non autorisé à faire ce type de requête", 403);
+            assertAdminPermission(req.user, "kyc:read");
 
             const { client_api_id } = req.params;
             if (!client_api_id) throw new AppError('id client api requis', 400)
@@ -292,7 +304,7 @@ export class PartnerController {
     async reviewRequirementSubmission(req: Request, res: Response) {
         try {
             if (!req.user?.account_id) throw new AppError("Non authentifié", 401);
-            if (req.user.account_type !== 'admin') throw new AppError("type de compte non autorisé à faire ce type de requête", 403);
+            assertAdminPermission(req.user, "kyc:review");
 
             const { kyc_id, requirement_id } = req.params;
             const { decision, reviewer_comment } = req.body;
@@ -324,7 +336,7 @@ export class PartnerController {
     async closeKycProfile(req: Request, res: Response) {
         try {
             if (!req.user?.account_id) throw new AppError("Non authentifié", 401);
-            if (req.user.account_type !== 'admin') throw new AppError("type de compte non autorisé à faire ce type de requête", 403);
+            assertAdminPermission(req.user, "kyc:review");
 
             const { kyc_id } = req.params;
             const { reason } = req.body;

@@ -143,6 +143,9 @@ model KycPolicy {
 
   requirements KycRequirement[]
   kyc_profiles KYCProfile[]
+
+  /// Profil fourni avec la plateforme : non supprimable.
+  is_system Boolean @default(false)
 }
 
 // Instance statique des documents requis du KYC
@@ -173,6 +176,9 @@ model KycRequirement {
   created_at DateTime @default(now())
 
   submissions KYCRequirementSubmission[]
+
+  /// Pièce fournie avec la plateforme, sur laquelle s'appuie le parcours marchand : ni modifiable ni supprimable.
+  is_system Boolean @default(false)
 }
 
 // Instance de suivie durant tout le cycle de vie de la soumission d'un document

@@ -1361,11 +1361,30 @@ export class AuthService {
         return { id: workspace.id, name: workspace.name, code: workspace.code, owner_id: accountId };
     }
 
+    /** Ids des workspaces dont la mise en production est validée (partner-service) ; vide si indisponible. */
+    static async verifiedWorkspaceIds(): Promise<Set<string>> {
+        try {
+            const response = await axios.get(`${config.partner_service_url}/internal/verified-workspaces`, {
+                timeout: 8000,
+                headers: { "x-service-secret": config.internal_service_secret }
+            })
+            return new Set<string>(response.data?.data ?? [])
+        } catch {
+            return new Set()
+        }
+    }
+
     static async getAllWorkspaces() {
+        const [workspaces, verified] = await Promise.all([this.queryAllWorkspaces(), this.verifiedWorkspaceIds()])
+        return workspaces.map((workspace) => ({ ...workspace, verified: verified.has(workspace.id) }))
+    }
+
+    private static async queryAllWorkspaces() {
         return await prisma.workspace.findMany({
             include: {
                 owner: {
                     select: {
+                        id: true,
                         firstname: true,
                         lastname: true,
                         telephone: true,
@@ -1378,6 +1397,7 @@ export class AuthService {
                     select: {
                         account: {
                             select: {
+                                id: true,
                                 firstname: true,
                                 lastname: true,
                                 telephone: true,

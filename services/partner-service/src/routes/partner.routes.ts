@@ -1,6 +1,8 @@
 import { Router } from "express";
 import { upload } from "../config/multer";
 import { PartnerController } from "../controllers/partner.controllers";
+import { PartnerService } from "../services/partner.service";
+import { config } from "../lib/config";
 
 const controller=new PartnerController()
 const router = Router();
@@ -11,6 +13,18 @@ router.post('/admin/finalize/:demande_id',controller.finalizeMerchantRequest) //
 router.post('/admin/kyc/:kyc_id/requirements/:requirement_id/review',controller.reviewRequirementSubmission) // review d'un requirement kyc
 router.post('/admin/kyc/:kyc_id/close',controller.closeKycProfile) // cloturer un profil KYC || rejected
 router.get('/admin/kyc',controller.listKycDossiers) // file de revue des dossiers KYC (console d'administration)
+
+// interne (auth-service) : workspaces dont la mise en production est validée ; protégé par le secret partagé
+router.get('/internal/verified-workspaces', async (req, res) => {
+    if (!config.internalServiceSecret || req.headers["x-service-secret"] !== config.internalServiceSecret) {
+        return res.status(403).json({ success: false, message: "Accès refusé" })
+    }
+    try {
+        res.json({ success: true, data: await PartnerService.listVerifiedWorkspaceIds() })
+    } catch {
+        res.status(500).json({ success: false, message: "Erreur interne" })
+    }
+})
 
 router.get('/:account_id/verify/status',controller.verifyEligibility) // vérifier qu'un partenaire puisse aller en production
 router.get('/workspace/:workspace_id/verify/status',controller.verifyEligibilityByWorkspace) // idem, mais côté app-merchant-service (clé = workspace)

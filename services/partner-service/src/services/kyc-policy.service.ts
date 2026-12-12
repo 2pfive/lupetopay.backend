@@ -65,6 +65,21 @@ export class KycPolicyService {
         });
     }
 
+    /** Un profil système, en vigueur ou déjà utilisé par des dossiers ne peut pas être supprimé. */
+    static async deletePolicy(id: string) {
+        const policy = await prisma.kycPolicy.findUnique({ where: { id }, include: { _count: { select: { kyc_profiles: true } } } });
+        if (!policy) throw new AppError("Profil KYC introuvable", 404);
+        if (policy.is_system) throw new AppError("Profil système : il ne peut pas être supprimé", 409);
+        if (policy.is_active) throw new AppError("Ce profil est en vigueur : mettez-en un autre en vigueur avant de le supprimer", 409);
+        if (policy._count.kyc_profiles > 0) throw new AppError("Des dossiers ont été créés avec ce profil : il ne peut plus être supprimé", 409);
+
+        await prisma.$transaction([
+            prisma.kycRequirement.deleteMany({ where: { policy_id: id } }),
+            prisma.kycPolicy.delete({ where: { id } }),
+        ]);
+        return { id };
+    }
+
     static async addRequirement(policyId: string, input: Record<string, unknown>) {
         const policy = await prisma.kycPolicy.findUnique({ where: { id: policyId } });
         if (!policy) throw new AppError("Profil KYC introuvable", 404);
@@ -74,6 +89,7 @@ export class KycPolicyService {
     static async updateRequirement(id: string, input: Record<string, unknown>) {
         const existing = await prisma.kycRequirement.findUnique({ where: { id } });
         if (!existing) throw new AppError("Pièce introuvable", 404);
+        if (existing.is_system) throw new AppError("Pièce système : elle ne peut être ni modifiée ni supprimée", 409);
         return prisma.kycRequirement.update({ where: { id }, data: await this.requirementData(input, false, existing.id) });
     }
 
@@ -81,6 +97,7 @@ export class KycPolicyService {
     static async deleteRequirement(id: string) {
         const existing = await prisma.kycRequirement.findUnique({ where: { id }, include: { _count: { select: { submissions: true } } } });
         if (!existing) throw new AppError("Pièce introuvable", 404);
+        if (existing.is_system) throw new AppError("Pièce système : elle ne peut être ni modifiée ni supprimée", 409);
         if (existing._count.submissions > 0) {
             throw new AppError("Cette pièce a déjà été soumise par des marchands : rendez-la facultative au lieu de la supprimer", 409);
         }

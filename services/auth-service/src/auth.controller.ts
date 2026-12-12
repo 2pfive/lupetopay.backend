@@ -5,7 +5,7 @@ import { AppError, createApiResponse } from "@app/shared"
 import { handleApiResponseError, logger } from "./lib/helper";
 import { WorkspaceInvitaion } from "./workspace";
 import { SECURITY_ACTIONS, recordClientLoginFailure, recordSecurityEvent } from "./admin-management/security-log";
-import { assertPermission } from "./admin-management/admin-management.service";
+import { assertPermission, assertSuperAdmin } from "./admin-management/admin-management.service";
 
 export class AuthControllers {
 
@@ -771,6 +771,7 @@ export class AuthControllers {
                 throw new AppError("workspaceId requis", 400);
             }
 
+            if (req.user.account_type === "admin") assertPermission(req.user, "workspace:read");
             const result = await AuthService.getWorkspaceById(workspace_id as string);
 
             // un marchand ne consulte que les workspaces dont il fait partie
@@ -842,6 +843,7 @@ export class AuthControllers {
                 throw new AppError("Non authentifié", 401);
             }
 
+            assertPermission(req.user, "workspace:read");
             const result = await AuthService.getAllWorkspaces();
 
             res.status(200).json(
@@ -894,6 +896,7 @@ export class AuthControllers {
                 throw new AppError("workspaceId requis", 400);
             }
 
+            assertSuperAdmin(req.user);
             const result = await AuthService.deleteWorkspace(workspaceId as string);
 
             res.status(200).json(

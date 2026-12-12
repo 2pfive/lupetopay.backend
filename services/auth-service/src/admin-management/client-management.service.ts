@@ -12,6 +12,23 @@ const accountSelect = { id: true, email: true, firstname: true, lastname: true }
  * Suspendre ou désactiver un compte ferme immédiatement ses sessions ; suspendre un
  * workspace bloque l'API de paiement pour toutes ses applications (contrôle du payment-service).
  */
+interface AccountWorkspaces {
+    last_workspace_id: string | null;
+    owned_workspaces: { id: string; name: string; status: string }[];
+    workspaces: { workspace: { id: string; name: string; status: string }; role: { name: string } | null }[];
+}
+
+/** Workspace actif d'un compte : le dernier utilisé s'il est encore accessible, sinon le premier. */
+function activeWorkspaceOf(account: AccountWorkspaces) {
+    const all = [
+        ...account.owned_workspaces.map((w) => ({ id: w.id, name: w.name, status: w.status, membership: "owner" as const, role: "super_admin" as string | null })),
+        ...account.workspaces
+            .filter((m) => !account.owned_workspaces.some((w) => w.id === m.workspace.id))
+            .map((m) => ({ id: m.workspace.id, name: m.workspace.name, status: m.workspace.status, membership: "member" as const, role: m.role?.name ?? null })),
+    ];
+    return all.find((w) => w.id === account.last_workspace_id) ?? all[0] ?? null;
+}
+
 export class ClientManagementService {
 
     static async listClients(query: Record<string, unknown>) {
@@ -68,11 +85,8 @@ export class ClientManagementService {
                 created_at: row.created_at,
                 two_factor: row.totp_enabled,
                 providers: [...(row.password_hash ? ["password"] : []), ...row.identities.map((i) => i.provider)],
-                workspace: row.owned_workspaces[0]
-                    ? { ...row.owned_workspaces[0], membership: "owner" as const, role: "super_admin" }
-                    : row.workspaces[0]
-                        ? { ...row.workspaces[0].workspace, membership: "member" as const, role: row.workspaces[0].role?.name ?? null }
-                        : null,
+                workspace: activeWorkspaceOf(row),
+                workspaces_count: new Set([...row.owned_workspaces.map((w) => w.id), ...row.workspaces.map((m) => m.workspace.id)]).size,
                 last_login_at: lastLoginById.get(row.id) ?? null,
             })),
             total,
@@ -111,6 +125,8 @@ export class ClientManagementService {
         const { password_hash, totp_secret, totp_last_step, ...safe } = account;
         return {
             ...safe,
+            /** Workspace dans lequel le compte est connecté (le dernier utilisé). */
+            active_workspace: activeWorkspaceOf(account),
             has_password: !!password_hash,
             roles: account.roles.map((r) => r.client_role.name),
             sessions,

@@ -47,6 +47,19 @@ router.post("/internal/api-keys/app/:application_id/revoke", internal(async (req
     return { revoked: count };
 }));
 
+// noms des comptes et workspaces (dossiers KYC de la console d'administration)
+router.post("/internal/lookup", internal(async (req) => {
+    const uuid = (ids: unknown) => (Array.isArray(ids) ? ids.map(String) : []).filter((id) => /^[0-9a-f-]{36}$/i.test(id)).slice(0, 500);
+    const [accounts, workspaces] = await Promise.all([
+        prisma.clientAccount.findMany({ where: { id: { in: uuid(req.body?.account_ids) } }, select: { id: true, firstname: true, lastname: true, email: true } }),
+        prisma.workspace.findMany({ where: { id: { in: uuid(req.body?.workspace_ids) } }, select: { id: true, name: true, code: true } }),
+    ]);
+    return {
+        accounts: Object.fromEntries(accounts.map(({ id, ...rest }) => [id, rest])),
+        workspaces: Object.fromEntries(workspaces.map(({ id, ...rest }) => [id, rest])),
+    };
+}));
+
 router.post("/internal/notifications", internal(async (req) => WorkspaceNotificationService.publish(req.body ?? {})));
 
 export default router;

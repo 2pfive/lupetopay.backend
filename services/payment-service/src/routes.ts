@@ -1,5 +1,5 @@
-import { Router } from "express";
-import { AppError, createApiResponse } from "@app/shared";
+import { Router, type NextFunction, type Request, type Response } from "express";
+import { AppError, adminFromHeader, assertAdminPermission, createApiResponse } from "@app/shared";
 import { requireMerchant } from "./middlewares/merchant-auth";
 import { PaymentService } from "./payments/payment.service";
 import { asyncHandler } from "./lib/async-handler";
@@ -55,15 +55,6 @@ router.use("/admin", requireAdmin);
 
 // ----- opérateurs (relais vers l'operator-service ; modification réservée aux super administrateurs) -----
 
-function adminRoles(req: { headers: Record<string, unknown> }): string[] {
-    try {
-        const roles = JSON.parse(String(req.headers["x-user-data"] ?? "{}"))?.roles;
-        return Array.isArray(roles) ? roles.map(String) : [];
-    } catch {
-        return [];
-    }
-}
-
 function relayOperatorError(error: unknown): never {
     if (error instanceof OperatorClientError) {
         throw new AppError(error.message, error.http_status && error.http_status < 500 ? error.http_status : 503, error.code ?? "OPERATOR_SERVICE_ERROR");
@@ -71,29 +62,38 @@ function relayOperatorError(error: unknown): never {
     throw error;
 }
 
-router.get("/admin/operators", asyncHandler(async (_req, res) => {
+/** Permission de la console exigée pour une route d'administration. */
+const requirePermission = (code: string) => (req: Request, _res: Response, next: NextFunction) => {
+    try {
+        assertAdminPermission(adminFromHeader(req.headers["x-user-data"]), code);
+        next();
+    } catch (error) {
+        next(error);
+    }
+};
+
+router.get("/admin/operators", requirePermission("operator:read"), asyncHandler(async (_req, res) => {
     const operators = await OperatorClient.listForAdmin().catch(relayOperatorError);
     res.json(createApiResponse(true, operators, "Opérateurs"));
 }));
 
-router.patch("/admin/operators/:code", asyncHandler(async (req, res) => {
-    if (!adminRoles(req).includes("super_admin")) throw new AppError("Réservé aux super administrateurs", 403, "FORBIDDEN");
+router.patch("/admin/operators/:code", requirePermission("operator:update"), asyncHandler(async (req, res) => {
     const { name, msisdn_prefixes, is_active } = req.body ?? {};
     const operator = await OperatorClient.updateOperator(String(req.params.code), { name, msisdn_prefixes, is_active }).catch(relayOperatorError);
     res.json(createApiResponse(true, operator, "Opérateur mis à jour"));
 }));
 
-router.get("/admin/overview", asyncHandler(async (req, res) => {
+router.get("/admin/overview", requirePermission("dashboard:read"), asyncHandler(async (req, res) => {
     const overview = await PaymentAdminService.overview(req.query as Record<string, unknown>);
     res.json(createApiResponse(true, overview, "Vue d'ensemble des paiements"));
 }));
 
-router.get("/admin/payments", asyncHandler(async (req, res) => {
+router.get("/admin/payments", requirePermission("transaction:read"), asyncHandler(async (req, res) => {
     const result = await PaymentAdminService.list(req.query as Record<string, unknown>);
     res.json(createApiResponse(true, result, "Transactions récupérées"));
 }));
 
-router.get("/admin/payments/:id", asyncHandler(async (req, res) => {
+router.get("/admin/payments/:id", requirePermission("transaction:read"), asyncHandler(async (req, res) => {
     const payment = await PaymentAdminService.get(String(req.params.id));
     res.json(createApiResponse(true, payment, "Transaction récupérée"));
 }));
