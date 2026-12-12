@@ -132,6 +132,60 @@ export class PaymentDashboardService {
         };
     }
 
+    /**
+     * Indicateurs d'une application sur les `days` derniers jours, comparés aux `days` jours précédents :
+     * volume, taux de réussite, montant encaissé, délai moyen de confirmation, courbe quotidienne.
+     * L'application doit appartenir au workspace (un paiement est toujours rattaché aux deux).
+     */
+    static async applicationStats(workspaceId: string, applicationId: string, rawDays: unknown) {
+        if (!/^[0-9a-f-]{36}$/i.test(applicationId)) throw new AppError("application_id invalide", 400, "VALIDATION_ERROR");
+        const days = Math.min(Math.max(Math.trunc(Number(rawDays)) || 30, 1), 90);
+
+        const now = new Date();
+        const since = new Date(now.getTime() - days * 86_400_000);
+        const previousSince = new Date(now.getTime() - 2 * days * 86_400_000);
+
+        const [windows, daily] = await Promise.all([
+            prisma.$queryRaw<{ period: "current" | "previous"; total: bigint; successful: bigint; finished: bigint; amount: string | null; avg_seconds: number | null }[]>`
+                SELECT CASE WHEN created_at >= ${since} THEN 'current' ELSE 'previous' END AS period,
+                       COUNT(*) AS total,
+                       COUNT(*) FILTER (WHERE status = 'SUCCESSFUL') AS successful,
+                       COUNT(*) FILTER (WHERE status IN ('SUCCESSFUL', 'FAILED', 'EXPIRED')) AS finished,
+                       SUM(amount) FILTER (WHERE status = 'SUCCESSFUL')::text AS amount,
+                       AVG(EXTRACT(EPOCH FROM (completed_at - created_at))) FILTER (WHERE status = 'SUCCESSFUL' AND completed_at IS NOT NULL) AS avg_seconds
+                FROM payments
+                WHERE workspace_id = ${workspaceId}::uuid AND application_id = ${applicationId}::uuid AND created_at >= ${previousSince}
+                GROUP BY 1`,
+            prisma.$queryRaw<{ day: Date; total: bigint }[]>`
+                SELECT date_trunc('day', created_at) AS day, COUNT(*) AS total
+                FROM payments
+                WHERE workspace_id = ${workspaceId}::uuid AND application_id = ${applicationId}::uuid AND created_at >= ${since}
+                GROUP BY 1 ORDER BY 1`,
+        ]);
+
+        const shape = (period: "current" | "previous") => {
+            const row = windows.find((entry) => entry.period === period);
+            const total = Number(row?.total ?? 0);
+            const finished = Number(row?.finished ?? 0);
+            return {
+                total,
+                success_rate: finished ? Math.round((Number(row!.successful) / finished) * 1000) / 10 : null,
+                amount: Math.round(Number(row?.amount ?? 0)),
+                avg_seconds: row?.avg_seconds == null ? null : Math.round(Number(row.avg_seconds) * 10) / 10,
+            };
+        };
+
+        // une valeur par jour, y compris les jours sans paiement (courbe continue)
+        const byDay = new Map(daily.map((row) => [row.day.toISOString().slice(0, 10), Number(row.total)]));
+        const series: { day: string; total: number }[] = [];
+        for (let i = days - 1; i >= 0; i--) {
+            const day = new Date(now.getTime() - i * 86_400_000).toISOString().slice(0, 10);
+            series.push({ day, total: byDay.get(day) ?? 0 });
+        }
+
+        return { days, current: shape("current"), previous: shape("previous"), series };
+    }
+
     private static summarize(rows: { status: payment_status; currency: string; _count: { _all: number }; _sum: { amount: Prisma.Decimal | null } }[]) {
         const counts = Object.fromEntries(STATUSES.map((status) => [status, 0])) as Record<payment_status, number>;
         const successfulAmount: Record<string, string> = {};

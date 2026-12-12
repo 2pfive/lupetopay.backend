@@ -461,10 +461,18 @@ export class MerchantApplicationService {
     // CALLBACKS
     // =====================================================
 
-    static async updateWebhook(id: string, webhook_url: string, actor: AuditContext) {
-        if (!isValidUrl(webhook_url)) throw new AppError("webhook_url invalide", 400);
-
+    /** `webhook_url` vide : le webhook est supprimé (plus aucun envoi). */
+    static async updateWebhook(id: string, rawUrl: string | null, actor: AuditContext) {
         const existing = await this.getApplicationById(id);
+
+        const webhook_url = rawUrl?.trim() ? rawUrl.trim() : null;
+        if (webhook_url) {
+            if (!isValidUrl(webhook_url)) throw new AppError("webhook_url invalide", 400);
+            // refus dès l'enregistrement plutôt qu'à l'envoi : en production, un webhook en clair n'est jamais appelé
+            if (existing.environment === "PRODUCTION" && new URL(webhook_url).protocol !== "https:") {
+                throw new AppError("En production, l'URL du webhook doit être en https", 400, "WEBHOOK_HTTPS_REQUIRED");
+            }
+        }
 
         return prisma.$transaction(async (tx) => {
             const updated = await tx.merchantApplications.update({

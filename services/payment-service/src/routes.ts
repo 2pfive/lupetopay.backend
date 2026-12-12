@@ -110,6 +110,11 @@ router.get("/dashboard/workspaces/:workspace_id/payments", asyncHandler(async (r
     res.json(createApiResponse(true, result, "Paiements du workspace récupérés"));
 }));
 
+router.get("/dashboard/workspaces/:workspace_id/applications/:application_id/stats", asyncHandler(async (req, res) => {
+    const stats = await PaymentDashboardService.applicationStats(String(req.params.workspace_id), String(req.params.application_id), req.query.days);
+    res.json(createApiResponse(true, stats, "Indicateurs de l'application"));
+}));
+
 router.get("/dashboard/workspaces/:workspace_id/events", asyncHandler(async (req, res) => {
     const result = await PaymentDashboardService.events(String(req.params.workspace_id), req.query as Record<string, unknown>);
     res.json(createApiResponse(true, result, "Événements de paiement récupérés"));

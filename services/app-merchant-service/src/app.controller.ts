@@ -308,10 +308,10 @@ export class MerchantApplicationControllers {
             const { id } = req.params;
             const { webhook_url } = req.body;
 
-            if (!webhook_url) throw new AppError("webhook_url requis", 400);
+            if (webhook_url !== null && typeof webhook_url !== "string") throw new AppError("webhook_url invalide", 400);
 
             const result = await MerchantApplicationService.updateWebhook(id as string, webhook_url, actor);
-            res.status(200).json(createApiResponse(true, result, "Webhook mis à jour avec succès"));
+            res.status(200).json(createApiResponse(true, result, webhook_url ? "Webhook mis à jour avec succès" : "Webhook supprimé"));
         } catch (error: any) {
             handleApiResponseError(error, res);
         }
