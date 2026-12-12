@@ -208,6 +208,12 @@ export class ApiKeysService {
         const validSecret = await argon2.verify(apiKey.secret_hash, secret)
         if (!validSecret) throw new AppError("Clé API invalide", 401)
 
+        // Le secret est bon : on peut dire pourquoi le token est refusé. Aucune clé n'obtient de token
+        // si son application est suspendue ou désactivée, si son workspace est bloqué, ou si une clé
+        // de production vise une application repassée en sandbox. Échec fermé : si l'état de
+        // l'application ne peut pas être lu, aucun token n'est délivré (ensureApplicationExists lève 503).
+        await this.assertApplicationUsable(apiKey.application_id, apiKey.environment)
+
         await prisma.apiKey.update({
             where: { id: apiKey.id },
             data: { last_usage: new Date() }
@@ -221,6 +227,29 @@ export class ApiKeysService {
         })
 
         return { token }
+    }
+
+    private async assertApplicationUsable(application_id: string, environment: environment_type) {
+        const application = await this.ensureApplicationExists(application_id)
+
+        if (application.status && application.status !== "VALIDE") {
+            throw new AppError(
+                application.status === "SUSPENDED"
+                    ? "Application suspendue : aucun token ne peut être délivré. Réactivez l'application dans le dashboard."
+                    : "Application désactivée : aucun token ne peut être délivré.",
+                403,
+                "APPLICATION_DISABLED"
+            )
+        }
+
+        if (environment === environment_type.PRODUCTION && application.environment !== "PRODUCTION") {
+            throw new AppError("Cette clé de production vise une application qui n'est pas en production.", 403, "APPLICATION_NOT_IN_PRODUCTION")
+        }
+
+        const workspace = await prisma.workspace.findUnique({ where: { id: application.workspace_id }, select: { status: true } })
+        if (workspace && workspace.status !== "ACTIVE") {
+            throw new AppError("Workspace suspendu : aucun token ne peut être délivré. Contactez le support LupétoPay.", 403, "WORKSPACE_SUSPENDED")
+        }
     }
 
     public async revokeApiKey(id: string) {

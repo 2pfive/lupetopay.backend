@@ -126,9 +126,16 @@ export async function requireMerchant(req: Request, _res: Response, next: NextFu
 
         // Whitelist IP : en production, une whitelist vide refuse tout (échec fermé) ;
         // en sandbox, elle n'est appliquée que si le marchand en a défini une.
-        const allowedIps = (application.white_list ?? []).map((entry) => entry.ip_address);
+        const clientIp = clientIpOf(req);
+        const allowedOf = (app: typeof application) => (app.white_list ?? []).map((entry) => entry.ip_address);
+        let allowedIps = allowedOf(application);
+
         if (environment === "PRODUCTION" || allowedIps.length > 0) {
-            const clientIp = clientIpOf(req);
+            // IP refusée d'après le cache : la whitelist a peut-être été modifiée depuis (ajout d'une IP),
+            // on relit l'application avant de refuser.
+            if (!isIpAllowed(clientIp, allowedIps)) {
+                allowedIps = allowedOf(await MerchantAppClient.getApplication(application_id, { refresh: true }));
+            }
             if (!isIpAllowed(clientIp, allowedIps)) {
                 throw new AppError(
                     allowedIps.length === 0

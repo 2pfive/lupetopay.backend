@@ -21,7 +21,7 @@ export function assertPermission(user: AuthUser | undefined, code: string) {
     if (!user || user.account_type !== "admin") throw new AppError("Accès réservé aux administrateurs", 403, "FORBIDDEN");
     if (isSuperAdmin(user)) return;
     if (!user.permissions?.some((p) => p.code === code)) {
-        throw new AppError(`Permission requise : ${code}`, 403, "FORBIDDEN");
+        throw new AppError("Vous n'êtes pas autorisé à effectuer cette opération", 403, "FORBIDDEN");
     }
 }
 
