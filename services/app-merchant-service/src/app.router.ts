@@ -12,6 +12,9 @@ router.param("code", guardApplication("code"));
 // Journal d'audit de tout le workspace (réservé aux membres)
 router.get("/workspaces/:workspace_id/audit-logs", requireWorkspaceMember, controller.getWorkspaceAuditLogs.bind(controller));
 
+// Historique des envois de webhooks de toutes les applications du workspace
+router.get("/workspaces/:workspace_id/webhook-deliveries", requireWorkspaceMember, controller.listWebhookDeliveries.bind(controller));
+
 // Demandes de mise en production (validation réservée au propriétaire, vérifiée par le service)
 router.get("/workspaces/:workspace_id/production-requests", requireWorkspaceMember, controller.listProductionRequests.bind(controller));
 router.post("/production-requests/:requestId/:decision(approve|reject)", controller.decideProductionRequest.bind(controller));

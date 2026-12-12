@@ -461,6 +461,33 @@ export class MerchantApplicationService {
     // CALLBACKS
     // =====================================================
 
+    /**
+     * Historique des webhooks du workspace : les envois sont tenus par le notification-service, qui ne connaît
+     * que les applications ; on lui transmet donc uniquement celles du workspace (ou celle demandée, si elle en fait partie).
+     */
+    static async listWebhookDeliveries(workspaceId: string, query: Record<string, unknown>) {
+        const apps = await prisma.merchantApplications.findMany({ where: { workspace_id: workspaceId }, select: { id: true } });
+        let ids = apps.map((app) => app.id);
+        if (typeof query.application_id === "string" && query.application_id) {
+            ids = ids.filter((id) => id === query.application_id);
+        }
+
+        const params: Record<string, string> = { application_ids: ids.join(",") };
+        for (const key of ["status", "from", "page", "page_size"]) {
+            if (typeof query[key] === "string" && query[key]) params[key] = query[key] as string;
+        }
+
+        try {
+            const response = await axios.get(`${config.notification_service_url}/internal/webhook-deliveries`, {
+                params, timeout: 10_000, headers: { "x-service-secret": config.internal_service_secret },
+            });
+            return response.data?.data;
+        } catch (error: any) {
+            if (error.response?.status === 400) throw new AppError(error.response.data?.message || "Filtre invalide", 400);
+            throw new AppError("Historique des webhooks momentanément indisponible", 503, "SERVICE_UNAVAILABLE");
+        }
+    }
+
     /** `webhook_url` vide : le webhook est supprimé (plus aucun envoi). */
     static async updateWebhook(id: string, rawUrl: string | null, actor: AuditContext) {
         const existing = await this.getApplicationById(id);

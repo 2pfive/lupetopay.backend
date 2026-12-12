@@ -417,6 +417,15 @@ export class MerchantApplicationControllers {
         }
     }
 
+    async listWebhookDeliveries(req: Request, res: Response) {
+        try {
+            const result = await MerchantApplicationService.listWebhookDeliveries(String(req.params.workspace_id), req.query as Record<string, unknown>);
+            res.status(200).json(createApiResponse(true, result, "Historique des webhooks récupéré"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
     async getWorkspaceAuditLogs(req: Request, res: Response) {
         try {
             const q = req.query;
