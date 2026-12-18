@@ -62,3 +62,321 @@
 [2026-08-10T12:44:35.430Z] [error] [api-gateway]: [auth-service] Proxy error: 
 [2026-08-10T12:44:58.997Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
 [2026-08-10T12:44:58.998Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-08-11T01:26:35.491Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-08-11T01:26:35.493Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-08-11T01:27:16.368Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-08-11T01:27:16.370Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-08-11T22:54:50.258Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-08-11T22:54:50.259Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-08-13T11:25:16.140Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-08-13T11:25:16.141Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-08-13T11:27:05.103Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-08-13T11:27:05.103Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-08-13T11:31:24.024Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-08-13T11:31:24.025Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-08-14T16:15:38.640Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-08-14T16:15:38.642Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-08-26T12:25:42.486Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-08-26T12:25:42.487Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-08-26T12:25:55.253Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-08-26T12:25:55.269Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-11-18T08:38:28.757Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-11-18T08:38:28.763Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-11-18T08:38:28.797Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-11-18T08:38:28.819Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-11-18T09:32:24.971Z] [error] [api-gateway]: [payment-service] Proxy error: "ECONNRESET"
+[2026-11-18T09:32:24.973Z] [error] [api-gateway]: [payment-service] Proxy error: read ECONNRESET
+[2026-11-18T09:32:25.494Z] [error] [api-gateway]: [payment-service] Proxy error: "ECONNREFUSED"
+[2026-11-18T09:32:25.495Z] [error] [api-gateway]: [payment-service] Proxy error: 
+[2026-11-18T09:32:25.973Z] [error] [api-gateway]: [payment-service] Proxy error: "ECONNREFUSED"
+[2026-11-18T09:32:25.973Z] [error] [api-gateway]: [payment-service] Proxy error: 
+[2026-11-18T09:32:26.390Z] [error] [api-gateway]: [payment-service] Proxy error: "ECONNREFUSED"
+[2026-11-18T09:32:26.391Z] [error] [api-gateway]: [payment-service] Proxy error: 
+[2026-11-18T09:32:26.865Z] [error] [api-gateway]: [payment-service] Proxy error: "ECONNREFUSED"
+[2026-11-18T09:32:26.865Z] [error] [api-gateway]: [payment-service] Proxy error: 
+[2026-11-18T09:32:27.543Z] [error] [api-gateway]: [payment-service] Proxy error: "ECONNREFUSED"
+[2026-11-18T09:32:27.543Z] [error] [api-gateway]: [payment-service] Proxy error: 
+[2026-11-18T09:32:27.937Z] [error] [api-gateway]: [payment-service] Proxy error: "ECONNREFUSED"
+[2026-11-18T09:32:27.938Z] [error] [api-gateway]: [payment-service] Proxy error: 
+[2026-11-18T11:58:08.104Z] [error] [api-gateway]: [payment-service] Proxy error: "ECONNREFUSED"
+[2026-11-18T11:58:08.126Z] [error] [api-gateway]: [payment-service] Proxy error: 
+[2026-11-18T11:58:17.635Z] [error] [api-gateway]: [payment-service] Proxy error: "ECONNREFUSED"
+[2026-11-18T11:58:17.637Z] [error] [api-gateway]: [payment-service] Proxy error: 
+[2026-11-18T18:52:55.448Z] [error] [api-gateway]: [partner-service] Proxy error: "ECONNREFUSED"
+[2026-11-18T18:52:55.593Z] [error] [api-gateway]: [partner-service] Proxy error: 
+[2026-11-18T18:56:01.827Z] [error] [api-gateway]: [partner-service] Proxy error: "ECONNREFUSED"
+[2026-11-18T18:56:01.883Z] [error] [api-gateway]: [partner-service] Proxy error: 
+[2026-11-18T18:57:43.886Z] [error] [api-gateway]: [partner-service] Proxy error: "ECONNREFUSED"
+[2026-11-18T18:57:43.889Z] [error] [api-gateway]: [partner-service] Proxy error: 
+[2026-11-18T19:20:16.069Z] [error] [api-gateway]: [payment-service] Proxy error: "ECONNREFUSED"
+[2026-11-18T19:20:16.102Z] [error] [api-gateway]: [payment-service] Proxy error: 
+[2026-11-18T19:20:21.505Z] [error] [api-gateway]: [payment-service] Proxy error: "ECONNREFUSED"
+[2026-11-18T19:20:21.506Z] [error] [api-gateway]: [payment-service] Proxy error: 
+[2026-11-18T19:20:21.513Z] [error] [api-gateway]: [payment-service] Proxy error: "ECONNREFUSED"
+[2026-11-18T19:20:21.517Z] [error] [api-gateway]: [payment-service] Proxy error: 
+[2026-11-18T19:25:06.542Z] [error] [api-gateway]: [payment-service] Proxy error: "ECONNREFUSED"
+[2026-11-18T19:25:06.548Z] [error] [api-gateway]: [payment-service] Proxy error: 
+[2026-11-18T20:01:37.735Z] [error] [api-gateway]: [payment-service] Proxy error: "ECONNREFUSED"
+[2026-11-18T20:01:37.736Z] [error] [api-gateway]: [payment-service] Proxy error: 
+[2026-11-18T20:02:06.769Z] [error] [api-gateway]: [payment-service] Proxy error: "ECONNREFUSED"
+[2026-11-18T20:02:06.770Z] [error] [api-gateway]: [payment-service] Proxy error: 
+[2026-11-18T20:02:06.780Z] [error] [api-gateway]: [payment-service] Proxy error: "ECONNREFUSED"
+[2026-11-18T20:02:06.786Z] [error] [api-gateway]: [payment-service] Proxy error: 
+[2026-12-08T00:25:23.911Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T00:25:23.914Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-12-08T00:25:23.930Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T00:25:23.950Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-12-08T00:53:16.712Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T00:53:16.713Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T00:54:44.413Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T00:54:44.417Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T00:57:10.299Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T00:57:10.302Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T00:57:49.610Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T00:57:49.611Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T00:57:49.643Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T00:57:49.644Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T00:57:54.943Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T00:57:54.944Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T00:57:59.349Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T00:57:59.350Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T00:58:04.731Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T00:58:04.734Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T00:58:43.144Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T00:58:43.146Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T01:00:01.810Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T01:00:01.810Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-12-08T01:00:01.812Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T01:00:01.814Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-12-08T01:08:45.425Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T01:08:45.430Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T01:08:45.441Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T01:08:45.443Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T01:09:52.011Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T01:09:52.044Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T01:09:53.585Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T01:09:53.588Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T01:12:56.682Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T01:12:56.694Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T01:12:56.702Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T01:12:56.710Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T01:12:57.678Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T01:12:57.679Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T01:13:04.469Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T01:13:04.472Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T01:13:14.504Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T01:13:14.507Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T01:13:14.515Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T01:13:14.523Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T01:13:17.146Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T01:13:17.152Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T01:13:17.160Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T01:13:17.165Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T01:13:21.999Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T01:13:22.001Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T01:13:44.956Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T01:13:44.956Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T01:14:49.636Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T01:14:49.651Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T01:14:52.700Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T01:14:52.701Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T01:14:53.924Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T01:14:53.935Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T01:27:08.361Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-08T01:27:08.368Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-08T01:44:59.003Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-08T02:08:13.619Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T02:08:13.654Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-12-08T02:08:13.740Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T02:08:13.788Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-12-08T02:08:18.826Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T02:08:18.834Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-12-08T02:23:07.248Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-08T02:23:07.287Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-08T19:53:31.564Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T19:53:31.564Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T19:53:35.186Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T19:53:35.186Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T19:53:37.415Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T19:53:37.415Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T19:53:41.753Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T19:53:41.754Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-08T19:56:57.702Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-08T19:56:57.703Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-09T20:32:55.027Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-12-09T20:32:55.028Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-12-09T20:33:02.226Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-12-09T20:33:02.226Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-12-09T20:35:13.851Z] [error] [api-gateway]: [payment-service] Proxy error: "ECONNREFUSED"
+[2026-12-09T20:35:13.851Z] [error] [api-gateway]: [payment-service] Proxy error: 
+[2026-12-10T23:30:17.421Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-10T23:30:17.441Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-10T23:32:02.993Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-10T23:32:03.008Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-10T23:32:37.394Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-10T23:32:51.131Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-10T23:32:51.139Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-10T23:45:09.236Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-10T23:45:09.406Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-10T23:51:12.357Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-10T23:51:12.387Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-10T23:51:12.407Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-10T23:51:14.148Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-10T23:52:27.607Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-10T23:53:19.023Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-10T23:53:21.222Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-10T23:53:36.633Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-10T23:53:36.662Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-10T23:54:10.203Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-10T23:54:10.207Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-10T23:56:10.012Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-10T23:56:14.966Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-10T23:56:15.498Z] [error] [api-gateway]: Unhandled error Permission refusée
+[2026-12-11T01:44:05.667Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-11T01:44:05.673Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-11T01:44:05.684Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-11T01:44:05.685Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-11T01:44:07.765Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-11T01:44:07.765Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-11T01:44:09.847Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-11T01:44:09.847Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-11T01:50:07.706Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-11T01:50:07.707Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-11T01:54:21.069Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-11T01:54:21.069Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-11T01:54:21.173Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-11T01:54:21.173Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-11T01:54:23.608Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-11T01:54:23.609Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-11T01:54:29.081Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-11T01:54:29.082Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-11T01:54:31.570Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-11T01:54:31.570Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-11T02:00:33.397Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-11T02:00:33.397Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-11T02:03:18.527Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-11T02:03:18.527Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-11T02:13:46.426Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-11T02:13:46.426Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-11T02:15:25.166Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-11T02:15:25.166Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-11T02:15:30.182Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-11T02:15:30.182Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-11T02:15:30.962Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-11T02:15:30.962Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-11T02:15:31.419Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-11T02:15:31.419Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-11T02:15:31.619Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-11T02:15:31.620Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-11T02:15:31.799Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-11T02:15:31.799Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-11T02:15:31.980Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-11T02:15:31.980Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-11T02:15:32.195Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-11T02:15:32.196Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-11T02:15:32.369Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-11T02:15:32.369Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-11T02:15:32.568Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-11T02:15:32.568Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-11T02:15:58.234Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-11T02:15:58.234Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-11T21:26:04.242Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-12-11T21:26:04.243Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-12-11T21:31:38.704Z] [error] [api-gateway]: Unhandled error Cette ressource appartient à un autre de vos workspaces : sélectionnez-le d'abord
+[2026-12-11T21:31:39.201Z] [error] [api-gateway]: Unhandled error Cette ressource appartient à un autre de vos workspaces : sélectionnez-le d'abord
+[2026-12-12T00:17:39.746Z] [error] [api-gateway]: [auth-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T00:17:39.747Z] [error] [api-gateway]: [auth-service] Proxy error: 
+[2026-12-12T01:14:44.109Z] [error] [api-gateway]: [payment-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T01:14:44.121Z] [error] [api-gateway]: [payment-service] Proxy error: 
+[2026-12-12T01:19:33.953Z] [error] [api-gateway]: [payment-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T01:19:33.954Z] [error] [api-gateway]: [payment-service] Proxy error: 
+[2026-12-12T01:19:39.507Z] [error] [api-gateway]: [payment-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T01:19:39.507Z] [error] [api-gateway]: [payment-service] Proxy error: 
+[2026-12-12T01:44:16.523Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T01:44:16.523Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T01:44:17.556Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T01:44:17.556Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T01:52:30.013Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T01:52:30.014Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T01:52:31.309Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T01:52:31.309Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T01:52:31.311Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T01:52:31.311Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T01:52:36.261Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T01:52:36.261Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T01:52:38.627Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T01:52:38.627Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T01:52:42.543Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T01:52:42.544Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T01:52:50.529Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T01:52:50.529Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T01:52:52.065Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T01:52:52.066Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T01:52:59.858Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T01:52:59.858Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T02:09:32.789Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T02:09:32.790Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:33:58.646Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:33:58.648Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:33:58.825Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:33:58.826Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:34:02.595Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:34:02.595Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:34:15.623Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:34:15.623Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:34:15.683Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:34:15.683Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:34:20.863Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:34:20.863Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:34:20.893Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:34:20.893Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:34:24.981Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:34:24.982Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:34:26.377Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:34:26.377Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:34:26.391Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:34:26.391Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:34:26.785Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:34:26.786Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:34:26.809Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:34:26.810Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:35:20.651Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:35:20.652Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:35:21.170Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:35:21.170Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:35:23.932Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:35:23.932Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:35:24.027Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:35:24.027Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:35:24.181Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:35:24.181Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:35:25.094Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:35:25.095Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:35:25.097Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:35:25.097Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:35:25.601Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:35:25.602Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:35:25.643Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:35:25.643Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:35:26.626Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:35:26.626Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:35:26.639Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:35:26.640Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:35:27.399Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:35:27.399Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:35:31.977Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:35:31.977Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:35:41.215Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:35:41.215Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:35:41.241Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:35:41.241Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:36:08.371Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:36:08.372Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:36:08.417Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:36:08.418Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:37:27.874Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:37:27.875Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:37:27.913Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:37:27.915Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 
+[2026-12-12T15:37:32.021Z] [error] [api-gateway]: [app-merchant-service] Proxy error: "ECONNREFUSED"
+[2026-12-12T15:37:32.021Z] [error] [api-gateway]: [app-merchant-service] Proxy error: 

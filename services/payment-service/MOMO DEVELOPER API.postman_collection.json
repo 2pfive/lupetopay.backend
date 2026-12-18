@@ -1,0 +1,828 @@
+{
+  "info": {
+    "_postman_id": "51fa9a23-d7ad-4593-86dd-cfdfd990cf96",
+    "name": "MOMO DEVELOPER API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "50604722",
+    "_collection_link": "https://go.postman.co/collection/50604722-51fa9a23-d7ad-4593-86dd-cfdfd990cf96?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Api key & Api User Management",
+      "item": [
+        {
+          "name": "create api user",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Ocp-Apim-Subscription-Key",
+                "value": "185e266a43c6418d9cf07c4b17f96f09",
+                "type": "text"
+              },
+              {
+                "key": "X-Reference-Id",
+                "value": "90365ec5-cae8-4014-9f75-041b98779c1e",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"providerCallbackHost\": \"string\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/v1_0/apiuser",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1_0",
+                "apiuser"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get api user",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Ocp-Apim-Subscription-Key",
+                "value": "185e266a43c6418d9cf07c4b17f96f09",
+                "type": "text"
+              },
+              {
+                "key": "X-Reference-Id",
+                "value": "90365ec5-cae8-4014-9f75-041b98779c1e",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"providerCallbackHost\": \"string\"\r\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1_0/apiuser/{{X-reference-Id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1_0",
+                "apiuser",
+                "{{X-reference-Id}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "get api user",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Ocp-Apim-Subscription-Key",
+                    "value": "185e266a43c6418d9cf07c4b17f96f09",
+                    "type": "text"
+                  },
+                  {
+                    "key": "X-Reference-Id",
+                    "value": "90365ec5-cae8-4014-9f75-041b98779c1e",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"providerCallbackHost\": \"string\"\r\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/v1_0/apiuser/{{X-reference-Id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1_0",
+                    "apiuser",
+                    "{{X-reference-Id}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Content-Length",
+                  "value": "63"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=utf-8"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "1; mode=block"
+                },
+                {
+                  "key": "Request-Context",
+                  "value": "appId=cid-v1:e996501c-e721-4ac1-97ff-dc6887b85e8c"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 06 Aug 2026 16:54:56 GMT"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"providerCallbackHost\": \"string\",\n    \"targetEnvironment\": \"sandbox\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "create api key",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Ocp-Apim-Subscription-Key",
+                "value": "185e266a43c6418d9cf07c4b17f96f09",
+                "type": "text"
+              },
+              {
+                "key": "X-Reference-Id",
+                "value": "90365ec5-cae8-4014-9f75-041b98779c1e",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"providerCallbackHost\": \"string\"\r\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1_0/apiuser/{{X-Reference-Id}}/apikey",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1_0",
+                "apiuser",
+                "{{X-Reference-Id}}",
+                "apikey"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "oauth",
+      "item": [
+        {
+          "name": "create access token",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{X-Reference-Id}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{apikey}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Ocp-Apim-Subscription-Key",
+                "value": "185e266a43c6418d9cf07c4b17f96f09",
+                "type": "text"
+              },
+              {
+                "key": "X-Reference-Id",
+                "value": "90365ec5-cae8-4014-9f75-041b98779c1e",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"providerCallbackHost\": \"string\"\r\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/collection/token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collection",
+                "token",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "create oauth2 token",
+          "request": {
+            "method": "POST",
+            "header": []
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "payment",
+      "item": [
+        {
+          "name": "create payment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Ocp-Apim-Subscription-Key",
+                "value": "185e266a43c6418d9cf07c4b17f96f09",
+                "type": "text"
+              },
+              {
+                "key": "X-Reference-Id",
+                "value": "{{X-Reference-Id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Target-Environment",
+                "value": "sandbox",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"externalTransactionId\": \"5b4447ee-b716-40c4-a36b-f0bf4fb46c6c\",\r\n    \"money\": {\r\n        \"amount\": \"1000\",\r\n        \"currency\": \"EUR\"\r\n    },\r\n    \"customerReference\": \"069992793\",\r\n    \"serviceProviderUserName\": \"Electricity Inc.\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/collection/v2_0/payment",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collection",
+                "v2_0",
+                "payment"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get account balance",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Target-Environment",
+                "value": "sandbox",
+                "type": "text"
+              },
+              {
+                "key": "Ocp-Apim-Subscription-Key",
+                "value": "{{subscription_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/collection/v1_0/account/balance",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collection",
+                "v1_0",
+                "account",
+                "balance"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "get account balance",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Target-Environment",
+                    "value": "sandbox",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Ocp-Apim-Subscription-Key",
+                    "value": "{{subscription_key}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/collection/v1_0/account/balance",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "collection",
+                    "v1_0",
+                    "account",
+                    "balance"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Content-Length",
+                  "value": "43"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=utf-8"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "1; mode=block"
+                },
+                {
+                  "key": "Request-Context",
+                  "value": "appId=cid-v1:e996501c-e721-4ac1-97ff-dc6887b85e8c"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 06 Aug 2026 17:00:34 GMT"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"availableBalance\": \"-25\",\n    \"currency\": \"EUR\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "request to pay",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Ocp-Apim-Subscription-Key",
+                "value": "185e266a43c6418d9cf07c4b17f96f09",
+                "type": "text"
+              },
+              {
+                "key": "X-Reference-Id",
+                "value": "90365ec5-cae8-4014-9f75-041b98779c1e",
+                "type": "text"
+              },
+              {
+                "key": "X-Target-Environment",
+                "value": "sandbox",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"amount\": \"1000\",\r\n    \"currency\": \"EUR\",\r\n    \"externalId\": \"PAY-20260806-0001\",\r\n    \"payer\": {\r\n        \"partyIdType\": \"MSISDN\",\r\n        \"partyId\": \"242069371929\"\r\n    },\r\n    \"payerMessage\": \"string\",\r\n    \"payeeNote\": \"string\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/collection/v1_0/requesttopay",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collection",
+                "v1_0",
+                "requesttopay"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Ocp-Apim-Subscription-Key",
+                    "value": "185e266a43c6418d9cf07c4b17f96f09",
+                    "type": "text"
+                  },
+                  {
+                    "key": "X-Reference-Id",
+                    "value": "90365ec5-cae8-4014-9f75-041b98779c1e",
+                    "type": "text"
+                  },
+                  {
+                    "key": "X-Target-Environment",
+                    "value": "sandbox",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"amount\": \"1000\",\r\n    \"currency\": \"EUR\",\r\n    \"externalId\": \"PAY-20260806-0001\",\r\n    \"payer\": {\r\n        \"partyIdType\": \"MSISDN\",\r\n        \"partyId\": \"242069371929\"\r\n    },\r\n    \"payerMessage\": \"string\",\r\n    \"payeeNote\": \"string\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/collection/v1_0/requesttopay",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "collection",
+                    "v1_0",
+                    "requesttopay"
+                  ]
+                }
+              },
+              "status": "Accepted",
+              "code": 202,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Content-Length",
+                  "value": "0"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "1; mode=block"
+                },
+                {
+                  "key": "Request-Context",
+                  "value": "appId=cid-v1:e996501c-e721-4ac1-97ff-dc6887b85e8c"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 06 Aug 2026 17:28:20 GMT"
+                }
+              ],
+              "cookie": [],
+              "body": null
+            },
+            {
+              "name": "duplicated reference id",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Ocp-Apim-Subscription-Key",
+                    "value": "185e266a43c6418d9cf07c4b17f96f09",
+                    "type": "text"
+                  },
+                  {
+                    "key": "X-Reference-Id",
+                    "value": "90365ec5-cae8-4014-9f75-041b98779c1e",
+                    "type": "text"
+                  },
+                  {
+                    "key": "X-Target-Environment",
+                    "value": "sandbox",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"amount\": \"1000\",\r\n    \"currency\": \"EUR\",\r\n    \"externalId\": \"PAY-20260806-0001\",\r\n    \"payer\": {\r\n        \"partyIdType\": \"MSISDN\",\r\n        \"partyId\": \"242069371929\"\r\n    },\r\n    \"payerMessage\": \"string\",\r\n    \"payeeNote\": \"string\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/collection/v1_0/requesttopay",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "collection",
+                    "v1_0",
+                    "requesttopay"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Content-Length",
+                  "value": "99"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=utf-8"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "1; mode=block"
+                },
+                {
+                  "key": "Request-Context",
+                  "value": "appId=cid-v1:e996501c-e721-4ac1-97ff-dc6887b85e8c"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 06 Aug 2026 17:31:45 GMT"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Duplicated reference id. Creation of resource failed.\",\n    \"code\": \"RESOURCE_ALREADY_EXIST\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "pre-approval",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Ocp-Apim-Subscription-Key",
+                "value": "185e266a43c6418d9cf07c4b17f96f09",
+                "type": "text"
+              },
+              {
+                "key": "X-Reference-Id",
+                "value": "2e6601b7-f3a6-4aa9-85ce-c800e2647bd8",
+                "type": "text"
+              },
+              {
+                "key": "X-Target-Environment",
+                "value": "sandbox",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"payer\": {\r\n        \"partyIdType\": \"MSISDN\",\r\n        \"partyId\": \"242069992793\"\r\n    },\r\n    \"payerCurrency\": \"EUR\",\r\n    \"payerMessage\": \"string (Message to the end user.)\",\r\n    \"validityTime\": 3600\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/collection/v2_0/preapproval",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "collection",
+                "v2_0",
+                "preapproval"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "pre-approval success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Ocp-Apim-Subscription-Key",
+                    "value": "185e266a43c6418d9cf07c4b17f96f09",
+                    "type": "text"
+                  },
+                  {
+                    "key": "X-Reference-Id",
+                    "value": "2e6601b7-f3a6-4aa9-85ce-c800e2647bd8",
+                    "type": "text"
+                  },
+                  {
+                    "key": "X-Target-Environment",
+                    "value": "sandbox",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"payer\": {\r\n        \"partyIdType\": \"MSISDN\",\r\n        \"partyId\": \"242069992793\"\r\n    },\r\n    \"payerCurrency\": \"EUR\",\r\n    \"payerMessage\": \"string (Message to the end user.)\",\r\n    \"validityTime\": 3600\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/collection/v2_0/preapproval",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "collection",
+                    "v2_0",
+                    "preapproval"
+                  ]
+                }
+              },
+              "status": "Accepted",
+              "code": 202,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "Content-Length",
+                  "value": "0"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "1; mode=block"
+                },
+                {
+                  "key": "Request-Context",
+                  "value": "appId=cid-v1:e996501c-e721-4ac1-97ff-dc6887b85e8c"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 06 Aug 2026 17:49:54 GMT"
+                }
+              ],
+              "cookie": [],
+              "body": null
+            }
+          ]
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{access_token}}",
+            "type": "string"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "withdrawal",
+      "item": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": ""
+    },
+    {
+      "key": "X-Reference-Id",
+      "secret": true
+    },
+    {
+      "key": "apikey",
+      "secret": true
+    },
+    {
+      "key": "subscription_key",
+      "secret": true
+    },
+    {
+      "key": "access_token",
+      "secret": true
+    }
+  ]
+}

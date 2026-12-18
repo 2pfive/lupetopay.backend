@@ -316,19 +316,6 @@ export class WorkspaceInvitaion {
                 }
             });
 
-        if (existingInvitation) {
-            // Le statut n'est basculé en EXPIRED qu'à l'ouverture du lien : une invitation
-            // dont la date est dépassée ne doit pas empêcher d'en envoyer une nouvelle.
-            if (existingInvitation.expires_at < new Date()) {
-                await prisma.workspaceInvitation.update({
-                    where: { id: existingInvitation.id },
-                    data: { status: "EXPIRED" }
-                });
-            } else {
-                throw new AppError("Une invitation est déjà en attente pour cette adresse email", 409);
-            }
-        }
-
         // --------------------------------------------------
         //  Générer le token
         // --------------------------------------------------
@@ -350,8 +337,34 @@ export class WorkspaceInvitaion {
             expiresAt.getDate() + 7
         )
 
-        const invitation =
-            await prisma.workspaceInvitation.create({
+        // Une invitation encore valable est renouvelée (nouveau lien) au lieu
+        // de bloquer l'envoi : le premier email a souvent été manqué.
+        // Une invitation dont la date est dépassée est close, puis une nouvelle est créée.
+        const invitationInclude = { workspace: true, role: true, inviter: true } as const
+        let invitation
+        let resent = false
+
+        if (existingInvitation && existingInvitation.expires_at >= new Date()) {
+            resent = true
+            invitation = await prisma.workspaceInvitation.update({
+                where: { id: existingInvitation.id },
+                data: {
+                    inviter_id: data.inviter_id,
+                    role_id: role.id,
+                    token_hash: tokenHash,
+                    expires_at: expiresAt,
+                },
+                include: invitationInclude
+            })
+        } else {
+            if (existingInvitation) {
+                await prisma.workspaceInvitation.update({
+                    where: { id: existingInvitation.id },
+                    data: { status: "EXPIRED" }
+                });
+            }
+
+            invitation = await prisma.workspaceInvitation.create({
                 data: {
                     workspace_id: data.workspace_id,
                     inviter_id: data.inviter_id,
@@ -361,18 +374,41 @@ export class WorkspaceInvitaion {
                     status: "PENDING",
                     expires_at: expiresAt
                 },
-                include: {
-                    workspace: true,
-                    role: true,
-                    inviter: true
-                }
+                include: invitationInclude
             });
+        }
 
-        // --------------------------------------------------
-        //  Publier l'événement de notification
-        //  pour que le notification-service envoie un email
-        // --------------------------------------------------
+        await WorkspaceInvitaion.publishInvitationEmail(
+            invitation,
+            token,
+            account ? `${account.firstname} ${account.lastname}` : undefined
+        );
 
+        // Le token n'est jamais renvoyé à l'inviteur : il ne doit circuler
+        // que par l'email envoyé à la personne invitée.
+        const { token_hash: _tokenHash, ...safeInvitation } = invitation;
+
+        return {
+            invitation: safeInvitation,
+            resent
+        };
+
+    }
+
+    /** Publie l'email d'invitation. L'échec est visible : sinon l'invité ne reçoit jamais le lien. */
+    private static async publishInvitationEmail(
+        invitation: {
+            id: string;
+            email: string;
+            expires_at: Date;
+            workspace_id: string;
+            workspace: { name: string };
+            role: { name: string };
+            inviter: { firstname: string; lastname: string };
+        },
+        token: string,
+        recipientName?: string
+    ) {
         try {
             const event = EventFactory.create(
                 ROUTING_KEYS.NOTIFICATION.EMAIL,
@@ -380,9 +416,7 @@ export class WorkspaceInvitaion {
                 {
                     template: "workspace-invitation",
                     recipient: invitation.email,
-                    recipient_name: account
-                        ? `${account.firstname} ${account.lastname}`
-                        : undefined,
+                    recipient_name: recipientName,
                     subject: `Invitation à rejoindre le workspace ${invitation.workspace.name}`,
                     workspace_name: invitation.workspace.name,
                     inviter_name: `${invitation.inviter.firstname} ${invitation.inviter.lastname}`,
@@ -396,20 +430,9 @@ export class WorkspaceInvitaion {
 
             await eventBus.publish(event);
         } catch (error) {
-            logger.error(
-                "Impossible de publier l'événement d'invitation",
-                error
-            );
+            logger.error("Impossible de publier l'événement d'invitation", error);
+            throw new AppError("Impossible d'envoyer l'email d'invitation. Réessayez dans un instant.", 502);
         }
-
-        // Le token n'est jamais renvoyé à l'inviteur : il ne doit circuler
-        // que par l'email envoyé à la personne invitée.
-        const { token_hash: _tokenHash, ...safeInvitation } = invitation;
-
-        return {
-            invitation: safeInvitation
-        };
-
     }
 
     /**

@@ -952,7 +952,7 @@ export class AuthControllers {
             return res.status(201).json(createApiResponse(
                 true,
                 result,
-                "Invitation créée avec succès"
+                result.resent ? "Invitation renvoyée" : "Invitation créée avec succès"
             ))
 
         } catch (error) {
