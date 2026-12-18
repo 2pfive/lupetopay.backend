@@ -562,12 +562,27 @@ export class PartnerService {
                 include: {
                     policy: {
                         include: { requirements: true }
+                    },
+                    demandeMarchandes: {
+                        orderBy: { created_at: "desc" },
+                        take: 1
                     }
                 }
             })
 
             if (!kyc) {
                 throw new AppError("KYC introuvable", 404);
+            }
+
+            // Le client ne peut déposer ses pièces qu'une fois la demande marchande
+            // acceptée par un administrateur (statut EN_ATTENTE) : tant qu'elle est encore
+            // INITIEE, ou si elle a été rejetée, le dossier KYC reste fermé au dépôt.
+            const latestDemande = kyc.demandeMarchandes[0];
+            if (!latestDemande || latestDemande.status === DemandeStatut.INITIEE) {
+                throw new AppError("Votre demande marchande doit d'abord être acceptée par un administrateur avant de pouvoir déposer vos pièces justificatives.", 403);
+            }
+            if (latestDemande.status === DemandeStatut.REJETEE) {
+                throw new AppError("Votre demande marchande a été rejetée, le dépôt de pièces n'est plus possible.", 403);
             }
 
             const requirements = kyc.policy?.requirements || []

@@ -128,6 +128,15 @@ export class WorkspaceNotificationService {
         return { updated: count };
     }
 
+    /** Supprime la notification de la liste du compte uniquement (les autres destinataires la gardent). */
+    static async deleteOne(accountId: string, notificationId: string) {
+        const { count } = await prisma.notificationRecipient.deleteMany({
+            where: { account_id: accountId, notification_id: notificationId },
+        });
+        if (!count) throw new AppError("Notification introuvable", 404);
+        return { deleted: true };
+    }
+
     static async getSettings(accountId: string) {
         const workspace = await this.currentWorkspace(accountId);
         const saved = await prisma.notificationSetting.findMany({ where: { workspace_id: workspace.id } });

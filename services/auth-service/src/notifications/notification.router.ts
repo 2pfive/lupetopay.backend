@@ -25,6 +25,9 @@ router.patch("/client/notifications/read-all", client(async (_req, id) => Worksp
 router.patch("/client/notifications/:notification_id/read", client(async (req, id) =>
     WorkspaceNotificationService.markRead(id, String(req.params.notification_id))));
 
+router.delete("/client/notifications/:notification_id", client(async (req, id) =>
+    WorkspaceNotificationService.deleteOne(id, String(req.params.notification_id))));
+
 router.get("/client/notification-settings", client(async (_req, id) => WorkspaceNotificationService.getSettings(id)));
 
 router.put("/client/notification-settings", client(async (req, id) =>

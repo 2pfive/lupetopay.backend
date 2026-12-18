@@ -114,6 +114,11 @@ export class KycReviewService {
                 throw new AppError("Ce dossier est déjà clôturé.", 409);
             }
 
+            const latestDemandeBeforeUpdate = kyc.demandeMarchandes[0];
+            if (kyc.status === KYCStatus.VALIDATED && latestDemandeBeforeUpdate?.status === DemandeStatut.VALIDEE) {
+                throw new AppError("Ce dossier est déjà validé, il ne peut plus être clôturé.", 409);
+            }
+
             const updatedProfile = await tx.kYCProfile.update({
                 where: { id: kyc.id },
                 data: { status: KYCStatus.REJECTED, step: KYCStep.FINAL_DECISION }
