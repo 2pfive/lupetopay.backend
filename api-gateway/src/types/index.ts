@@ -25,9 +25,12 @@ export interface Config {
     GATEWAY_JWT_EXPIRES_IN: string,
     LOG_LEVEL: string,
     PUBLIC_KEY:string,
+    INTERNAL_SERVICE_SECRET?:string,
     AUTH_SERVICE_URL: string,
     PAYMENT_SERVICE_URL: string,
     APP_MERCHANT_SERVICE_URL:string,
     PARTNER_SERVICE_URL: string,
-    NOTIFICATION_SERVICE_URL:string
+    NOTIFICATION_SERVICE_URL:string,
+    CLIENT_URL?: string,
+    ADMIN_URL?: string,
 }

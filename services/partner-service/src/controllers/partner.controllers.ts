@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { PartnerService } from "../services/partner.service";
 import { KycReviewService } from "../services/kyc-review.service";
+import { notifyKyc } from "../utils/notify";
 import { createApiResponse } from "../utils/apiResponse";
 import { CreateProfilMerchantDTO } from "../dto/create-profil-merchant.dto";
 import { CreateKYCProfileDTO } from "../dto/create-kyc-profile.dto";
@@ -10,6 +11,18 @@ import { KycSubmissionDto } from "../dto/submission-kyc.dto";
 import { DocumentType } from "../generated/prisma/enums";
 import { json, text } from "node:stream/consumers";
 
+
+/**
+ * Workspace auquel se limite un appel. Un compte marchand n'agit que sur son workspace actif
+ * (celui de son jeton) ; l'administrateur peut préciser ?workspace_id=.
+ */
+function scopeOf(req: Request): string | undefined {
+    if (req.user?.account_type === "client") {
+        if (!req.user.workspace_id) throw new AppError("Aucun workspace actif", 403);
+        return req.user.workspace_id;
+    }
+    return typeof req.query.workspace_id === "string" ? req.query.workspace_id : undefined;
+}
 
 export class PartnerController {
 
@@ -24,12 +37,17 @@ export class PartnerController {
                 secteurActivite,
                 adresseLegale,
                 pays,
-                profileType
+                profileType,
+                workspace_id
             } = req.body
 
+            const userHeader = req.headers["x-user-data"];
+
             const result = await PartnerService.createPartner({
-                raisonSociale, secteurActivite, adresseLegale, pays, profileType, clientApiId: req.user.account_id
-            })
+                raisonSociale, secteurActivite, adresseLegale, pays, profileType,
+                clientApiId: req.user.account_id,
+                workspaceId: workspace_id
+            }, typeof userHeader === "string" ? userHeader : undefined)
 
             res.status(201).json(createApiResponse({
                 success: true,
@@ -81,6 +99,15 @@ export class PartnerController {
                 status, demande_id: demande_id as string, comment, admin_id: req.user.account_id
             })
 
+            const approved = result.status === "VALIDEE";
+            void notifyKyc(
+                result.kyc_id,
+                approved ? "Demande marchande validée" : "Demande marchande rejetée",
+                approved
+                    ? "Votre demande marchande est validée : vos applications peuvent passer en production."
+                    : `Votre demande marchande a été rejetée.${comment ? ` Motif : ${comment}` : ""}`,
+            );
+
             res.status(200).json(createApiResponse({
                 success: true,
                 data: result,
@@ -95,7 +122,7 @@ export class PartnerController {
         const { client_api_id } = req.params
         if (!client_api_id) throw new AppError('id client api requis', 400)
         try {
-            const result = await PartnerService.getMerchantOnboarding(client_api_id as string)
+            const result = await PartnerService.getMerchantOnboarding(client_api_id as string, scopeOf(req))
             res.status(200).json(createApiResponse({
                 success: true,
                 message: "opération réussie",
@@ -109,6 +136,23 @@ export class PartnerController {
         }
     }
 
+    async listKycDossiers(req: Request, res: Response) {
+        try {
+            if (!req.user?.account_id) throw new AppError("Non authentifié", 401);
+            if (req.user.account_type !== 'admin') throw new AppError("type de compte non autorisé à faire ce type de requête", 403);
+
+            const result = await PartnerService.listKycDossiers()
+
+            res.status(200).json(createApiResponse({
+                success: true,
+                message: "dossiers KYC récupérés",
+                data: result
+            }))
+        } catch (error: any) {
+            handleApiResponseError(error, res)
+        }
+    }
+
     async getKycAttempts(req: Request, res: Response) {
         try {
             if (!req.user?.account_id) throw new AppError("Non authentifié", 401);
@@ -117,7 +161,7 @@ export class PartnerController {
             const { client_api_id } = req.params;
             if (!client_api_id) throw new AppError('id client api requis', 400)
 
-            const result = await PartnerService.getKycAttempts(client_api_id as string)
+            const result = await PartnerService.getKycAttempts(client_api_id as string, scopeOf(req))
 
             res.status(200).json(createApiResponse({
                 success: true,
@@ -133,13 +177,19 @@ export class PartnerController {
         try {
             const { account_id } = req.params;
             if (!account_id) throw new AppError("account_id requis", 400);
+            // seul le propriétaire du dossier dépose les pièces, dans son workspace actif
+            if (req.user?.account_type !== "client" || req.user.account_id !== account_id) {
+                throw new AppError("Vous n'êtes pas autorisé à effectuer cette opération", 403);
+            }
 
             /**
              * 1. Structure initiale FIXE basée sur DocumentType,
              * complétée par les codes de requirements sans document_types
              * (ex: requirements TEXT_ONLY comme le numéro de téléphone)
              */
-            const CUSTOM_REQUIREMENT_CODES = ["PHONE_NUMBER"] as const;
+            // Doit rester aligné avec les codes des requirements sans DocumentType
+            // du seed (prisma/seed.ts) et SUBMITTABLE_CUSTOM_CODES côté front.
+            const CUSTOM_REQUIREMENT_CODES = ["PHONE_NUMBER", "TAX_NUMBER", "UBO"] as const;
 
             const payloadMap: Record<string, KycSubmissionDto> =
                 [...Object.values(DocumentType), ...CUSTOM_REQUIREMENT_CODES].reduce((acc, key) => {
@@ -151,9 +201,9 @@ export class PartnerController {
                     };
                     return acc;
                 }, {} as Record<string, KycSubmissionDto>);
-            
-            console.log("payload map",payloadMap);
-            
+
+            console.log("payload map", payloadMap);
+
             /**
              * 2. Remplissage avec les valeurs text/json si disponibles
              */
@@ -163,8 +213,8 @@ export class PartnerController {
                     const values = typeof req.body.values === 'string'
                         ? JSON.parse(req.body.values)
                         : req.body.values;
-                    console.log("values 👀👀👀👀👀",values);
-                    
+                    console.log("values 👀👀👀👀👀", values);
+
                     for (const [type, value] of Object.entries(values)) {
                         const docType = type;
                         if (payloadMap[docType]) {
@@ -222,9 +272,10 @@ export class PartnerController {
                     item.documents.length > 0
                 );
 
-            console.log("payload",payload);
-            
-            const result = await PartnerService.submitKYC(account_id as string, payload);
+            console.log("payload", payload);
+
+            const result = await PartnerService.submitKYC(account_id as string, payload, scopeOf(req));
+            void notifyKyc(result.kyc.id, "Dossier KYC soumis", "Des pièces ont été envoyées pour vérification.");
 
             res.status(201).json(createApiResponse({
                 success: true,
@@ -254,6 +305,12 @@ export class PartnerController {
                 admin_id: req.user.account_id
             });
 
+            void notifyKyc(
+                kyc_id as string,
+                "Une pièce de votre dossier KYC a été examinée",
+                `Consultez votre dossier pour voir le résultat.${reviewer_comment ? ` Commentaire : ${reviewer_comment}` : ""}`,
+            );
+
             res.status(200).json(createApiResponse({
                 success: true,
                 data: result,
@@ -278,11 +335,47 @@ export class PartnerController {
                 admin_id: req.user.account_id
             });
 
+            void notifyKyc(kyc_id as string, "Dossier KYC clôturé", `Votre dossier a été clôturé. Motif : ${reason}`);
+
             res.status(200).json(createApiResponse({
                 success: true,
                 data: result,
                 message: "dossier KYC clôturé définitivement"
             }));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    async verifyEligibility(req: Request, res: Response) {
+        try {
+            const { account_id } = req.params
+            if (!account_id) throw new AppError("account_id requis", 400)
+
+            const result = await PartnerService.verifyEligibility(account_id as string, scopeOf(req))
+            res.status(200).json(createApiResponse({
+                success: true,
+                data: result,
+                message: "statut d'éligilibité récupéré avec succès"
+            }))
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
+    // Destiné à être appelé par app-merchant-service avant un passage en
+    // production : une application appartient à un workspace, pas à un client.
+    async verifyEligibilityByWorkspace(req: Request, res: Response) {
+        try {
+            const { workspace_id } = req.params
+            if (!workspace_id) throw new AppError("workspace_id requis", 400)
+
+            const result = await PartnerService.verifyEligibilityByWorkspace(workspace_id as string)
+            res.status(200).json(createApiResponse({
+                success: true,
+                data: result,
+                message: "statut d'éligilibité récupéré avec succès"
+            }))
         } catch (error: any) {
             handleApiResponseError(error, res);
         }

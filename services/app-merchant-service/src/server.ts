@@ -4,7 +4,8 @@ import cors from "cors";
 import { Response, Request, RequestHandler } from "express";
 import { errorMiddleware } from "./app.middlewares";
 import cookieParser from "cookie-parser";
-import { logger } from "@app/shared";
+import { logger, extractUser } from "@app/shared";
+
 import { config } from "./config/config";
 import router from "./app.router";
 
@@ -14,8 +15,11 @@ const app = express();
 
 app.use(cookieParser() as unknown as RequestHandler);
 app.use(express.json());
-app.use(cors());
-// app.use(extractUser)
+app.use(cors({
+    origin: config.client_url,
+    credentials: true,
+}));
+app.use(extractUser);
 
 // log des requêtes entrantes
 app.use((req, _res, next) => {
@@ -25,8 +29,6 @@ app.use((req, _res, next) => {
     });
     next();
 });
-
-app.use(router);
 
 app.get("/health", (req: Request, res: Response) => {
     const start = Date.now();
@@ -57,6 +59,8 @@ app.get("/health", (req: Request, res: Response) => {
 
     res.status(200).json(healthData);
 });
+
+app.use(router);
 
 // middleware global d'erreur
 app.use(errorMiddleware);

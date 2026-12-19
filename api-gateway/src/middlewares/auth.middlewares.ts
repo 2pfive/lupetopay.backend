@@ -31,7 +31,7 @@ export function requireRoles(...allowedRoles: string[]) {
             if (!hasRole) {
 
                 throw new AppError(
-                    "Accès refusé",
+                    "Vous n'êtes pas autorisé à effectuer cette opération",
                     403
                 );
             }
@@ -59,11 +59,6 @@ export function requirePermissions(
 
             const user = req.user;
 
-            console.log(
-                "req user permissions middleware",
-                req.user
-            );
-
             if (!user) {
 
                 throw new AppError(
@@ -80,7 +75,7 @@ export function requirePermissions(
             if (!hasPermission) {
 
                 throw new AppError(
-                    "Permission refusée",
+                    "Vous n'êtes pas autorisé à effectuer cette opération",
                     403
                 );
             }
@@ -99,6 +94,14 @@ export const requireAuth = (
     res: Response,
     next: NextFunction
 ) => {
+
+    if (req.headers["x-service-secret"] === config.INTERNAL_SERVICE_SECRET) {
+        req.user = {
+            service: true
+        } as any;
+
+        return next();
+    }
 
     const token =
         req.cookies["ACCESS_TOKEN"] ||
@@ -135,14 +138,31 @@ export const requireAuth = (
 
             req.user = decoded.payload;
 
-            console.log(
-                "req user auth middleware",
-                req.user
-            );
+            // console.log(
+            //     "req user auth middleware",
+            //     req.user
+            // );
 
             next();
         }
     );
+};
+
+/**
+ * Réserve une route aux comptes administrateurs.
+ * Indispensable en plus de requireAuth : les tokens client et admin sont signés
+ * avec la même clé, et les rôles portent des noms communs (ex. « admin »).
+ * À placer après requireAuth.
+ */
+export const requireAdmin = (
+    req: Request,
+    res: Response,
+    next: NextFunction
+) => {
+    if ((req.user as any)?.account_type !== "admin") {
+        return res.status(403).json({ error: "Accès réservé aux administrateurs" });
+    }
+    next();
 };
 
 export const requireRefreshToken = (

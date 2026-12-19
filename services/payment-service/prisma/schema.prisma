@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum environment_type {
+  SANDBOX
+  PRODUCTION
+}
+
+enum payment_status {
+  PENDING // enregistré, pas encore accepté par l'operator-service
+  PROCESSING // envoyé à l'opérateur, en attente de validation par le payeur
+  SUCCESSFUL
+  FAILED
+  EXPIRED
+}
+
+/// Paiement entrant (collecte) initié par une application marchande.
+model Payment {
+  id                      String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  application_id          String           @db.Uuid
+  workspace_id            String           @db.Uuid
+  api_key_id              String           @db.Uuid
+  environment             environment_type
+  /// Référence fournie par le marchand : clé d'idempotence par application.
+  merchant_reference      String           @db.VarChar(64)
+  amount                  Decimal          @db.Decimal(18, 2)
+  currency                String           @db.VarChar(3)
+  payer_msisdn            String           @db.VarChar(20)
+  /// Identité du payeur
+  payer_first_name        String?          @db.VarChar(60)
+  payer_last_name         String?          @db.VarChar(60)
+  payer_email             String?          @db.VarChar(120)
+  /// Code opérateur demandé par le marchand 
+  operator_code           String?          @db.VarChar(30)
+  description             String?          @db.VarChar(160)
+  metadata                Json?
+  status                  payment_status   @default(PENDING)
+  failure_code            String?          @db.VarChar(50)
+  failure_reason          String?
+  operator_collection_id  String?          @db.Uuid
+  /// Référence de la transaction chez l'opérateur 
+  operator_transaction_id String?          @db.VarChar(64)
+  /// Tentatives d'envoi à l'operator-service (relances si injoignable)
+  dispatch_attempts       Int              @default(0)
+  completed_at            DateTime?        @db.Timestamptz(6)
+  created_at              DateTime         @default(now()) @db.Timestamptz(6)
+  updated_at              DateTime         @updatedAt @db.Timestamptz(6)
+
+  history PaymentStatusHistory[]
+
+  @@unique([application_id, merchant_reference])
+  @@index([workspace_id, created_at])
+  @@index([status, created_at])
+  @@map("payments")
+}
+
+/// Historique des changements de statut (audit, support, litiges).
+model PaymentStatusHistory {
+  id          String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  payment_id  String          @db.Uuid
+  from_status payment_status?
+  to_status   payment_status
+  /// API | OPERATOR_EVENT | RECONCILIATION
+  source      String          @db.VarChar(30)
+  reason      String?
+  created_at  DateTime        @default(now()) @db.Timestamptz(6)
+
+  payment Payment @relation(fields: [payment_id], references: [id], onDelete: Cascade)
+
+  @@index([payment_id])
+  @@map("payment_status_history")
+}

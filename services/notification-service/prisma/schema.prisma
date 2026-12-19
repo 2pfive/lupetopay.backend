@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Notification {
+  id             String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  recipient      String
+  subject        String?
+  content        String
+  channel        NotificationChannel
+  status         NotificationStatus    @default(PENDING)
+  sent_at        DateTime?
+  created_at     DateTime              @default(now())
+  updated_at     DateTime              @updatedAt
+  template_id    String?               @db.Uuid
+  metadata       Json?
+  recipient_name String?
+  scheduled_at   DateTime?
+  logs           NotificationLog[]
+  template       NotificationTemplate? @relation(fields: [template_id], references: [id])
+
+  @@index([recipient])
+  @@index([channel])
+  @@index([status])
+  @@index([scheduled_at])
+  @@map("notifications")
+}
+
+model NotificationTemplate {
+  id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name          String         @unique
+  subject       String?
+  content       String
+  created_at    DateTime       @default(now())
+  updated_at    DateTime       @updatedAt
+  code          String         @unique
+  notifications Notification[]
+
+  @@map("notification_templates")
+}
+
+model NotificationLog {
+  id              String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  notification_id String             @db.Uuid
+  status          NotificationStatus
+  message         String?
+  created_at      DateTime           @default(now())
+  provider        String?
+  response        Json?
+  notification    Notification       @relation(fields: [notification_id], references: [id], onDelete: Cascade)
+
+  @@index([notification_id])
+  @@index([status])
+  @@map("notification_logs")
+}
+
+enum NotificationChannel {
+  EMAIL
+  SMS
+  PUSH
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+  CANCELLED
+  PROCESSING
+}

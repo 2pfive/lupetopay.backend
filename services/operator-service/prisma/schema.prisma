@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum environment_type {
+  SANDBOX
+  PRODUCTION
+}
+
+/// Statut normalisé, indépendant de l'opérateur.
+enum collection_status {
+  PENDING // envoyée à l'opérateur, en attente de validation par le payeur
+  SUCCESSFUL
+  FAILED
+  EXPIRED // aucune réponse finale de l'opérateur dans le délai imparti
+}
+
+/// Opérateurs mobile money supportés et règles de routage par numéro.
+model Operator {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code           String   @unique @db.VarChar(30) // ex: MTN_CG
+  name           String   @db.VarChar(60)
+  country_code   String   @db.VarChar(2) // ISO 3166-1 alpha-2
+  dial_code      String   @db.VarChar(5) // indicatif sans "+", ex: 242
+  currency       String   @db.VarChar(3)
+  /// Préfixes du numéro national (après l'indicatif), ex: ["06"]
+  msisdn_prefixes String[]
+  /// Faux tant qu'aucun connecteur n'est implémenté (ex: Airtel).
+  is_active      Boolean  @default(false)
+  created_at     DateTime @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime @updatedAt @db.Timestamptz(6)
+
+  collections OperatorCollection[]
+
+  @@map("operators")
+}
+
+/// Demande de paiement (collecte) envoyée à un opérateur.
+/// `id` est aussi la référence transmise à l'opérateur (X-Reference-Id MoMo).
+model OperatorCollection {
+  id                       String            @id @db.Uuid
+  /// Paiement côté payment-service : une seule collecte par paiement (idempotence).
+  payment_id               String            @unique @db.Uuid
+  operator_id              String            @db.Uuid
+  environment              environment_type
+  amount                   String            @db.VarChar(20)
+  /// Devise du paiement (côté marchand)
+  currency                 String            @db.VarChar(3)
+  /// Devise réellement envoyée à l'opérateur (EUR en sandbox MoMo)
+  operator_currency        String            @db.VarChar(3)
+  payer_msisdn             String            @db.VarChar(20)
+  status                   collection_status @default(PENDING)
+  /// Statut brut renvoyé par l'opérateur (PENDING, SUCCESSFUL, FAILED…)
+  provider_status          String?           @db.VarChar(30)
+  /// Référence de la transaction financière chez l'opérateur (financialTransactionId)
+  provider_transaction_id  String?           @db.VarChar(64)
+  failure_reason           String?
+  /// Qui exécute la demande auprès de l'opérateur : DIRECT (appel direct) ou YABETOO (exécuteur en production).
+  /// Figé à la création : le statut est toujours relu via l'exécuteur qui a reçu la demande.
+  executor                 String            @default("DIRECT") @db.VarChar(20)
+  /// Identifiant de la demande chez l'exécuteur (ex: payment intent YabetooPay) ; null en DIRECT.
+  executor_reference       String?           @db.VarChar(64)
+  last_checked_at          DateTime?         @db.Timestamptz(6)
+  completed_at             DateTime?         @db.Timestamptz(6)
+  created_at               DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at               DateTime          @updatedAt @db.Timestamptz(6)
+
+  operator Operator @relation(fields: [operator_id], references: [id], onDelete: Restrict)
+  events   OperatorCollectionEvent[]
+
+  @@index([status, created_at])
+  @@index([executor_reference])
+  @@map("operator_collections")
+}
+
+/// Journal brut des échanges avec l'opérateur (requête, statut, callback) :
+/// indispensable pour la réconciliation et les litiges.
+model OperatorCollectionEvent {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  collection_id String   @db.Uuid
+  /// REQUEST_SENT | REQUEST_FAILED | STATUS_CHECKED | CALLBACK_RECEIVED | EXPIRED
+  type          String   @db.VarChar(30)
+  http_status   Int?
+  payload       Json?
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+
+  collection OperatorCollection @relation(fields: [collection_id], references: [id], onDelete: Cascade)
+
+  @@index([collection_id])
+  @@map("operator_collection_events")
+}

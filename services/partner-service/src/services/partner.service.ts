@@ -26,6 +26,7 @@ class CreateProfilMerchantValidator {
     private validateRequiredFields() {
         const requiredFields = [
             { key: 'clientApiId', label: 'clientApiId' },
+            { key: 'workspaceId', label: 'workspaceId' },
             { key: 'raisonSociale', label: 'Raison sociale' },
             { key: 'secteurActivite', label: "Secteur d'activité" },
             { key: 'adresseLegale', label: 'Adresse légale' },
@@ -64,7 +65,7 @@ class CreateProfilMerchantValidator {
 
 export class PartnerService {
 
-    static async createPartner(dto: CreateProfilMerchantDTO) {
+    static async createPartner(dto: CreateProfilMerchantDTO, userHeader?: string) {
         // Validation avec la classe
         const validator = new CreateProfilMerchantValidator(dto);
         const validationErrors = validator.validate();
@@ -93,23 +94,53 @@ export class PartnerService {
                 404
             );
         }
+
+        // Le workspace est l'entité qui porte réellement le dossier KYC/production
+        // (une application marchande appartient à un workspace, pas à un client
+        // isolé, et un workspace peut avoir plusieurs membres). Seul son
+        // propriétaire peut créer ce dossier pour l'instant (décision produit).
+        let workspaceResponse;
+
+        try {
+            workspaceResponse = await axios.get(
+                `${config.authServiceUrl}/client/workspace/${dto.workspaceId}`,
+                { headers: userHeader ? { "x-user-data": userHeader } : undefined }
+            );
+        } catch {
+            throw new AppError("Impossible de vérifier le workspace.", 503);
+        }
+
+        const workspace = workspaceResponse.data?.data;
+
+        if (!workspace) {
+            throw new AppError("Workspace introuvable.", 404);
+        }
+
+        if (workspace.owner?.id !== dto.clientApiId) {
+            throw new AppError(
+                "Seul le propriétaire du workspace peut créer son profil marchand.",
+                403
+            );
+        }
+
         return await prisma.$transaction(async (tx) => {
 
-            // Vérifier si le partner existe déjà
+            // Vérifier si le workspace possède déjà un profil marchand
             const partner = await tx.profilMerchant.findUnique({
                 where: {
-                    client_api_id: dto.clientApiId as string,
+                    workspace_id: dto.workspaceId as string,
                 },
             });
 
             if (partner) {
-                throw new AppError("Ce client possède déjà un profil marchand.", 409);
+                throw new AppError("Ce workspace possède déjà un profil marchand.", 409);
             }
 
             // Créer le partner
             const newPartner = await tx.profilMerchant.create({
                 data: {
                     client_api_id: dto.clientApiId as string,
+                    workspace_id: dto.workspaceId as string,
                     raison_sociale: dto.raisonSociale as string,
                     secteur_activite: dto.secteurActivite as string,
                     adresse: dto.adresseLegale as string,
@@ -160,6 +191,12 @@ export class PartnerService {
         if (!dto.demande_id) throw new AppError("demande_id requis", 400)
         if (!dto.status) throw new AppError("nouveaux statut de la demande requis", 400)
         if (!dto.admin_id) throw new AppError("admin_id requis", 400)
+
+        // Première revue : accepter la demande (le KYC peut commencer) ou la rejeter.
+        // VALIDEE passe obligatoirement par finalizeMerchantRequest, qui exige un KYC validé.
+        if (dto.status !== DemandeStatut.EN_ATTENTE && dto.status !== DemandeStatut.REJETEE) {
+            throw new AppError("status doit être EN_ATTENTE ou REJETEE", 400);
+        }
 
         return prisma.$transaction(async (tx) => {
 
@@ -314,16 +351,72 @@ export class PartnerService {
         });
     }
 
-    static async getMerchantOnboarding(clientApiId: string) {
+    /**
+     * File de revue des dossiers KYC (console d'administration) : un résumé
+     * par dossier marchand, du plus récemment modifié au plus ancien.
+     */
+    static async listKycDossiers() {
+        const merchants = await prisma.profilMerchant.findMany({
+            orderBy: { updated_at: "desc" },
+            include: {
+                kyc_profile: {
+                    include: {
+                        policy: { include: { requirements: { select: { id: true, is_required: true } } } },
+                        requirement_submissions: { select: { requirement_id: true, status: true } },
+                        demandeMarchandes: {
+                            orderBy: { created_at: "desc" },
+                            take: 1,
+                            select: { id: true, status: true, created_at: true, updated_at: true }
+                        }
+                    }
+                }
+            }
+        });
+
+        return merchants.map((merchant) => {
+            const kyc = merchant.kyc_profile;
+            const requiredIds = new Set(
+                (kyc?.policy?.requirements ?? []).filter((r) => r.is_required).map((r) => r.id)
+            );
+            const submissions = kyc?.requirement_submissions ?? [];
+            const count = (status: RequirementSubmissionStatus) =>
+                submissions.filter((s) => s.status === status).length;
+
+            return {
+                merchant_id: merchant.id,
+                client_api_id: merchant.client_api_id,
+                workspace_id: merchant.workspace_id,
+                raison_sociale: merchant.raison_sociale,
+                secteur_activite: merchant.secteur_activite,
+                pays: merchant.pays,
+                created_at: merchant.created_at,
+                updated_at: merchant.updated_at,
+                kyc: kyc ? { id: kyc.id, type: kyc.type, status: kyc.status, step: kyc.step, updated_at: kyc.updated_at } : null,
+                demande: kyc?.demandeMarchandes[0] ?? null,
+                counts: {
+                    required: requiredIds.size,
+                    // pièces soumises en attente d'une décision admin
+                    to_review: count(RequirementSubmissionStatus.SUBMITTED),
+                    approved_required: submissions.filter(
+                        (s) => s.status === RequirementSubmissionStatus.APPROVED && requiredIds.has(s.requirement_id)
+                    ).length,
+                    rejected: count(RequirementSubmissionStatus.REJECTED),
+                },
+            };
+        });
+    }
+
+    static async getMerchantOnboarding(clientApiId: string, workspaceId?: string) {
 
         if (!clientApiId) {
             throw new AppError("clientApiId requis", 400);
         }
 
-        const merchant = await prisma.profilMerchant.findUnique({
+        const merchant = await prisma.profilMerchant.findFirst({
 
             where: {
-                client_api_id: clientApiId
+                client_api_id: clientApiId,
+                ...(workspaceId ? { workspace_id: workspaceId } : {})
             },
 
             include: {
@@ -391,6 +484,9 @@ export class PartnerService {
                         requirement_id: submission.requirement_id,
                         label: submission.requirement.label,
                         status: submission.status,
+                        // le client doit voir pourquoi un requirement est rejeté pour le corriger
+                        reviewer_comment: submission.reviewer_comment,
+                        reviewed_at: submission.reviewed_at,
                         text_value: submission.text_value,
                         json_value: submission.json_value,
                         documents: submission.documents
@@ -405,13 +501,13 @@ export class PartnerService {
      * Historique complet des tentatives de soumission d'un client API
      * (KYCAttempt), du plus récent au plus ancien.
      */
-    static async getKycAttempts(clientApiId: string) {
+    static async getKycAttempts(clientApiId: string, workspaceId?: string) {
         if (!clientApiId) {
             throw new AppError("clientApiId requis", 400);
         }
 
-        const merchant = await prisma.profilMerchant.findUnique({
-            where: { client_api_id: clientApiId },
+        const merchant = await prisma.profilMerchant.findFirst({
+            where: { client_api_id: clientApiId, ...(workspaceId ? { workspace_id: workspaceId } : {}) },
             include: {
                 kyc_profile: {
                     include: {
@@ -438,15 +534,15 @@ export class PartnerService {
         };
     }
 
-    static async submitKYC(account_id: string, kyc_dto: KycSubmissionDto[]) {
+    static async submitKYC(account_id: string, kyc_dto: KycSubmissionDto[], workspaceId?: string) {
         if (!account_id) throw new AppError('account_id requis', 400)
         if (kyc_dto.length == 0) throw new AppError('none requirement kyc provided', 400)
 
         return prisma.$transaction(async (tx) => {
 
             // récupérer le KYC
-            const merchant = await tx.profilMerchant.findUnique({
-                where: { client_api_id: account_id }
+            const merchant = await tx.profilMerchant.findFirst({
+                where: { client_api_id: account_id, ...(workspaceId ? { workspace_id: workspaceId } : {}) }
             });
             if (!merchant) throw new AppError("Merchant introuvable", 404);
 
@@ -608,5 +704,66 @@ export class PartnerService {
                 submissions: results
             }
         })
+    }
+
+    static async verifyEligibility(account_id: string, workspaceId?: string) {
+
+        if (!account_id)
+            throw new AppError("account_id requis", 400);
+
+        const merchant = await prisma.profilMerchant.findFirst({
+            where: { client_api_id: account_id, ...(workspaceId ? { workspace_id: workspaceId } : {}) }
+        });
+
+        return this.computeEligibility(merchant);
+    }
+
+    /**
+     * Équivalent workspace de verifyEligibility. C'est la version destinée à être
+     * appelée par app-merchant-service avant un passage en production : une
+     * application appartient à un workspace, pas à un client isolé.
+     */
+    static async verifyEligibilityByWorkspace(workspace_id: string) {
+
+        if (!workspace_id)
+            throw new AppError("workspace_id requis", 400);
+
+        const merchant = await prisma.profilMerchant.findUnique({
+            where: { workspace_id }
+        });
+
+        return this.computeEligibility(merchant);
+    }
+
+    private static async computeEligibility(merchant: { id: string } | null) {
+        if (!merchant)
+            throw new AppError("Profil marchand introuvable", 404);
+
+        const kyc = await prisma.kYCProfile.findUnique({
+            where: {
+                merchant_id: merchant.id
+            },
+            include: {
+                demandeMarchandes: true
+            }
+        });
+
+        if (!kyc)
+            throw new AppError("KYC introuvable", 404);
+
+        const demande = kyc.demandeMarchandes[0];
+
+        if (!demande)
+            throw new AppError("Demande marchande introuvable", 404);
+
+        const eligible =
+            kyc.status === "VALIDATED" &&
+            demande.status === "VALIDEE";
+
+        return {
+            eligible,
+            kyc_status: kyc.status,
+            demande_status: demande.status
+        };
     }
 }

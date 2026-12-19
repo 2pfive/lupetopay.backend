@@ -27,6 +27,8 @@ export type HttpStatus = 200 // ok
 export interface AuthUser {
     account_id: string;
     account_type: "admin" | "client";
+    /** Workspace actif (comptes client) : les droits du jeton s'y rapportent. */
+    workspace_id?: string | null;
     roles: string[];
     permissions: { code: string; description: string }[];
 }

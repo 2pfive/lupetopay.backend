@@ -53,9 +53,9 @@ class ServiceProxy {
             timeout: 15000
         },
         {
-            path: '/api/v1/app-merchant',
+            path: '/api/v1/applications',
             url: config.APP_MERCHANT_SERVICE_URL,
-            pathRewrite: { "^/api/v1/app-merchant": "" },
+            pathRewrite: { "^/api/v1/applications": "" },
             name: "app-merchant-service",
             timeout: 15000
         },
@@ -123,6 +123,24 @@ class ServiceProxy {
                         "x-user-data",
                         JSON.stringify(req.user)
                     );
+                }
+
+                /**
+                 * Adresse du client telle que vue par le gateway. Toujours écrasée : une valeur
+                 * envoyée par le client ne doit jamais atteindre la vérification de whitelist.
+                 */
+                proxyReq.setHeader("x-client-ip", req.ip ?? req.socket?.remoteAddress ?? "");
+            },
+
+            /**
+             * Le gateway est la seule autorité CORS. Les services posent leurs
+             * propres en-têtes (origine unique, voire « * ») qui, relayés tels
+             * quels, écraseraient ceux du gateway et bloqueraient les autres
+             * interfaces (console d'administration).
+             */
+            onProxyRes: (proxyRes) => {
+                for (const header of Object.keys(proxyRes.headers)) {
+                    if (header.startsWith("access-control-")) delete proxyRes.headers[header];
                 }
             },
 

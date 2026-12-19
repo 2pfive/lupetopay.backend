@@ -1,0 +1,18 @@
+### Vérifier le service
+GET http://localhost:3004/health
+
+###
+
+GET http://localhost:3004/api/v1/notifications/pending
+
+###
+
+POST http://localhost:3004/api/v1/notifications
+Content-Type: application/json
+
+{
+  "recipient": "felitoua273@gmail.com",
+  "channel": "EMAIL",
+  "subject": "Test",
+  "content": "Bonjour LupetoPay"
+} 

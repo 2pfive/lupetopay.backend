@@ -43,7 +43,7 @@ export function requirePermissions(...allowedPermissions: string[]) {
             );
 
             if (!hasPermission) {
-                throw new AppError("Permission refusée", 403);
+                throw new AppError("Vous n'êtes pas autorisé à effectuer cette opération", 403);
             }
 
             next();

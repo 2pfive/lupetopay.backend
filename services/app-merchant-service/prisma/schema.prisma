@@ -31,7 +31,7 @@ enum performed_type {
 
 model MerchantApplications {
   id              String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  partner_id      String                    @db.Uuid
+  workspace_id    String                    @db.Uuid
   name            String                    @db.VarChar(50)
   code            String                    @unique @db.VarChar(15)
   description     String?
@@ -48,8 +48,10 @@ model MerchantApplications {
   white_list      ApplicationIpWhitelists[]
   redirect_ursl   ApplicationRedirectUrls[]
   audit_logs      AuditLogs[]
+  production_requests ProductionRequest[]
+  created_by      String                    @db.Uuid
 
-  @@index([partner_id], map: "idx_app_partener")
+  @@index([workspace_id], map: "idx_app_workspace")
   @@map("merchant_applications")
 }
 
@@ -101,4 +103,23 @@ model AuditLogs {
 
   @@index([application_id])
   @@map("audit_logs")
+}
+
+/// Demande de mise en production faite par un membre, à valider par le propriétaire.
+model ProductionRequest {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  application_id String    @db.Uuid
+  workspace_id   String    @db.Uuid
+  requested_by   String    @db.Uuid
+  /// PENDING, APPROVED ou REJECTED
+  status         String    @default("PENDING")
+  comment        String?
+  decided_by     String?   @db.Uuid
+  created_at     DateTime  @default(now()) @db.Timestamptz(6)
+  decided_at     DateTime? @db.Timestamptz(6)
+
+  application MerchantApplications @relation(fields: [application_id], references: [id], onDelete: Cascade)
+
+  @@index([workspace_id, status])
+  @@map("production_requests")
 }
