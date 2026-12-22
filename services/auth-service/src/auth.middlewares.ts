@@ -8,7 +8,7 @@ export const errorMiddleware = (
     err: any,
     req: Request,
     res: Response,
-    next: NextFunction
+    _next: NextFunction
 ) => {
 
     logger.error("Unhandled error", {
@@ -30,7 +30,7 @@ export const errorMiddleware = (
  * Vérifie qu'un utilisateur possède une permission
  */
 export function requirePermissions(...allowedPermissions: string[]) {
-    return (req: Request, res: Response, next: NextFunction) => {
+    return (req: Request, _res: Response, next: NextFunction) => {
         try {
             const user = req.user;
 
@@ -56,7 +56,7 @@ export function requirePermissions(...allowedPermissions: string[]) {
 
 export const extractRefreshToken = (
     req: Request,
-    res: Response,
+    _res: Response,
     next: NextFunction
 ) => {
     const refreshToken = req.cookies?.REFRESH_TOKEN;

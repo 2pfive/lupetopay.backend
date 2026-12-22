@@ -1,4 +1,5 @@
-import "express";
+// Import de type uniquement : charge les types Express pour l'augmentation ci-dessous, sans require("express") à l'exécution.
+import type {} from "express";
 
 export interface ApiResponse<T = any> {
     success: boolean,

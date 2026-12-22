@@ -1,22 +1,328 @@
-version: "3.9"
+# LupétoPay : pile complète (PostgreSQL, RabbitMQ, 6 microservices, passerelle).
+#
+#   cp .env.docker.example .env        # puis renseigner les secrets
+#   docker compose build
+#   docker compose up -d
+#
+# Seule la passerelle (GATEWAY_PORT, 3000 par défaut) est exposée ; les services communiquent
+# entre eux sur le réseau interne. Les migrations Prisma s'exécutent avant chaque service.
+# Les clés RSA (services/*/keys, api-gateway/keys) sont montées en lecture seule, jamais copiées dans les images.
+# Détails : docs/deploiement-docker.md
+
+name: lupetopay
+
+x-service: &service
+  restart: unless-stopped
+
+x-migrate: &migrate
+  restart: "no"
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+# Variables communes à tous les services
+x-common-env: &common-env
+  NODE_ENV: production
+  INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:?INTERNAL_SERVICE_SECRET manquant (voir .env.docker.example)}
+  RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-admin}:${RABBITMQ_DEFAULT_PASS:?RABBITMQ_DEFAULT_PASS manquant}@rabbitmq:5672
 
 services:
+  # ------------------------------------------------------------------
+  # Infrastructure
+  # ------------------------------------------------------------------
+  postgres:
+    image: postgres:17-alpine
+    container_name: lupetopay-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-lupetopay}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant (voir .env.docker.example)}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   rabbitmq:
     image: rabbitmq:4-management
     container_name: lupetopay-rabbitmq
-
     restart: unless-stopped
-
     ports:
       - "5672:5672"
       - "15672:15672"
-
     environment:
-      RABBITMQ_DEFAULT_USER: admin
-      RABBITMQ_DEFAULT_PASS: admin123
-
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-admin}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?RABBITMQ_DEFAULT_PASS manquant (voir .env.docker.example)}
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+  # ------------------------------------------------------------------
+  # Migrations Prisma : une tâche ponctuelle par service
+  # (relancer à la main : docker compose run --rm <service>-migrate)
+  # ------------------------------------------------------------------
+
+  auth-migrate:
+    <<: *migrate
+    build:
+      context: .
+      dockerfile: services/auth-service/Dockerfile
+      target: migrate
+    image: lupetopay/auth-service-migrate
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lupetopay}:${POSTGRES_PASSWORD}@postgres:5432/auth_db
+
+  partner-migrate:
+    <<: *migrate
+    build:
+      context: .
+      dockerfile: services/partner-service/Dockerfile
+      target: migrate
+    image: lupetopay/partner-service-migrate
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lupetopay}:${POSTGRES_PASSWORD}@postgres:5432/partner_db
+
+  payment-migrate:
+    <<: *migrate
+    build:
+      context: .
+      dockerfile: services/payment-service/Dockerfile
+      target: migrate
+    image: lupetopay/payment-service-migrate
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lupetopay}:${POSTGRES_PASSWORD}@postgres:5432/payment_db
+
+  app-merchant-migrate:
+    <<: *migrate
+    build:
+      context: .
+      dockerfile: services/app-merchant-service/Dockerfile
+      target: migrate
+    image: lupetopay/app-merchant-service-migrate
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lupetopay}:${POSTGRES_PASSWORD}@postgres:5432/app_merchant_db
+
+  notification-migrate:
+    <<: *migrate
+    build:
+      context: .
+      dockerfile: services/notification-service/Dockerfile
+      target: migrate
+    image: lupetopay/notification-service-migrate
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lupetopay}:${POSTGRES_PASSWORD}@postgres:5432/notification_db
+
+  operator-migrate:
+    <<: *migrate
+    build:
+      context: .
+      dockerfile: services/operator-service/Dockerfile
+      target: migrate
+    image: lupetopay/operator-service-migrate
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lupetopay}:${POSTGRES_PASSWORD}@postgres:5432/operator_db
+
+  # ------------------------------------------------------------------
+  # Services
+  # ------------------------------------------------------------------
+
+  auth-service:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/auth-service/Dockerfile
+    image: lupetopay/auth-service
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lupetopay}:${POSTGRES_PASSWORD}@postgres:5432/auth_db
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:5173}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?AUTH_JWT_SECRET manquant}
+      REFRESH_SECRET: ${REFRESH_SECRET:?REFRESH_SECRET manquant}
+      API_KEYS_JWT_PASSPHRASE: ${API_KEYS_JWT_PASSPHRASE:?API_KEYS_JWT_PASSPHRASE manquant}
+      TWO_FACTOR_ENCRYPTION_KEY: ${TWO_FACTOR_ENCRYPTION_KEY:-}
+      SALT_ROUND: ${SALT_ROUND:-10}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      APP_SERVICE_URL: http://app-merchant-service:3302
+      PARTNER_SERVICE_URL: http://partner-service:3400
+    volumes:
+      - ./services/auth-service/keys:/app/services/auth-service/keys:ro
+    depends_on:
+      auth-migrate:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+
+  partner-service:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/partner-service/Dockerfile
+    image: lupetopay/partner-service
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lupetopay}:${POSTGRES_PASSWORD}@postgres:5432/partner_db
+      PORT: 3400
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:5173}
+      AUTH_SERVICE_URL: http://auth-service:3300
+    volumes:
+      - partner_uploads:/app/services/partner-service/uploads
+    depends_on:
+      partner-migrate:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+
+  payment-service:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/payment-service/Dockerfile
+    image: lupetopay/payment-service
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lupetopay}:${POSTGRES_PASSWORD}@postgres:5432/payment_db
+      SERVER_PORT: 3301
+      OPERATOR_SERVICE_URL: http://operator-service:3304
+      APP_MERCHANT_SERVICE_URL: http://app-merchant-service:3302
+      AUTH_SERVICE_URL: http://auth-service:3300
+    volumes:
+      - ./services/payment-service/keys:/app/services/payment-service/keys:ro
+    depends_on:
+      payment-migrate:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+
+  app-merchant-service:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/app-merchant-service/Dockerfile
+    image: lupetopay/app-merchant-service
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lupetopay}:${POSTGRES_PASSWORD}@postgres:5432/app_merchant_db
+      SERVER_PORT: 3302
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:5173}
+      AUTH_SERVICE_URL: http://auth-service:3300
+      PARTNER_SERVICE_URL: http://partner-service:3400
+      NOTIFICATION_SERVICE_URL: http://notification-service:3303
+    depends_on:
+      app-merchant-migrate:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+
+  notification-service:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/notification-service/Dockerfile
+    image: lupetopay/notification-service
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lupetopay}:${POSTGRES_PASSWORD}@postgres:5432/notification_db
+      PORT: 3303
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      AUTH_SERVICE_URL: http://auth-service:3300
+      APP_MERCHANT_SERVICE_URL: http://app-merchant-service:3302
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      WEBHOOK_ALLOW_PRIVATE: ${WEBHOOK_ALLOW_PRIVATE:-false}
+    depends_on:
+      notification-migrate:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+
+  operator-service:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/operator-service/Dockerfile
+    image: lupetopay/operator-service
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lupetopay}:${POSTGRES_PASSWORD}@postgres:5432/operator_db
+      SERVER_PORT: 3304
+      MOMO_SANDBOX_BASE_URL: ${MOMO_SANDBOX_BASE_URL:-}
+      MOMO_SANDBOX_TARGET_ENVIRONMENT: ${MOMO_SANDBOX_TARGET_ENVIRONMENT:-}
+      MOMO_SANDBOX_COLLECTION_SUBSCRIPTION_KEY: ${MOMO_SANDBOX_COLLECTION_SUBSCRIPTION_KEY:-}
+      MOMO_SANDBOX_COLLECTION_API_USER: ${MOMO_SANDBOX_COLLECTION_API_USER:-}
+      MOMO_SANDBOX_COLLECTION_API_KEY: ${MOMO_SANDBOX_COLLECTION_API_KEY:-}
+      MOMO_SANDBOX_CURRENCY: ${MOMO_SANDBOX_CURRENCY:-}
+      MOMO_PRODUCTION_BASE_URL: ${MOMO_PRODUCTION_BASE_URL:-}
+      MOMO_PRODUCTION_TARGET_ENVIRONMENT: ${MOMO_PRODUCTION_TARGET_ENVIRONMENT:-}
+      MOMO_PRODUCTION_COLLECTION_SUBSCRIPTION_KEY: ${MOMO_PRODUCTION_COLLECTION_SUBSCRIPTION_KEY:-}
+      MOMO_PRODUCTION_COLLECTION_API_USER: ${MOMO_PRODUCTION_COLLECTION_API_USER:-}
+      MOMO_PRODUCTION_COLLECTION_API_KEY: ${MOMO_PRODUCTION_COLLECTION_API_KEY:-}
+      MOMO_PRODUCTION_CURRENCY: ${MOMO_PRODUCTION_CURRENCY:-}
+      MOMO_CALLBACK_BASE_URL: ${MOMO_CALLBACK_BASE_URL:-}
+      RECONCILIATION_INTERVAL_MS: ${RECONCILIATION_INTERVAL_MS:-20000}
+      COLLECTION_MAX_PENDING_MINUTES: ${COLLECTION_MAX_PENDING_MINUTES:-30}
+      YABETOO_SECRET_KEY: ${YABETOO_SECRET_KEY:-}
+      YABETOO_RECEIPT_EMAIL: ${YABETOO_RECEIPT_EMAIL:-}
+      YABETOO_WEBHOOK_SECRET: ${YABETOO_WEBHOOK_SECRET:-}
+    depends_on:
+      operator-migrate:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+
+  api-gateway:
+    <<: *service
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    image: lupetopay/api-gateway
+    ports:
+      - "${GATEWAY_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:?INTERNAL_SERVICE_SECRET manquant}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?AUTH_JWT_SECRET manquant}
+      GATEWAY_JWT_SECRET: ${GATEWAY_JWT_SECRET:?GATEWAY_JWT_SECRET manquant}
+      GATEWAY_JWT_EXPIRES_IN: ${GATEWAY_JWT_EXPIRES_IN:-1m}
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:5173}
+      ADMIN_URL: ${ADMIN_URL:-http://localhost:5174}
+      TRUST_PROXY: ${TRUST_PROXY:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      AUTH_SERVICE_URL: http://auth-service:3300
+      PAYMENT_SERVICE_URL: http://payment-service:3301
+      APP_MERCHANT_SERVICE_URL: http://app-merchant-service:3302
+      NOTIFICATION_SERVICE_URL: http://notification-service:3303
+      PARTNER_SERVICE_URL: http://partner-service:3400
+    volumes:
+      - ./api-gateway/keys:/app/api-gateway/keys:ro
+      - gateway_logs:/app/api-gateway/logs
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      payment-service:
+        condition: service_healthy
+      app-merchant-service:
+        condition: service_healthy
+      notification-service:
+        condition: service_healthy
+      partner-service:
+        condition: service_healthy
 
 volumes:
+  postgres_data:
   rabbitmq_data:
+  partner_uploads:
+  gateway_logs:

@@ -13,6 +13,7 @@ build/
 # Environment
 .env
 .env.*
+!.env.docker.example
 
 # Logs
  logs/
@@ -20,7 +21,7 @@ build/
 
 
 api-gateway/node_modules/
-
+services/partner-service/uploads/
 
 
 # VSCode

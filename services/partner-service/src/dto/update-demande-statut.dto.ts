@@ -1,4 +1,4 @@
-import { DemandeStatut } from "@prisma/client";
+import { DemandeStatut } from "../generated/prisma/enums";
 
 export interface UpdateDemandeStatutDTO {
 

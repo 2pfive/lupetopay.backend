@@ -1,0 +1,11 @@
+{
+  // Compilation pour la production (image Docker), avec les mêmes options que les services
+  // qui consomment ce paquet. En développement, les services lisent index.ts directement.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist",
+    "declaration": true
+  },
+  "include": ["index.ts", "errorsHandlers", "types", "utils"]
+}

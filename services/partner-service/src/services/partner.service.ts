@@ -481,6 +481,10 @@ export class PartnerService {
             throw new AppError("Profil marchand introuvable.", 404);
         }
 
+        if (!merchant.kyc_profile) {
+            throw new AppError("Dossier KYC introuvable.", 404);
+        }
+
         return {
             account_id: merchant.client_api_id,
             merchant_id: merchant.id,

@@ -1,0 +1,34 @@
+# Dépendances et sorties de compilation : reconstruites dans l'image
+node_modules
+**/node_modules
+
+dist
+**/dist
+
+# Client Prisma : régénéré dans l'image (prisma generate)
+**/src/generated
+
+.git
+.gitignore
+
+# Secrets : jamais dans une image. Variables via l'environnement, clés RSA montées en volume (voir docker-compose.yml).
+.env
+.env.*
+!.env.example
+!.env.docker.example
+**/keys
+*.pem
+
+# Fichiers d'exécution locaux
+**/logs
+**/uploads
+coverage
+*.log
+npm-debug.log
+.DS_Store
+
+# Hors image
+docs
+*.md
+readme.html
+.vscode
