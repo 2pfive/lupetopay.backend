@@ -1300,6 +1300,8 @@ export class AuthService {
 
                 members: {
                     select: {
+                        // rôle d'adhésion à CE workspace : c'est lui que modifie le propriétaire
+                        role: { select: { name: true } },
                         account: {
                             select: {
                                 id: true,
@@ -1339,7 +1341,8 @@ export class AuthService {
                     email: m.account.email,
                     firstname: m.account.firstname,
                     lastname: m.account.lastname,
-                    role: m.account.roles.map(r => r.client_role.name)[0],
+                    // le rôle d'adhésion prime ; à défaut, rôle du compte (anciennes adhésions sans rôle)
+                    role: m.role?.name ?? m.account.roles.map(r => r.client_role.name)[0],
                     roles: undefined
                 }
             }))
