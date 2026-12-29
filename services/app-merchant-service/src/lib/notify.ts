@@ -14,7 +14,7 @@ export interface WorkspaceNotification {
 /** Une notification perdue ne doit jamais faire échouer l'opération qui l'a déclenchée. */
 export async function notifyWorkspace(notification: WorkspaceNotification) {
     try {
-        await axios.post(`${config.auth_service_url}/internal/notifications`, notification, {
+        await axios.post(`${config.notification_service_url}/internal/notifications`, notification, {
             timeout: 10_000,
             headers: { "x-service-secret": config.internal_service_secret },
         });

@@ -15,7 +15,7 @@ export async function notifyKyc(kycId: string, title: string, message: string) {
         const workspaceId = kyc?.merchant.workspace_id;
         if (!workspaceId) return;
 
-        await axios.post(`${config.authServiceUrl}/internal/notifications`, {
+        await axios.post(`${config.notificationServiceUrl}/internal/notifications`, {
             workspace_id: workspaceId,
             category: "KYC",
             title,

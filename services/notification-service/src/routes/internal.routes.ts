@@ -3,6 +3,7 @@ import { Router, type NextFunction, type Request, type Response } from "express"
 import { services } from "../config";
 import { prisma } from "../database/prisma";
 import type { Prisma } from "../generated/prisma/client";
+import { WorkspaceNotificationService } from "../workspace-notifications/workspace-notification.service";
 
 /** Routes réservées aux autres services (secret interne) : jamais exposées par la gateway. */
 const router = Router();
@@ -15,6 +16,16 @@ function requireServiceSecret(req: Request, res: Response, next: NextFunction) {
     }
     next();
 }
+
+/** Publication d'une notification de dashboard par un autre service (KYC, mise en production, suppression…). */
+router.post("/notifications", requireServiceSecret, async (req, res, next) => {
+    try {
+        const data = await WorkspaceNotificationService.publish(req.body ?? {});
+        res.json({ success: true, data, message: "OK" });
+    } catch (error) {
+        next(error);
+    }
+});
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const STATUSES = ["PENDING", "DELIVERED", "FAILED"] as const;

@@ -16,4 +16,6 @@ export const services = {
     internalSecret: process.env.INTERNAL_SERVICE_SECRET || "",
     appMerchantUrl: (process.env.APP_MERCHANT_SERVICE_URL || "http://localhost:3302").replace(/\/+$/, ""),
     authUrl: (process.env.AUTH_SERVICE_URL || "http://localhost:3300").replace(/\/+$/, ""),
+    /** Interface marchande : base des liens placés dans les e-mails. */
+    clientUrl: (process.env.CLIENT_URL || "http://localhost:5173").replace(/\/+$/, ""),
 };

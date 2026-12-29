@@ -472,6 +472,10 @@ enum WorkspaceInvitationStatus {
 
 // ======================================================
 // NOTIFICATIONS DANS L'INTERFACE
+//
+// OBSOLÈTE : ces tables sont désormais gérées par le notification-service (même schéma, base
+// notification_db). Elles ne sont plus lues ni écrites ; conservées le temps de la reprise des
+// données (voir services/notification-service/scripts/import-auth-notifications.mjs).
 // ======================================================
 
 model WorkspaceNotification {

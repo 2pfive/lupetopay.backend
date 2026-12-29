@@ -5,6 +5,7 @@ import compression from "compression";
 
 import notificationRoutes from "./routes/notification.routes";
 import internalRoutes from "./routes/internal.routes";
+import workspaceNotificationRoutes from "./workspace-notifications/client.routes";
 
 import { errorMiddleware } from "./middlewares/error.middleware";
 import { notFoundMiddleware } from "./middlewares/notFound.middleware";
@@ -20,6 +21,8 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use("/api/v1/notifications", notificationRoutes);
 app.use("/internal", internalRoutes);
+// notifications du tableau de bord marchand (la gateway ajoute /api/v1/notification devant)
+app.use("/client", workspaceNotificationRoutes);
 
 app.get("/health", (_req, res) => {
     res.status(200).json({

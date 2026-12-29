@@ -105,3 +105,47 @@ model WebhookDelivery {
   @@index([application_id, created_at])
   @@map("webhook_deliveries")
 }
+
+// ======================================================
+// NOTIFICATIONS DU TABLEAU DE BORD (cloche du dashboard marchand)
+// ======================================================
+
+/// Notification affichée dans le dashboard d'un workspace. Les identifiants de workspace et de
+/// compte sont de simples références vers l'auth-service : aucune clé étrangère entre services.
+model WorkspaceNotification {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspace_id String   @db.Uuid
+  /// PRODUCTION_REQUEST, APP_DELETION, KYC ou PAYMENT
+  category     String
+  title        String
+  message      String
+  link         String?
+  created_at   DateTime @default(now())
+
+  recipients NotificationRecipient[]
+
+  @@index([workspace_id, created_at])
+  @@map("workspace_notifications")
+}
+
+model NotificationRecipient {
+  notification_id String    @db.Uuid
+  account_id      String    @db.Uuid
+  read_at         DateTime?
+
+  notification WorkspaceNotification @relation(fields: [notification_id], references: [id], onDelete: Cascade)
+
+  @@id([notification_id, account_id])
+  @@index([account_id])
+  @@map("notification_recipients")
+}
+
+/// Catégories partagées avec tous les membres (sinon : propriétaire et personnes concernées).
+model NotificationSetting {
+  workspace_id String  @db.Uuid
+  category     String
+  shared       Boolean
+
+  @@id([workspace_id, category])
+  @@map("notification_settings")
+}

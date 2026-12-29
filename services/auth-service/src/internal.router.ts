@@ -1,9 +1,8 @@
 import { Router, type Request, type Response } from "express";
-import { createApiResponse, handleApiResponseError } from "@app/shared";
+import { AppError, createApiResponse, handleApiResponseError } from "@app/shared";
 import { config } from "./config/config";
 import { prisma } from "./lib/prisma.client";
 import { ActionOtpService } from "./security/action-otp";
-import { WorkspaceNotificationService } from "./notifications/notification.service";
 
 /** Routes réservées aux autres services (secret partagé). */
 const router = Router();
@@ -60,6 +59,23 @@ router.post("/internal/lookup", internal(async (req) => {
     };
 }));
 
-router.post("/internal/notifications", internal(async (req) => WorkspaceNotificationService.publish(req.body ?? {})));
+// destinataires possibles des notifications du tableau de bord (gérées par le notification-service)
+router.get("/internal/workspaces/:id/notification-context", internal(async (req) => {
+    const id = String(req.params.id);
+    if (!/^[0-9a-f-]{36}$/i.test(id)) throw new AppError("Workspace introuvable", 404);
+
+    const workspace = await prisma.workspace.findUnique({
+        where: { id },
+        select: { name: true, owner_id: true, members: { select: { account_id: true } } },
+    });
+    if (!workspace) throw new AppError("Workspace introuvable", 404);
+
+    const member_ids = [...new Set([workspace.owner_id, ...workspace.members.map((m) => m.account_id)])];
+    const accounts = await prisma.clientAccount.findMany({
+        where: { id: { in: member_ids } },
+        select: { id: true, email: true, firstname: true, lastname: true, status: true },
+    });
+    return { name: workspace.name, owner_id: workspace.owner_id, member_ids, accounts };
+}));
 
 export default router;

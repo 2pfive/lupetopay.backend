@@ -4,7 +4,6 @@ import { apiKeyController } from "./api-keys/controller";
 import adminManagementRouter from "./admin-management/admin-management.router";
 import securityRouter from "./security/security.router";
 import internalRouter from "./internal.router";
-import notificationRouter from "./notifications/notification.router";
 
 const router = Router()
 const controller = new AuthControllers()
@@ -78,6 +77,5 @@ router.post('/client/invitations/:token/decline', controller.declineInvitation)
 router.use(adminManagementRouter)
 router.use(securityRouter)
 router.use(internalRouter)
-router.use(notificationRouter)
 
 export default router

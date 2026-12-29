@@ -32,7 +32,7 @@ export const config: Config = {
     PAYMENT_SERVICE_URL: process.env.PAYMENT_SERVICE_URL || "http://localhost:3301",
     APP_MERCHANT_SERVICE_URL: process.env.APP_MERCHANT_SERVICE_URL || "http://localhost:3302",
     PARTNER_SERVICE_URL: process.env.PARTNER_SERVICE_URL || "http://localhost:3400",
-    NOTIFICATION_SERVICE_URL:process.env.NOTIFICATION_SERVICE_URL || "http:localhost:3303",
+    NOTIFICATION_SERVICE_URL: process.env.NOTIFICATION_SERVICE_URL || "http://localhost:3303",
     CLIENT_URL: process.env.CLIENT_URL || "http://localhost:5173",
     // console d'administration (projet admin/)
     ADMIN_URL: process.env.ADMIN_URL || "http://localhost:5174",
@@ -133,12 +133,12 @@ export const routeMiddlewares = [
         path: "/api/v1/auth/client/sessions",
         middlewares: [requireAuth]
     },
+    /**
+     * Notifications du tableau de bord : gérées par le notification-service, qui reçoit l'identité
+     * de la session dans x-user-data (d'où requireAuth).
+     */
     {
-        path: "/api/v1/auth/client/notifications",
-        middlewares: [requireAuth]
-    },
-    {
-        path: "/api/v1/auth/client/notification-settings",
+        path: "/api/v1/notification/client",
         middlewares: [requireAuth]
     },
     {

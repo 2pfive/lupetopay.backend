@@ -1,5 +1,5 @@
-import axios from "axios";
-import { logger, services } from "../config";
+import { logger } from "../config";
+import { WorkspaceNotificationService } from "../workspace-notifications/workspace-notification.service";
 import { WebhookService } from "./webhook.service";
 
 /** Représentation du paiement publiée par payment-service (avec le workspace, jamais renvoyé au marchand). */
@@ -41,14 +41,14 @@ async function notifyDashboard(payment: PaymentEventPayload) {
         payment.status !== "SUCCESSFUL" && payment.failure ? payment.failure.reason : null,
     ].filter(Boolean).join(" — ");
 
-    await axios.post(`${services.authUrl}/internal/notifications`, {
+    await WorkspaceNotificationService.publish({
         workspace_id: payment.workspace_id,
         category: "PAYMENT",
         title: TITLES[payment.status],
         message,
         link: "/dashboard/transactions",
         email: false,
-    }, { timeout: 10_000, headers: { "x-service-secret": services.internalSecret } });
+    });
 }
 
 /**

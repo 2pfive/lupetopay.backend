@@ -173,6 +173,7 @@ services:
       PORT: 3400
       CLIENT_URL: ${CLIENT_URL:-http://localhost:5173}
       AUTH_SERVICE_URL: http://auth-service:3300
+      NOTIFICATION_SERVICE_URL: http://notification-service:3303
     volumes:
       - partner_uploads:/app/services/partner-service/uploads
     depends_on:
@@ -233,6 +234,7 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-lupetopay}:${POSTGRES_PASSWORD}@postgres:5432/notification_db
       PORT: 3303
       LOG_LEVEL: ${LOG_LEVEL:-info}
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:5173}
       AUTH_SERVICE_URL: http://auth-service:3300
       APP_MERCHANT_SERVICE_URL: http://app-merchant-service:3302
       SMTP_HOST: ${SMTP_HOST:-}
