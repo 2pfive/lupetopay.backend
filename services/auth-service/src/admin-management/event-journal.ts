@@ -16,7 +16,7 @@ const MAX_PAYLOAD_BYTES = 8 * 1024;
 export const EVENT_STATUSES = ["PUBLISHED", "RETRYING", "FAILED"] as const;
 
 /** Champs jamais conservés : jetons d'invitation, mots de passe, secrets… */
-const SENSITIVE_KEY = /token|password|secret|passphrase|otp|api_?key|authorization|cookie|accept_url/i;
+const SENSITIVE_KEY = /token|password|secret|passphrase|otp|api_?key|authorization|cookie|accept_url|reset_url/i;
 
 /** Copie de la charge utile sans secrets, et tronquée si trop volumineuse. */
 export function redactPayload(value: unknown, depth = 0): unknown {

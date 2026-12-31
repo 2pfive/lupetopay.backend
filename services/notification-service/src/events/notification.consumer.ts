@@ -104,6 +104,30 @@ const OTP_EMAIL_TEMPLATE = `
 </html>
 `;
 
+export interface PasswordResetEmailPayload {
+    template: "password-reset";
+    recipient: string;
+    recipient_name?: string;
+    subject?: string;
+    reset_url: string;
+    expires_in_minutes: number;
+}
+
+const PASSWORD_RESET_EMAIL_TEMPLATE = `
+<html>
+    <body style="margin:0;padding:32px 16px;background-color:#f4f5f7;font-family:Arial,Helvetica,sans-serif;">
+        <div style="max-width:560px;margin:0 auto;background-color:#ffffff;border-radius:12px;border:1px solid #e4e7ec;padding:32px;color:#475467;font-size:15px;line-height:1.6;">
+            <h2 style="margin:0 0 16px;color:#101828;font-size:18px;">Réinitialisation du mot de passe</h2>
+            <p>Bonjour {{recipient_name}},</p>
+            <p>Une réinitialisation du mot de passe de votre compte LupétoPay a été demandée.</p>
+            <p><a href="{{reset_url}}" style="display:inline-block;padding:12px 24px;border-radius:8px;background-color:#0b3d91;color:#ffffff;text-decoration:none;font-weight:bold;">Choisir un nouveau mot de passe</a></p>
+            <p>Ce lien ne sert qu'une fois et expire dans {{expires_in_minutes}} minutes.</p>
+            <p>Si vous n'êtes pas à l'origine de cette demande, ignorez cet email : votre mot de passe reste inchangé.</p>
+        </div>
+    </body>
+</html>
+`;
+
 const escapeHtml = (value: string) =>
     value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -164,6 +188,39 @@ export class NotificationConsumer {
         }
     }
 
+    private async sendPasswordResetEmail(payload: PasswordResetEmailPayload): Promise<void> {
+        const subject = payload.subject || "Réinitialisation de votre mot de passe";
+        const render = (url: string) =>
+            this.templateEngine.render(PASSWORD_RESET_EMAIL_TEMPLATE, {
+                recipient_name: escapeHtml(payload.recipient_name || payload.recipient),
+                reset_url: escapeHtml(url),
+                expires_in_minutes: String(payload.expires_in_minutes),
+            });
+
+        // le lien n'est jamais conservé en base
+        const notification = await this.notificationService.create({
+            recipient: payload.recipient,
+            recipientName: payload.recipient_name,
+            subject,
+            content: render("#"),
+            channel: NotificationChannel.EMAIL,
+            metadata: { template: "password-reset" },
+        });
+
+        try {
+            await this.emailService.send(payload.recipient, subject, render(payload.reset_url));
+            await this.notificationService.updateStatus(notification.id, { status: "SENT", provider: "smtp" });
+        } catch (error) {
+            await this.notificationService.updateStatus(notification.id, {
+                status: "FAILED",
+                provider: "smtp",
+                message: error instanceof Error ? error.message : String(error),
+            });
+            logger.error(error, "Échec de l'envoi du lien de réinitialisation");
+            throw error;
+        }
+    }
+
     private async handleEmail(
         event: Event<InvitationEmailPayload>,
     ): Promise<void> {
@@ -180,6 +237,11 @@ export class NotificationConsumer {
 
         if (payload?.template === "otp-code") {
             await this.sendOtpEmail(payload as unknown as OtpEmailPayload);
+            return;
+        }
+
+        if (payload?.template === "password-reset") {
+            await this.sendPasswordResetEmail(payload as unknown as PasswordResetEmailPayload);
             return;
         }
 

@@ -5,6 +5,15 @@ import crypto from "crypto";
 import { createApiResponse,AppError } from "@app/shared";
 import {Response} from "express"
 
+/** Règle de l'inscription, reprise par tous les changements de mot de passe des marchands. */
+export const PASSWORD_MIN_LENGTH = 6;
+
+export const assertPasswordRule = (password: string) => {
+    if (password.length < PASSWORD_MIN_LENGTH) {
+        throw new AppError(`Le mot de passe doit contenir au moins ${PASSWORD_MIN_LENGTH} caractères`, 400);
+    }
+};
+
 export const validateCreateUser = (data: CreateUserDTO) => {
     const errors: string[] = [];
 
@@ -24,8 +33,8 @@ export const validateCreateUser = (data: CreateUserDTO) => {
         errors.push("Telephone invalide");
     }
 
-    if (data.password && data.password.length < 6) {
-        errors.push("Password trop court (min 6 caractères)");
+    if (data.password && data.password.length < PASSWORD_MIN_LENGTH) {
+        errors.push(`Password trop court (min ${PASSWORD_MIN_LENGTH} caractères)`);
     }
 
     return errors

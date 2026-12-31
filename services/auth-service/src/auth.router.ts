@@ -49,6 +49,7 @@ router.post('/client/logout', controller.logoutController)
 // gestion des mots de passe (admin/client)
 router.post("/change-password/request-code", controller.requestPasswordChangeCodeController);
 router.patch("/change-password", controller.changePasswordController);
+router.post("/forgot-password", controller.forgotPasswordController);
 router.post("/reset-password", controller.resetPasswordController);
 router.patch("/force-change-password", controller.forceChangeTemporaryPasswordController);
 

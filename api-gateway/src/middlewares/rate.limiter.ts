@@ -42,3 +42,29 @@ export const LimitLupetoAPI = rateLimit({
     standardHeaders: true,
     legacyHeaders: false
 })
+
+/** Demande d'un lien : freine l'envoi d'e-mails en masse. */
+export const LimitForgotPassword = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 10,
+    message: {
+        success: false,
+        message: "Trop de demandes de lien. Réessayez dans 15 minutes."
+    },
+    standardHeaders: true,
+    legacyHeaders: false
+})
+
+
+/** Réinitialisation : seuls les échecs comptent (le jeton, aléatoire et long, ne se devine pas). */
+export const LimitResetPassword = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 20,
+    skipSuccessfulRequests: true,
+    message: {
+        success: false,
+        message: "Trop d'essais infructueux. Réessayez dans 15 minutes."
+    },
+    standardHeaders: true,
+    legacyHeaders: false
+})

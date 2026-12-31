@@ -1,3 +1,4 @@
+import type { RequestHandler } from "express";
 import { Config } from "../types";
 import fs from "fs";
 import path from "path";
@@ -10,6 +11,7 @@ import {
     requireRoles
 } from "../middlewares/auth.middlewares";
 import { enforceClientPermissions } from "../middlewares/client-permissions";
+import { LimitForgotPassword, LimitResetPassword } from "../middlewares/rate.limiter";
 
 const PUBLIC_KEY = fs.readFileSync(
     path.join(
@@ -183,6 +185,16 @@ export const routeMiddlewares = [
             requireAuth
         ]
     },
+    // mot de passe oublié : routes publiques (sans session), limitées par IP
+    {
+        path: "/api/v1/auth/forgot-password",
+        middlewares: [LimitForgotPassword as unknown as RequestHandler]
+    },
+    {
+        path: "/api/v1/auth/reset-password",
+        middlewares: [LimitResetPassword as unknown as RequestHandler]
+    },
+
     /**
     * 
     * RESET PSWD

@@ -1,3 +1,4 @@
+import { PasswordResetService, parseAccountType } from "./security/password-reset";
 import { Request, Response, CookieOptions } from "express";
 import { AuthService } from "./auth.services";
 import { CreateUserDTO, CreateWorkspaceDTO } from "./types";
@@ -512,44 +513,48 @@ export class AuthControllers {
         }
     }
 
-    async resetPasswordController(req: Request, res: Response) {
+    /** Mot de passe oublié : la réponse ne dit jamais si l'adresse correspond à un compte. */
+    async forgotPasswordController(req: Request, res: Response) {
         try {
-            const { account_id, token, newPassword, account_type } = req.body;
+            const email = typeof req.body?.email === "string" ? req.body.email.trim() : "";
+            if (!/^\S+@\S+\.\S+$/.test(email)) throw new AppError("Adresse e-mail invalide", 400);
+            const accountType = parseAccountType(req.body?.account_type);
 
-            const result = await AuthService.resetPasswordWithToken(
-                account_id,
-                token,
-                newPassword,
-                account_type
-            );
+            // traité après la réponse : sa durée ne doit pas trahir l'existence du compte
+            void PasswordResetService.request(email, accountType)
+                .then(async (accountId) => {
+                    if (!accountId) return;
+                    await recordSecurityEvent(req, {
+                        action: SECURITY_ACTIONS.PASSWORD_RESET_REQUESTED,
+                        account_id: accountId,
+                        account_type: accountType,
+                    });
+                })
+                .catch((error) => logger.error("Envoi du lien de réinitialisation impossible", error));
 
             return res.status(200).json(
-                createApiResponse(
-                    true,
-                    result,
-                    "Mot de passe réinitialisé avec succès"
-                )
+                createApiResponse(true, null, "Si un compte correspond à cette adresse, un lien vient d'être envoyé.")
             );
-
         } catch (error: any) {
+            return handleApiResponseError(error, res);
+        }
+    }
 
-            logger.error(JSON.stringify(error))
+    async resetPasswordController(req: Request, res: Response) {
+        try {
+            const { account_id, token, newPassword } = req.body ?? {};
+            const accountType = parseAccountType(req.body?.account_type);
 
-            if (error instanceof AppError) {
-                return res.status(error.statusCode).json(
-                    createApiResponse(
-                        false,
-                        null,
-                        error.message,
-                        undefined,
-                        error.name
-                    )
-                );
-            }
+            await PasswordResetService.reset(account_id, token, newPassword, accountType);
+            await recordSecurityEvent(req, {
+                action: SECURITY_ACTIONS.PASSWORD_RESET,
+                account_id,
+                account_type: accountType,
+            });
 
-            return res.status(500).json(
-                createApiResponse(false, null, "Internal server error")
-            );
+            return res.status(200).json(createApiResponse(true, null, "Mot de passe réinitialisé avec succès"));
+        } catch (error: any) {
+            return handleApiResponseError(error, res);
         }
     }
 

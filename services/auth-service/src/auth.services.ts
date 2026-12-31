@@ -1,4 +1,4 @@
-import { comparePasswords, generateTemporaryPassword, hashPassword, validateCreateUser } from "./lib/helper";
+import { assertPasswordRule, comparePasswords, generateTemporaryPassword, hashPassword, validateCreateUser } from "./lib/helper";
 import { SecurityService, type SessionMeta } from "./security/security.service"
 import { generateRefreshToken, generateToken, hashToken } from "./lib/jsonwebtoken";
 import { prisma } from "./lib/prisma.client";
@@ -844,7 +844,7 @@ export class AuthService {
      */
     static async requestPasswordChangeCode(account_id: string, oldPassword: string, newPassword: string) {
         if (!oldPassword || !newPassword) throw new AppError("ancien et nouveau mot de passe requis", 400);
-        if (newPassword.length < 8) throw new AppError("Le nouveau mot de passe doit contenir au moins 8 caractères", 400);
+        assertPasswordRule(newPassword);
         if (oldPassword === newPassword) throw new AppError("Le nouveau mot de passe doit être différent de l'actuel", 400);
 
         const user = await prisma.clientAccount.findUnique({ where: { id: account_id } });
@@ -866,6 +866,7 @@ export class AuthService {
         if (!oldPassword || !newPassword) {
             throw new AppError("ancien et nouveau mot de passe requis", 400);
         }
+        if (account_type === "client") assertPasswordRule(newPassword);
 
         switch (account_type) {
             case "admin": {
@@ -924,72 +925,6 @@ export class AuthService {
         }
     }
 
-    // Mot de passe oublié, mot de passe temporaire
-    static async resetPasswordWithToken(
-        account_id: string,
-        token: string,
-        newPassword: string,
-        account_type: "admin" | "client"
-    ) {
-        if (!account_id || !token || !newPassword) {
-            throw new AppError("données manquantes", 400);
-        }
-
-        const hashedToken = hashToken(token);
-
-        const resetToken = await prisma.passwordResetToken.findFirst({
-            where: {
-                account_id,
-                token_hash: hashedToken,
-                account_type
-            }
-        });
-
-        if (!resetToken) throw new AppError("Token invalide", 401);
-        if (resetToken.expires_at < new Date()) {
-            throw new AppError("Token expiré", 401);
-        }
-
-        switch (account_type) {
-            case "admin": {
-                const updated = await prisma.adminAccount.update({
-                    where: { id: account_id },
-                    data: {
-                        password_hash: await hashPassword(newPassword),
-                        is_temporary_password: false
-                    }
-                });
-
-                await prisma.passwordResetToken.deleteMany({
-                    where: { account_id, account_type }
-                });
-
-                const { password_hash, ...safe } = updated;
-                return safe;
-            }
-
-            case "client": {
-                const updated = await prisma.clientAccount.update({
-                    where: { id: account_id },
-                    data: {
-                        password_hash: await hashPassword(newPassword),
-                        is_temporary_password: false
-                    }
-                });
-
-                await prisma.passwordResetToken.deleteMany({
-                    where: { account_id, account_type }
-                });
-
-                const { password_hash, ...safe } = updated;
-                return safe;
-            }
-
-            default:
-                throw new AppError("Type de compte invalide", 400);
-        }
-    }
-
     static async forceChangeTemporaryPassword(
         account_id: string,
         newPassword: string,
@@ -998,6 +933,7 @@ export class AuthService {
         if (!account_id || !newPassword) {
             throw new AppError("données manquantes", 400);
         }
+        if (account_type === "client") assertPasswordRule(newPassword);
 
         switch (account_type) {
             case "admin": {

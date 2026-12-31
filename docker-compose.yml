@@ -144,6 +144,7 @@ services:
       <<: *common-env
       DATABASE_URL: postgresql://${POSTGRES_USER:-lupetopay}:${POSTGRES_PASSWORD}@postgres:5432/auth_db
       CLIENT_URL: ${CLIENT_URL:-http://localhost:5173}
+      ADMIN_URL: ${ADMIN_URL:-http://localhost:5174}
       AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?AUTH_JWT_SECRET manquant}
       REFRESH_SECRET: ${REFRESH_SECRET:?REFRESH_SECRET manquant}
       API_KEYS_JWT_PASSPHRASE: ${API_KEYS_JWT_PASSPHRASE:?API_KEYS_JWT_PASSPHRASE manquant}
