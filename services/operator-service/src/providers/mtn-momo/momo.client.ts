@@ -73,7 +73,7 @@ export class MomoCollectionClient {
         const { path, headers, ...rest } = options;
 
         try {
-            return await axios.request<T>({
+            const response = await axios.request<T>({
                 ...rest,
                 url: `${this.settings.base_url}${path}`,
                 timeout: REQUEST_TIMEOUT_MS,
@@ -84,6 +84,8 @@ export class MomoCollectionClient {
                     "X-Target-Environment": this.settings.target_environment,
                 },
             });
+            assertNotBlocked(response);
+            return response;
         } catch (error) {
             if (!retried && (error as AxiosError).response?.status === 401) {
                 this.token = null;
@@ -92,6 +94,18 @@ export class MomoCollectionClient {
             throw toProviderError(error, "Appel MTN MoMo en échec");
         }
     }
+}
+
+/**
+ * Le pare-feu placé devant l'API MoMo répond 200 avec une page HTML quand il rejette une requête :
+ * elle n'a jamais atteint MoMo, ce n'est donc ni un succès ni une issue inconnue.
+ */
+function assertNotBlocked(response: AxiosResponse) {
+    if (!String(response.headers["content-type"] ?? "").includes("text/html")) return;
+    throw new ProviderError(
+        "Requête rejetée par le pare-feu de MTN MoMo",
+        response.status, "OPERATOR_REQUEST_BLOCKED", false, { body: String(response.data).slice(0, 500) },
+    );
 }
 
 /**

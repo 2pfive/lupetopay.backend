@@ -30,6 +30,7 @@ const MESSAGES: Record<string, string> = {
     RESOURCE_NOT_FOUND: "Transaction introuvable chez l'opérateur.",
     // codes propres à la plateforme
     OPERATOR_REJECTED: "L'opérateur a refusé la demande.",
+    OPERATOR_REQUEST_BLOCKED: "L'opérateur a bloqué la demande avant de la traiter. Contactez le support LupétoPay.",
     OPERATOR_FAILED: "Le paiement a échoué chez l'opérateur.",
 };
 

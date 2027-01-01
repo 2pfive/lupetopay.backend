@@ -25,12 +25,20 @@ interface MomoRequestToPayStatus {
 }
 
 /**
- * MoMo répond 400 (corps vide) si un message contient un caractère de
- * remplacement U+FFFD (texte mal encodé) : on retire ces caractères et les
- * caractères de contrôle, puis on applique la limite de 160 caractères.
+ * Le pare-feu de MTN rejette la demande entière dès qu'un message contient un caractère comme
+ * # ' & ( ) % ? ! ou un emoji. Ces textes ne sont qu'informatifs : on n'y garde que les lettres
+ * latines, les chiffres et la ponctuation acceptée, dans la limite de 160 caractères.
+ * La description d'origine reste intacte côté LupétoPay.
  */
-function sanitizeMessage(value: string | undefined): string {
-    return (value ?? "").replace(/[�\u0000-\u001F\u007F]/g, "").trim().slice(0, 160);
+export function sanitizeMessage(value: string | undefined): string {
+    return (value ?? "")
+        .normalize("NFKC")
+        .replace(/&/g, " et ")
+        .replace(/°/g, "o")
+        .replace(/[^\p{Script=Latin}0-9 .,_:/+=@-]/gu, " ")
+        .replace(/ +/g, " ")
+        .trim()
+        .slice(0, 160);
 }
 
 const FINAL_STATUSES: Record<string, ProviderCollectionStatus> = {
@@ -85,6 +93,14 @@ export class MomoCollectionProvider implements CollectionProvider {
                 payeeNote: sanitizeMessage(request.payee_note),
             },
         });
+
+        // MoMo n'accepte une demande que par un 202 ; toute autre réponse laisse l'issue à vérifier.
+        if (response.status !== 202) {
+            throw new ProviderError(
+                `Réponse inattendue de MTN MoMo (HTTP ${response.status})`,
+                response.status, "UNEXPECTED_RESPONSE", true, { body: String(JSON.stringify(response.data) ?? "").slice(0, 500) },
+            );
+        }
 
         return { http_status: response.status, executor: "DIRECT" };
     }
