@@ -9,11 +9,9 @@ const router = Router()
 const controller = new AuthControllers()
 
 // routes adminstrateurs 
-router.post('/admin/register', controller.createAdminController)
 router.post('/admin/login', controller.loginController)
 router.post('/admin/refresh', controller.refreshTokenController)
 router.post("/admin/refresh-access", controller.refreshAccessTokenController)
-router.patch("/admin/status", controller.updateAdminStatusController)
 router.get('/admin/me', controller.getCurrentUser)
 // même traitement que /client/logout : révocation du refresh token + effacement des cookies
 router.post('/admin/logout', controller.logoutController)

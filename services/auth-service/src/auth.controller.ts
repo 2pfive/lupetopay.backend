@@ -7,7 +7,6 @@ import { handleApiResponseError, logger } from "./lib/helper";
 import { WorkspaceInvitaion } from "./workspace";
 import { SECURITY_ACTIONS, recordClientLoginFailure, recordSecurityEvent } from "./admin-management/security-log";
 import { assertPermission, assertSuperAdmin } from "./admin-management/admin-management.service";
-import { emailAdminStatusChanged, emailAdminCreated } from "./admin-management/admin-emails";
 import { listWorkspaces } from "./admin-management/workspace-list.service";
 
 export class AuthControllers {
@@ -20,63 +19,6 @@ export class AuthControllers {
             sameSite: "none"
         }
         res.cookie(name, value, { ...defaultOptions, ...options })
-    }
-
-    async createAdminController(req: Request, res: Response) {
-        try {
-            // route historique, conservée : mêmes règles que POST /admin/accounts
-            assertPermission(req.user, "admin:create");
-            const {
-                firstname,
-                lastname,
-                password,
-                email,
-                telephone,
-                role
-            } = req.body;
-
-            // DTO construction 
-            const adminDto: CreateUserDTO = {
-                firstname,
-                lastname,
-                password,
-                email,
-                telephone,
-                role
-            };
-
-            // call service
-            const result = await AuthService.createAdmin(adminDto);
-            await emailAdminCreated(result, result.role?.name, !!result.temporaryPassword, req.user?.account_id);
-
-            return res.status(201).json(
-                createApiResponse(
-                    true,
-                    result,
-                    "Admin créé avec succès"
-                )
-            );
-
-        } catch (error: any) {
-            logger.error(JSON.stringify(error))
-            if (error instanceof AppError) return res.status(error.statusCode).json(
-                createApiResponse(false,
-                    null,
-                    error.message,
-                    undefined,
-                    error.errorCode
-                )
-            )
-
-            // Lorsque l'erreur n'est pas connue (erreur serveur)
-            return res.status(500).json(
-                createApiResponse(
-                    false,
-                    null,
-                    "Internal server error"
-                )
-            );
-        }
     }
 
     async loginController(req: Request, res: Response) {
@@ -365,46 +307,6 @@ export class AuthControllers {
 
         } catch (error: any) {
             handleApiResponseError(error, res);
-        }
-    }
-
-    async updateAdminStatusController(req: Request, res: Response) {
-        try {
-            assertPermission(req.user, "admin:update");
-            const { account_id, status } = req.body;
-
-            const { before, admin: result } = await AuthService.updateAdminStatus(account_id, status);
-            await emailAdminStatusChanged(result, before, result.status);
-
-            return res.status(200).json(
-                createApiResponse(
-                    true,
-                    result,
-                    "Statut admin mis à jour avec succès"
-                )
-            );
-
-        } catch (error: any) {
-            logger.error(JSON.stringify(error))
-            if (error instanceof AppError) {
-                return res.status(error.statusCode).json(
-                    createApiResponse(
-                        false,
-                        null,
-                        error.message,
-                        undefined,
-                        error.errorCode
-                    )
-                );
-            }
-
-            return res.status(500).json(
-                createApiResponse(
-                    false,
-                    null,
-                    "Internal server error"
-                )
-            );
         }
     }
 

@@ -63,7 +63,6 @@ export const routeMiddlewares = [
     /**
      * Console d'administration. Chaque préfixe est listé explicitement :
      * /admin/login, /admin/refresh* et /admin/logout doivent rester accessibles sans session.
-     * register et status étaient jusqu'ici ouverts à tous.
      */
     {
         path: "/api/v1/auth/admin/workspace",
@@ -103,14 +102,6 @@ export const routeMiddlewares = [
     },
     {
         path: "/api/v1/auth/admin/event-logs",
-        middlewares: [requireAuth, requireAdmin]
-    },
-    {
-        path: "/api/v1/auth/admin/register",
-        middlewares: [requireAuth, requireAdmin]
-    },
-    {
-        path: "/api/v1/auth/admin/status",
         middlewares: [requireAuth, requireAdmin]
     },
     {

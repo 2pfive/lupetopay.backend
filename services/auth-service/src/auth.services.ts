@@ -777,36 +777,6 @@ export class AuthService {
         return target;
     }
 
-    static async updateAdminStatus(account_id: string, status: string) {
-
-        if (!account_id) {
-            throw new AppError("account_id requis", 400);
-        }
-
-        if (!status) {
-            throw new AppError("status requis", 400);
-        }
-
-        const admin = await prisma.adminAccount.findUnique({
-            where: { id: account_id }
-        });
-
-        if (!admin) {
-            throw new AppError("Compte admin introuvable", 404);
-        }
-
-        const updated = await prisma.adminAccount.update({
-            where: { id: account_id },
-            data: {
-                status
-            }
-        });
-
-        const { password_hash, ...safeAdmin } = updated;
-
-        return { before: admin.status, admin: safeAdmin };
-    }
-
     static async updateClientStatus(account_id: string, status: account_status) {
 
         if (!account_id) {
