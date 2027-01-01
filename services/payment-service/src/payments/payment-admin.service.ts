@@ -5,6 +5,7 @@ import { Prisma } from "../generated/prisma/client";
 import type { environment_type, payment_status } from "../generated/prisma/enums";
 import { PaymentService } from "./payment.service";
 import { OperatorClient } from "../clients/operator.client";
+import { withNames } from "../clients/directory.client";
 
 const STATUSES: payment_status[] = ["PENDING", "PROCESSING", "SUCCESSFUL", "FAILED", "EXPIRED"];
 const ALLOWED_PERIODS = [7, 30, 90];
@@ -84,7 +85,7 @@ export class PaymentAdminService {
         }
 
         return {
-            items: items.map((p) => ({ ...PaymentService.toView(p), workspace_id: p.workspace_id })),
+            items: await withNames(items.map((p) => ({ ...PaymentService.toView(p), workspace_id: p.workspace_id }))),
             page,
             page_size: pageSize,
             total,
@@ -111,9 +112,10 @@ export class PaymentAdminService {
             operatorError = (error as Error).message;
         }
 
+        const [view] = await withNames([{ ...PaymentService.toView(payment), workspace_id: payment.workspace_id }]);
+
         return {
-            ...PaymentService.toView(payment),
-            workspace_id: payment.workspace_id,
+            ...view,
             api_key_id: payment.api_key_id,
             dispatch_attempts: payment.dispatch_attempts,
             history: payment.history.map((h) => ({
@@ -216,7 +218,7 @@ export class PaymentAdminService {
             },
             daily: [...daily.values()],
             by_operator: [...operators.values()].sort((a, b) => b.total - a.total),
-            recent: recent.map((payment) => ({ ...PaymentService.toView(payment), workspace_id: payment.workspace_id })),
+            recent: await withNames(recent.map((payment) => ({ ...PaymentService.toView(payment), workspace_id: payment.workspace_id }))),
         };
     }
 }

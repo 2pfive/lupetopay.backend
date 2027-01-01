@@ -1,9 +1,12 @@
 import { Router } from "express";
 import { MerchantApplicationControllers } from "./app.controller";
+import internalRouter from "./internal.router";
 import { guardApplication, requireLimitsReader, requireListScope, requireWorkspaceMember } from "./middlewares/workspace-member";
 
 const router = Router();
 const controller = new MerchantApplicationControllers();
+
+router.use(internalRouter);
 
 // toute route visant une application vérifie qu'elle appartient au workspace de l'appelant
 router.param("id", guardApplication("id"));
