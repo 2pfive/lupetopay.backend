@@ -1,0 +1,1036 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="4380" height="2996" viewBox="0 0 4380 2996" font-family="Arial, Helvetica, sans-serif">
+<rect width="4380" height="2996" fill="#fff"/>
+<text x="60.0" y="58.0" font-size="32" fill="#111" text-anchor="start" font-weight="bold"  >LupétoPay : diagramme de classes V3 (cible : espaces de travail séparés)</text>
+<text x="60.0" y="92.0" font-size="16" fill="#111" text-anchor="start"   >Un paquetage par service. Opération soulignée : opération de classe. Identifiants techniques (UUID) omis ; les clés étrangères sont portées par les associations.</text>
+<rect x="60" y="214" width="280" height="806" fill="#f3f6fb" stroke="#777"/><rect x="60" y="180" width="234" height="34" fill="#f3f6fb" stroke="#777"/>
+<text x="74.0" y="203.0" font-size="18" fill="#111" text-anchor="start" font-weight="bold"  >Journaux (auth-service)</text>
+<rect x="400" y="214" width="1460" height="1186" fill="#f2f8f1" stroke="#777"/><rect x="400" y="180" width="292" height="34" fill="#f2f8f1" stroke="#777"/>
+<text x="414.0" y="203.0" font-size="18" fill="#111" text-anchor="start" font-weight="bold"  >Identité et accès (auth-service)</text>
+<rect x="1920" y="214" width="1240" height="736" fill="#fdf6ec" stroke="#777"/><rect x="1920" y="180" width="448" height="34" fill="#fdf6ec" stroke="#777"/>
+<text x="1934.0" y="203.0" font-size="18" fill="#111" text-anchor="start" font-weight="bold"  >Espaces de travail (workspace-service, nouveau)</text>
+<rect x="3220" y="214" width="860" height="886" fill="#fbf1f3" stroke="#777"/><rect x="3220" y="180" width="320" height="34" fill="#fbf1f3" stroke="#777"/>
+<text x="3234.0" y="203.0" font-size="18" fill="#111" text-anchor="start" font-weight="bold"  >Notifications (notification-service)</text>
+<rect x="60" y="1534" width="1770" height="1056" fill="#f4f1fa" stroke="#777"/><rect x="60" y="1500" width="397" height="34" fill="#f4f1fa" stroke="#777"/>
+<text x="74.0" y="1523.0" font-size="18" fill="#111" text-anchor="start" font-weight="bold"  >Onboarding et conformité (partner-service)</text>
+<rect x="1890" y="1534" width="960" height="986" fill="#eef8f8" stroke="#777"/><rect x="1890" y="1500" width="453" height="34" fill="#eef8f8" stroke="#777"/>
+<text x="1904.0" y="1523.0" font-size="18" fill="#111" text-anchor="start" font-weight="bold"  >Applications marchandes (app-merchant-service)</text>
+<rect x="2910" y="1534" width="380" height="856" fill="#f6f6f1" stroke="#777"/><rect x="2910" y="1500" width="279" height="34" fill="#f6f6f1" stroke="#777"/>
+<text x="2924.0" y="1523.0" font-size="18" fill="#111" text-anchor="start" font-weight="bold"  >Paiements (payment-service)</text>
+<rect x="3350" y="1534" width="970" height="1006" fill="#f3f6fb" stroke="#777"/><rect x="3350" y="1500" width="283" height="34" fill="#f3f6fb" stroke="#777"/>
+<text x="3364.0" y="1523.0" font-size="18" fill="#111" text-anchor="start" font-weight="bold"  >Opérateurs (operator-service)</text>
+<polyline points="960,710 900,710 900,1080 950,1080" fill="none" stroke="#222" stroke-width="1.4" />
+<polygon points="960.0,710.0 944.0,701.0 944.0,719.0" fill="#fff" stroke="#222" stroke-width="1.4"/>
+<polyline points="1320,620 1460,620" fill="none" stroke="#222" stroke-width="1.4" />
+<polygon points="1320.0,620.0 1336.0,629.0 1336.0,611.0" fill="#fff" stroke="#222" stroke-width="1.4"/>
+<polyline points="960,350 740,350" fill="none" stroke="#222" stroke-width="1.4" />
+<polygon points="960.0,350.0 951.0,344.5 942.0,350.0 951.0,355.5" fill="#222" stroke="#222"/>
+<polyline points="960,530 760,530" fill="none" stroke="#222" stroke-width="1.4" />
+<polyline points="960,670 800,670 800,770 740,770" fill="none" stroke="#222" stroke-width="1.4" />
+<polyline points="1640,590 1640,390" fill="none" stroke="#222" stroke-width="1.4" />
+<polyline points="950,1120 820,1120" fill="none" stroke="#222" stroke-width="1.4" />
+<polyline points="630,1140 630,1240" fill="none" stroke="#222" stroke-width="1.4" />
+<polyline points="1820,610 1980,610 1980,540" fill="none" stroke="#1f5fbf" stroke-width="1.4" />
+<polyline points="1974.0,551.0 1980.0,540.0 1986.0,551.0" fill="none" stroke="#1f5fbf" stroke-width="1.5"/>
+<polyline points="2560,610 2560,790" fill="none" stroke="#222" stroke-width="1.4" />
+<polyline points="1800,590 1800,520 1960,520" fill="none" stroke="#1f5fbf" stroke-width="1.4" />
+<polyline points="1806.0,579.0 1800.0,590.0 1794.0,579.0" fill="none" stroke="#1f5fbf" stroke-width="1.5"/>
+<polyline points="1760,590 1760,400 1960,400" fill="none" stroke="#1f5fbf" stroke-width="1.4" />
+<polyline points="1766.0,579.0 1760.0,590.0 1754.0,579.0" fill="none" stroke="#1f5fbf" stroke-width="1.5"/>
+<polyline points="2560,330 2560,510" fill="none" stroke="#222" stroke-width="1.4" />
+<polyline points="2566.0,499.0 2560.0,510.0 2554.0,499.0" fill="none" stroke="#222" stroke-width="1.5"/>
+<polyline points="2150,540 2150,640" fill="none" stroke="#222" stroke-width="1.4" />
+<polygon points="2150.0,540.0 2144.5,549.0 2150.0,558.0 2155.5,549.0" fill="#222" stroke="#222"/>
+<polyline points="1820,710 2030,710" fill="none" stroke="#1f5fbf" stroke-width="1.4" />
+<polyline points="1831.0,716.0 1820.0,710.0 1831.0,704.0" fill="none" stroke="#1f5fbf" stroke-width="1.5"/>
+<polyline points="2250,640 2250,590 2470,590" fill="none" stroke="#222" stroke-width="1.4" />
+<polyline points="2459.0,584.0 2470.0,590.0 2459.0,596.0" fill="none" stroke="#222" stroke-width="1.5"/>
+<polyline points="460,1680 590,1680" fill="none" stroke="#222" stroke-width="1.4" />
+<polygon points="460.0,1680.0 469.0,1685.5 478.0,1680.0 469.0,1674.5" fill="#222" stroke="#222"/>
+<polyline points="750,1760 750,2020" fill="none" stroke="#222" stroke-width="1.4" />
+<polyline points="756.0,2009.0 750.0,2020.0 744.0,2009.0" fill="none" stroke="#222" stroke-width="1.5"/>
+<polyline points="890,2240 890,2320 1080,2320" fill="none" stroke="#222" stroke-width="1.4" />
+<polygon points="890.0,2240.0 884.5,2249.0 890.0,2258.0 895.5,2249.0" fill="#222" stroke="#222"/>
+<polyline points="890,1760 890,1930 1100,1930" fill="none" stroke="#222" stroke-width="1.4" />
+<polygon points="890.0,1760.0 884.5,1769.0 890.0,1778.0 895.5,1769.0" fill="#222" stroke="#222"/>
+<polyline points="1100,2090 1030,2090 1030,2280 1080,2280" fill="none" stroke="#222" stroke-width="1.4" />
+<polyline points="1069.0,2274.0 1080.0,2280.0 1069.0,2286.0" fill="none" stroke="#222" stroke-width="1.5"/>
+<polyline points="1360,2010 1580,2010" fill="none" stroke="#222" stroke-width="1.4" />
+<polygon points="1360.0,2010.0 1369.0,2015.5 1378.0,2010.0 1369.0,2004.5" fill="#222" stroke="#222"/>
+<polyline points="590,1740 500,1740 500,2050 370,2050" fill="none" stroke="#222" stroke-width="1.4" />
+<polygon points="590.0,1740.0 581.0,1734.5 572.0,1740.0 581.0,1745.5" fill="#222" stroke="#222"/>
+<polyline points="910,1670 1040,1670" fill="none" stroke="#222" stroke-width="1.4" />
+<polyline points="1420,1670 1550,1670" fill="none" stroke="#222" stroke-width="1.4" />
+<polygon points="1420.0,1670.0 1429.0,1675.5 1438.0,1670.0 1429.0,1664.5" fill="#222" stroke="#222"/>
+<polyline points="2270,1640 2530,1640" fill="none" stroke="#222" stroke-width="1.4" />
+<polygon points="2270.0,1640.0 2279.0,1645.5 2288.0,1640.0 2279.0,1634.5" fill="#222" stroke="#222"/>
+<polyline points="2270,1850 2430,1850" fill="none" stroke="#222" stroke-width="1.4" />
+<polygon points="2270.0,1850.0 2279.0,1855.5 2288.0,1850.0 2279.0,1844.5" fill="#222" stroke="#222"/>
+<polyline points="2270,2080 2520,2080" fill="none" stroke="#222" stroke-width="1.4" />
+<polygon points="2270.0,2080.0 2279.0,2085.5 2288.0,2080.0 2279.0,2074.5" fill="#222" stroke="#222"/>
+<polyline points="2270,2040 2430,2040 2430,2330 2480,2330" fill="none" stroke="#222" stroke-width="1.4" />
+<polygon points="2270.0,2040.0 2279.0,2045.5 2288.0,2040.0 2279.0,2034.5" fill="#222" stroke="#222"/>
+<polyline points="1950,2090 1910,2090 1910,2300 1990,2300" fill="none" stroke="#222" stroke-width="1.4" />
+<polyline points="2950,2030 2890,2030 2890,2220 2980,2220" fill="none" stroke="#222" stroke-width="1.4" />
+<polygon points="2950.0,2030.0 2941.0,2024.5 2932.0,2030.0 2941.0,2035.5" fill="#222" stroke="#222"/>
+<polyline points="3910,1730 3770,1730" fill="none" stroke="#222" stroke-width="1.4" />
+<polyline points="3580,1960 3580,2220" fill="none" stroke="#222" stroke-width="1.4" />
+<polygon points="3580.0,1960.0 3574.5,1969.0 3580.0,1978.0 3585.5,1969.0" fill="#222" stroke="#222"/>
+<polyline points="4090,2180 4090,2280" fill="none" stroke="#222" stroke-width="1.4" stroke-dasharray="7 5"/>
+<polygon points="4090.0,2180.0 4081.0,2196.0 4099.0,2196.0" fill="#fff" stroke="#222" stroke-width="1.4"/>
+<polyline points="3750,1960 3750,2000 3900,2000" fill="none" stroke="#222" stroke-width="1.4" stroke-dasharray="7 5"/>
+<polyline points="3889.0,1994.0 3900.0,2000.0 3889.0,2006.0" fill="none" stroke="#222" stroke-width="1.5"/>
+<polyline points="3900,420 3900,520" fill="none" stroke="#222" stroke-width="1.4" />
+<polyline points="3900,810 3900,910" fill="none" stroke="#222" stroke-width="1.4" />
+<polygon points="3900.0,810.0 3894.5,819.0 3900.0,828.0 3905.5,819.0" fill="#222" stroke="#222"/>
+<polyline points="2950,660 2950,780" fill="none" stroke="#222" stroke-width="1.4" />
+<polygon points="2950.0,660.0 2944.5,669.0 2950.0,678.0 2955.5,669.0" fill="#222" stroke="#222"/>
+<polyline points="1460,750 1370,750 1370,1550 510,1550 510,1610 460,1610" fill="none" stroke="#1f5fbf" stroke-width="1.4" />
+<polyline points="1449.0,744.0 1460.0,750.0 1449.0,756.0" fill="none" stroke="#1f5fbf" stroke-width="1.5"/>
+<polyline points="1960,290 1770,290 1770,170 40,170 40,1610 100,1610" fill="none" stroke="#1f5fbf" stroke-width="1.4" />
+<polyline points="1949.0,284.0 1960.0,290.0 1949.0,296.0" fill="none" stroke="#1f5fbf" stroke-width="1.5"/>
+<polyline points="2340,520 2380,520 2380,1680 2270,1680" fill="none" stroke="#1f5fbf" stroke-width="1.4" />
+<polyline points="2351.0,526.0 2340.0,520.0 2351.0,514.0" fill="none" stroke="#1f5fbf" stroke-width="1.5"/>
+<polyline points="1950,1610 1870,1610 1870,1410 1880,1410 1880,1270 1810,1270" fill="none" stroke="#1f5fbf" stroke-width="1.4" />
+<polyline points="1939.0,1604.0 1950.0,1610.0 1939.0,1616.0" fill="none" stroke="#1f5fbf" stroke-width="1.5"/>
+<polyline points="2270,1760 2950,1760" fill="none" stroke="#1f5fbf" stroke-width="1.4" />
+<polyline points="2281.0,1766.0 2270.0,1760.0 2281.0,1754.0" fill="none" stroke="#1f5fbf" stroke-width="1.5"/>
+<polyline points="1810,1230 2890,1230 2890,1610 2950,1610" fill="none" stroke="#1f5fbf" stroke-width="1.4" />
+<polyline points="1821.0,1236.0 1810.0,1230.0 1821.0,1224.0" fill="none" stroke="#1f5fbf" stroke-width="1.5"/>
+<polyline points="3250,1820 3390,1820" fill="none" stroke="#1f5fbf" stroke-width="1.4" />
+<polyline points="3200,1590 3200,540 3280,540" fill="none" stroke="#1f5fbf" stroke-width="1.4" />
+<polyline points="3206.0,1579.0 3200.0,1590.0 3194.0,1579.0" fill="none" stroke="#1f5fbf" stroke-width="1.5"/>
+<polyline points="2340,470 2730,470 2730,510 2780,510" fill="none" stroke="#222" stroke-width="1.4" />
+<polyline points="1800,770 1800,930 2870,930 2870,880" fill="none" stroke="#1f5fbf" stroke-width="1.4" />
+<polyline points="1794.0,781.0 1800.0,770.0 1806.0,781.0" fill="none" stroke="#1f5fbf" stroke-width="1.5"/>
+<polyline points="2340,420 2850,420 2850,370" fill="none" stroke="#222" stroke-width="1.4" />
+<polyline points="1310,1260 1310,1510 1570,1510 1570,1590" fill="none" stroke="#1f5fbf" stroke-width="1.4" />
+<polyline points="1304.0,1271.0 1310.0,1260.0 1316.0,1271.0" fill="none" stroke="#1f5fbf" stroke-width="1.5"/>
+<polyline points="1150,1260 1150,1590" fill="none" stroke="#1f5fbf" stroke-width="1.4" />
+<polyline points="1144.0,1271.0 1150.0,1260.0 1156.0,1271.0" fill="none" stroke="#1f5fbf" stroke-width="1.5"/>
+<polyline points="1000,1260 1000,1860 1120,1860 1120,1910" fill="none" stroke="#1f5fbf" stroke-width="1.4" />
+<polyline points="994.0,1271.0 1000.0,1260.0 1006.0,1271.0" fill="none" stroke="#1f5fbf" stroke-width="1.5"/>
+<polyline points="1520,770 1520,940 1430,940 1430,1550 1510,1550 1510,2240 2500,2240 2500,2310" fill="none" stroke="#1f5fbf" stroke-width="1.4" />
+<polyline points="1514.0,781.0 1520.0,770.0 1526.0,781.0" fill="none" stroke="#1f5fbf" stroke-width="1.5"/>
+<polyline points="1460,710 1400,710 1400,1570 1460,1570 1460,2540 2500,2540 2500,2460" fill="none" stroke="#1f5fbf" stroke-width="1.4" />
+<polyline points="1449.0,704.0 1460.0,710.0 1449.0,716.0" fill="none" stroke="#1f5fbf" stroke-width="1.5"/>
+<polyline points="1820,750 1940,750 1940,1490 1810,1490 1810,1650 1950,1650" fill="none" stroke="#1f5fbf" stroke-width="1.4" />
+<polyline points="1831.0,756.0 1820.0,750.0 1831.0,744.0" fill="none" stroke="#1f5fbf" stroke-width="1.5"/>
+<polyline points="2320,540 2320,1490 2830,1490 2830,1650 2950,1650" fill="none" stroke="#1f5fbf" stroke-width="1.4" />
+<polyline points="2314.0,551.0 2320.0,540.0 2326.0,551.0" fill="none" stroke="#1f5fbf" stroke-width="1.5"/>
+<polyline points="2270,1720 2800,1720 2800,970 3140,970 3140,500 3280,500" fill="none" stroke="#1f5fbf" stroke-width="1.4" />
+<polyline points="2281.0,1726.0 2270.0,1720.0 2281.0,1714.0" fill="none" stroke="#1f5fbf" stroke-width="1.5"/>
+<polyline points="1480,770 1480,910 360,910 360,610 290,610" fill="none" stroke="#1f5fbf" stroke-width="1.4" />
+<polyline points="1474.0,781.0 1480.0,770.0 1486.0,781.0" fill="none" stroke="#1f5fbf" stroke-width="1.5"/>
+<polyline points="1980,270 1980,230 420,230 420,520 290,520" fill="none" stroke="#1f5fbf" stroke-width="1.4" />
+<polyline points="1986.0,259.0 1980.0,270.0 1974.0,259.0" fill="none" stroke="#1f5fbf" stroke-width="1.5"/>
+<polyline points="960,410 360,410 360,380 290,380" fill="none" stroke="#1f5fbf" stroke-width="1.4" />
+<polyline points="949.0,404.0 960.0,410.0 949.0,416.0" fill="none" stroke="#1f5fbf" stroke-width="1.5"/>
+<polyline points="2490,270 2490,170 1900,170 1900,400" fill="none" stroke="#222" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="946.8" y="344.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="746.0" y="344.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="946.8" y="524.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="766.0" y="524.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="946.8" y="664.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="746.0" y="764.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="1647.0" y="582.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="1647.0" y="408.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="924.8" y="1114.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="826.0" y="1114.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="637.0" y="1158.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="637.0" y="1232.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="1826.0" y="604.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="1987.0" y="558.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..1</text>
+<text x="2567.0" y="628.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="2567.0" y="782.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="1807.0" y="582.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1 propriétaire</text>
+<text x="1934.8" y="514.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="1767.0" y="582.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="1934.8" y="394.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="2567.0" y="348.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="2567.0" y="502.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..1</text>
+<text x="2157.0" y="558.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="2157.0" y="632.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="1826.0" y="704.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="2004.8" y="704.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="2257.0" y="632.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="2456.8" y="584.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="466.0" y="1674.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="576.8" y="1674.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="757.0" y="1778.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="757.0" y="2012.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..1</text>
+<text x="897.0" y="2258.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="1054.8" y="2314.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="897.0" y="1778.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="1074.8" y="1924.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="1074.8" y="2084.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="1066.8" y="2274.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="1366.0" y="2004.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="1554.8" y="2004.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="576.8" y="1734.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="376.0" y="2044.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="916.0" y="1664.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="1014.8" y="1664.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1..*</text>
+<text x="1426.0" y="1664.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="1524.8" y="1664.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="2276.0" y="1634.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="2504.8" y="1634.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="2276.0" y="1844.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="2404.8" y="1844.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="2276.0" y="2074.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="2492.5" y="2074.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..1</text>
+<text x="2276.0" y="2034.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="2454.8" y="2324.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="1922.5" y="2084.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..1</text>
+<text x="1964.8" y="2294.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="2936.8" y="2024.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="2954.8" y="2214.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="3896.8" y="1724.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="3776.0" y="1724.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="3587.0" y="1978.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="3587.0" y="2212.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="3907.0" y="438.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..1</text>
+<text x="3907.0" y="512.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="3907.0" y="828.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="3907.0" y="902.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="2957.0" y="678.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="2957.0" y="772.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="1446.8" y="744.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="466.0" y="1604.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="1932.5" y="284.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..1</text>
+<text x="72.5" y="1604.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..1</text>
+<text x="2346.0" y="514.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="2276.0" y="1674.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="1936.8" y="1604.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="1816.0" y="1264.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="2276.0" y="1754.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="2924.8" y="1754.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="1816.0" y="1224.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..1</text>
+<text x="2924.8" y="1604.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="3256.0" y="1814.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="3362.5" y="1814.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..1</text>
+<text x="3207.0" y="1582.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="3254.8" y="534.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="2346.0" y="464.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="2754.8" y="504.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="1807.0" y="788.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="2877.0" y="898.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="2346.0" y="414.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="2857.0" y="388.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="1317.0" y="1278.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="1577.0" y="1582.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="1157.0" y="1278.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..1</text>
+<text x="1157.0" y="1582.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="1007.0" y="1278.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..1</text>
+<text x="1127.0" y="1902.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="1527.0" y="788.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..1</text>
+<text x="2507.0" y="2302.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="1446.8" y="704.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="2507.0" y="2478.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="1826.0" y="744.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="1924.8" y="1644.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="2327.0" y="558.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="2924.8" y="1644.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="2276.0" y="1714.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="3254.8" y="494.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="1487.0" y="788.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..1</text>
+<text x="296.0" y="604.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="1987.0" y="262.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..1</text>
+<text x="296.0" y="514.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="932.5" y="404.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..1</text>
+<text x="296.0" y="374.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">0..*</text>
+<text x="1834.9" y="626.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">espace courant «id» ▶</text>
+<text x="1834.6" y="514.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">possède «id» ▶</text>
+<text x="1776.5" y="394.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">membre de «id» ▶</text>
+<text x="2567.0" y="397.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">rôle dans l'espace ▼</text>
+<text x="1889.9" y="704.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">émet «id» ▶</text>
+<text x="757.0" y="1894.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">régi par ▼</text>
+<text x="1037.0" y="2189.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">répond à ▼</text>
+<text x="3807.2" y="1994.0" font-size="13" fill="#222" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">«use»</text>
+<text x="927.6" y="1544.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">«id»</text>
+<text x="892.6" y="164.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">«id»</text>
+<text x="2387.0" y="1104.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">«id»</text>
+<text x="1838.2" y="1544.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">«id»</text>
+<text x="2597.6" y="1754.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">«id»</text>
+<text x="2337.6" y="1224.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">«id»</text>
+<text x="3307.6" y="1814.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">«id»</text>
+<text x="3207.0" y="1069.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">«id»</text>
+<text x="2162.1" y="924.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">«id»</text>
+<text x="1466.6" y="1504.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">«id»</text>
+<text x="1157.0" y="1429.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">assignée à «id» ▲</text>
+<text x="1007.0" y="1474.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">examinée par «id» ▲</text>
+<text x="1950.2" y="2234.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">◀ décidée par «id»</text>
+<text x="1917.4" y="2534.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">◀ demandée par «id»</text>
+<text x="1947.0" y="1124.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">créée par «id» ▲</text>
+<text x="2207.5" y="1019.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">/rattaché à «id» ▲</text>
+<text x="2485.8" y="1714.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">◀ /concerne «id»</text>
+<text x="907.6" y="904.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">«id»</text>
+<text x="1187.6" y="224.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">«id»</text>
+<text x="647.6" y="404.0" font-size="13" fill="#1f5fbf" text-anchor="start"   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">«id»</text>
+<rect x="110" y="270" width="180" height="130" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="200.0" y="288.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >JournalSecurite</text>
+<path d="M110 297h180" stroke="#111"/>
+<text x="118.0" y="314.0" font-size="13" fill="#111" text-anchor="start"   >- action : String</text>
+<text x="118.0" y="331.0" font-size="13" fill="#111" text-anchor="start"   >- adresseIp : String [0..1]</text>
+<text x="118.0" y="348.0" font-size="13" fill="#111" text-anchor="start"   >- userAgent : String [0..1]</text>
+<text x="118.0" y="365.0" font-size="13" fill="#111" text-anchor="start"   >- details : Json [0..1]</text>
+<text x="118.0" y="382.0" font-size="13" fill="#111" text-anchor="start"   >- date : DateTime</text>
+<path d="M110 390h180" stroke="#111"/>
+<rect x="110" y="500" width="180" height="130" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="200.0" y="518.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >JournalActiviteClient</text>
+<path d="M110 527h180" stroke="#111"/>
+<text x="118.0" y="544.0" font-size="13" fill="#111" text-anchor="start"   >- action : String</text>
+<text x="118.0" y="561.0" font-size="13" fill="#111" text-anchor="start"   >- adresseIp : String [0..1]</text>
+<text x="118.0" y="578.0" font-size="13" fill="#111" text-anchor="start"   >- userAgent : String [0..1]</text>
+<text x="118.0" y="595.0" font-size="13" fill="#111" text-anchor="start"   >- details : Json [0..1]</text>
+<text x="118.0" y="612.0" font-size="13" fill="#111" text-anchor="start"   >- date : DateTime</text>
+<path d="M110 620h180" stroke="#111"/>
+<rect x="100" y="730" width="200" height="230" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="200.0" y="748.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >JournalEvenement</text>
+<path d="M100 757h200" stroke="#111"/>
+<text x="108.0" y="774.0" font-size="13" fill="#111" text-anchor="start"   >- type : String</text>
+<text x="108.0" y="791.0" font-size="13" fill="#111" text-anchor="start"   >- source : String</text>
+<text x="108.0" y="808.0" font-size="13" fill="#111" text-anchor="start"   >- idCorrelation : String</text>
+<text x="108.0" y="825.0" font-size="13" fill="#111" text-anchor="start"   >- idTrace : String [0..1]</text>
+<text x="108.0" y="842.0" font-size="13" fill="#111" text-anchor="start"   >- cleRoutage : String</text>
+<text x="108.0" y="859.0" font-size="13" fill="#111" text-anchor="start"   >- statut : String</text>
+<text x="108.0" y="876.0" font-size="13" fill="#111" text-anchor="start"   >- nombreReprises : Integer = 0</text>
+<text x="108.0" y="893.0" font-size="13" fill="#111" text-anchor="start"   >- nombreLivraisons : Integer = 1</text>
+<text x="108.0" y="910.0" font-size="13" fill="#111" text-anchor="start"   >- chargeUtile : Json [0..1]</text>
+<text x="108.0" y="927.0" font-size="13" fill="#111" text-anchor="start"   >- dateSurvenue : DateTime</text>
+<text x="108.0" y="944.0" font-size="13" fill="#111" text-anchor="start"   >- dateDerniereVue : DateTime</text>
+<path d="M100 952h200" stroke="#111"/>
+<rect x="520" y="270" width="220" height="100" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="630.0" y="288.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >CodeRecuperation</text>
+<path d="M520 297h220" stroke="#111"/>
+<text x="528.0" y="314.0" font-size="13" fill="#111" text-anchor="start"   >- codeHash : String {unique}</text>
+<text x="528.0" y="331.0" font-size="13" fill="#111" text-anchor="start"   >- dateUtilisation : DateTime [0..1]</text>
+<text x="528.0" y="348.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<path d="M520 356h220" stroke="#111"/>
+<rect x="500" y="470" width="260" height="180" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="630.0" y="488.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >Session</text>
+<path d="M500 497h260" stroke="#111"/>
+<text x="508.0" y="514.0" font-size="13" fill="#111" text-anchor="start"   >- jetonRafraichissement : String {unique}</text>
+<text x="508.0" y="531.0" font-size="13" fill="#111" text-anchor="start"   >- adresseIp : String [0..1]</text>
+<text x="508.0" y="548.0" font-size="13" fill="#111" text-anchor="start"   >- userAgent : String [0..1]</text>
+<text x="508.0" y="565.0" font-size="13" fill="#111" text-anchor="start"   >- dateExpiration : DateTime</text>
+<text x="508.0" y="582.0" font-size="13" fill="#111" text-anchor="start"   >- dateRevocation : DateTime [0..1]</text>
+<text x="508.0" y="599.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<path d="M500 607h260" stroke="#111"/>
+<text x="508.0" y="624.0" font-size="13" fill="#111" text-anchor="start"   >+ renouveler() : Session</text>
+<text x="508.0" y="641.0" font-size="13" fill="#111" text-anchor="start"   >+ revoquer() : void</text>
+<rect x="520" y="750" width="220" height="120" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="630.0" y="768.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >JetonReinitialisation</text>
+<path d="M520 777h220" stroke="#111"/>
+<text x="528.0" y="794.0" font-size="13" fill="#111" text-anchor="start"   >- jetonHash : String {unique}</text>
+<text x="528.0" y="811.0" font-size="13" fill="#111" text-anchor="start"   >- dateExpiration : DateTime</text>
+<text x="528.0" y="828.0" font-size="13" fill="#111" text-anchor="start"   >- dateUtilisation : DateTime [0..1]</text>
+<text x="528.0" y="845.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<path d="M520 853h220" stroke="#111"/>
+<rect x="440" y="970" width="380" height="170" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="630.0" y="988.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >RoleAdmin</text>
+<path d="M440 997h380" stroke="#111"/>
+<text x="448.0" y="1014.0" font-size="13" fill="#111" text-anchor="start"   >- nom : String {unique}</text>
+<text x="448.0" y="1031.0" font-size="13" fill="#111" text-anchor="start"   >- description : String [0..1]</text>
+<text x="448.0" y="1048.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<path d="M440 1056h380" stroke="#111"/>
+<text x="448.0" y="1073.0" font-size="13" fill="#111" text-anchor="start"   >+ </text>
+<text x="459.0" y="1073.0" font-size="13" fill="#111" text-anchor="start"  text-decoration="underline" >creer(nom : String, description : String, </text>
+<text x="465.5" y="1090.0" font-size="13" fill="#111" text-anchor="start"  text-decoration="underline" >permissions : String [0..*]) : RoleAdmin</text>
+<text x="448.0" y="1107.0" font-size="13" fill="#111" text-anchor="start"   >+ modifier(description : String, permissions : String [0..*]) : void</text>
+<text x="448.0" y="1124.0" font-size="13" fill="#111" text-anchor="start"   >+ supprimer() : void</text>
+<rect x="540" y="1240" width="180" height="100" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="630.0" y="1258.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >PermissionAdmin</text>
+<path d="M540 1267h180" stroke="#111"/>
+<text x="548.0" y="1284.0" font-size="13" fill="#111" text-anchor="start"   >- code : String {unique}</text>
+<text x="548.0" y="1301.0" font-size="13" fill="#111" text-anchor="start"   >- description : String [0..1]</text>
+<text x="548.0" y="1318.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<path d="M540 1326h180" stroke="#111"/>
+<rect x="960" y="270" width="360" height="460" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="1140.0" y="288.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold" font-style="italic"  >Compte</text>
+<path d="M960 297h360" stroke="#111"/>
+<text x="968.0" y="314.0" font-size="13" fill="#111" text-anchor="start"   >- email : String</text>
+<text x="968.0" y="331.0" font-size="13" fill="#111" text-anchor="start"   >- prenom : String</text>
+<text x="968.0" y="348.0" font-size="13" fill="#111" text-anchor="start"   >- nom : String</text>
+<text x="968.0" y="365.0" font-size="13" fill="#111" text-anchor="start"   >- telephone : String</text>
+<text x="968.0" y="382.0" font-size="13" fill="#111" text-anchor="start"   >- motDePasseHash : String [0..1]</text>
+<text x="968.0" y="399.0" font-size="13" fill="#111" text-anchor="start"   >- motDePasseTemporaire : Boolean = false</text>
+<text x="968.0" y="416.0" font-size="13" fill="#111" text-anchor="start"   >- deuxFacteursActif : Boolean = false</text>
+<text x="968.0" y="433.0" font-size="13" fill="#111" text-anchor="start"   >- secret2FA : String [0..1]</text>
+<text x="968.0" y="450.0" font-size="13" fill="#111" text-anchor="start"   >- dateActivation2FA : DateTime [0..1]</text>
+<text x="968.0" y="467.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<text x="968.0" y="484.0" font-size="13" fill="#111" text-anchor="start"   >- dateMiseAJour : DateTime</text>
+<path d="M960 492h360" stroke="#111"/>
+<text x="968.0" y="509.0" font-size="13" fill="#111" text-anchor="start"   >+ </text>
+<text x="979.0" y="509.0" font-size="13" fill="#111" text-anchor="start"  text-decoration="underline" >seConnecter(email : String, motDePasse : String, </text>
+<text x="985.5" y="526.0" font-size="13" fill="#111" text-anchor="start"  text-decoration="underline" >otp : String [0..1]) : Session</text>
+<text x="968.0" y="543.0" font-size="13" fill="#111" text-anchor="start"   >+ changerMotDePasse(ancien : String, nouveau : String, </text>
+<text x="968.0" y="560.0" font-size="13" fill="#111" text-anchor="start"   >     code : String [0..1]) : void</text>
+<text x="968.0" y="577.0" font-size="13" fill="#111" text-anchor="start"   >+ reinitialiserMotDePasse(jeton : String, nouveau : String)</text>
+<text x="968.0" y="594.0" font-size="13" fill="#111" text-anchor="start"   >     : void</text>
+<text x="968.0" y="611.0" font-size="13" fill="#111" text-anchor="start"   >+ demarrer2FA() : String</text>
+<text x="968.0" y="628.0" font-size="13" fill="#111" text-anchor="start"   >+ activer2FA(code : String) : String [1..*]</text>
+<text x="968.0" y="645.0" font-size="13" fill="#111" text-anchor="start"   >+ desactiver2FA(motDePasse : String, code : String) : void</text>
+<text x="968.0" y="662.0" font-size="13" fill="#111" text-anchor="start"   >+ regenererCodesRecuperation(motDePasse : String, </text>
+<text x="968.0" y="679.0" font-size="13" fill="#111" text-anchor="start"   >     code : String) : String [1..*]</text>
+<text x="968.0" y="696.0" font-size="13" fill="#111" text-anchor="start"   >+ revoquerSession(session : Session) : void</text>
+<text x="968.0" y="713.0" font-size="13" fill="#111" text-anchor="start"   >+ revoquerAutresSessions() : void</text>
+<path d="M1140.0 730V750" stroke="#111" stroke-dasharray="4 3"/><path d="M1010 750h248l12 12v38h-260z M1258 750v12h12" fill="#ffd6d6" stroke="#111"/>
+<text x="1018.0" y="768.0" font-size="13" fill="#111" text-anchor="start"   >{complete, disjoint}</text>
+<text x="1018.0" y="785.0" font-size="13" fill="#111" text-anchor="start"   >{email unique dans chaque sous-classe}</text>
+<rect x="950" y="1060" width="380" height="200" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="1140.0" y="1078.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >CompteAdministrateur</text>
+<path d="M950 1087h380" stroke="#111"/>
+<text x="958.0" y="1104.0" font-size="13" fill="#111" text-anchor="start"   >- statut : String</text>
+<path d="M950 1112h380" stroke="#111"/>
+<text x="958.0" y="1129.0" font-size="13" fill="#111" text-anchor="start"   >+ creerAdministrateur(donnees : Json, role : String)</text>
+<text x="958.0" y="1146.0" font-size="13" fill="#111" text-anchor="start"   >     : CompteAdministrateur</text>
+<text x="958.0" y="1163.0" font-size="13" fill="#111" text-anchor="start"   >+ changerStatutAdministrateur(admin : CompteAdministrateur, </text>
+<text x="958.0" y="1180.0" font-size="13" fill="#111" text-anchor="start"   >     statut : String) : void</text>
+<text x="958.0" y="1197.0" font-size="13" fill="#111" text-anchor="start"   >+ attribuerRole(admin : CompteAdministrateur, </text>
+<text x="958.0" y="1214.0" font-size="13" fill="#111" text-anchor="start"   >     role : RoleAdmin) : void</text>
+<text x="958.0" y="1231.0" font-size="13" fill="#111" text-anchor="start"   >+ changerStatutClient(client : CompteClient, </text>
+<text x="958.0" y="1248.0" font-size="13" fill="#111" text-anchor="start"   >     statut : StatutCompte, motif : String) : void</text>
+<rect x="1550" y="270" width="180" height="120" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="1640.0" y="288.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >IdentiteExterne</text>
+<path d="M1550 297h180" stroke="#111"/>
+<text x="1558.0" y="314.0" font-size="13" fill="#111" text-anchor="start"   >- fournisseur : String</text>
+<text x="1558.0" y="331.0" font-size="13" fill="#111" text-anchor="start"   >- idFournisseur : String</text>
+<text x="1558.0" y="348.0" font-size="13" fill="#111" text-anchor="start"   >- email : String</text>
+<text x="1558.0" y="365.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<path d="M1550 373h180" stroke="#111"/>
+<rect x="1460" y="590" width="360" height="180" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="1640.0" y="608.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >CompteClient</text>
+<path d="M1460 617h360" stroke="#111"/>
+<text x="1468.0" y="634.0" font-size="13" fill="#111" text-anchor="start"   >- statut : StatutCompte = ACTIVE</text>
+<text x="1468.0" y="651.0" font-size="13" fill="#111" text-anchor="start"   >- avatar : String [0..1]</text>
+<path d="M1460 659h360" stroke="#111"/>
+<text x="1468.0" y="676.0" font-size="13" fill="#111" text-anchor="start"   >+ </text>
+<text x="1479.0" y="676.0" font-size="13" fill="#111" text-anchor="start"  text-decoration="underline" >inscrire(donnees : Json) : CompteClient</text>
+<text x="1468.0" y="693.0" font-size="13" fill="#111" text-anchor="start"   >+ </text>
+<text x="1479.0" y="693.0" font-size="13" fill="#111" text-anchor="start"  text-decoration="underline" >connecterAvecGoogle(idToken : String) : Session</text>
+<text x="1468.0" y="710.0" font-size="13" fill="#111" text-anchor="start"   >+ modifierProfil(prenom : String [0..1], nom : String [0..1], </text>
+<text x="1468.0" y="727.0" font-size="13" fill="#111" text-anchor="start"   >     telephone : String [0..1]) : void</text>
+<text x="1468.0" y="744.0" font-size="13" fill="#111" text-anchor="start"   >+ modifierAvatar(avatar : String) : void</text>
+<text x="1468.0" y="761.0" font-size="13" fill="#111" text-anchor="start"   >+ changerEspaceCourant(espace : EspaceDeTravail) : void</text>
+<rect x="1470" y="970" width="340" height="320" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="1640.0" y="988.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >CleApi</text>
+<path d="M1470 997h340" stroke="#111"/>
+<text x="1478.0" y="1014.0" font-size="13" fill="#111" text-anchor="start"   >- clePublique : String {unique}</text>
+<text x="1478.0" y="1031.0" font-size="13" fill="#111" text-anchor="start"   >- secretHash : String</text>
+<text x="1478.0" y="1048.0" font-size="13" fill="#111" text-anchor="start"   >- prefixe : String</text>
+<text x="1478.0" y="1065.0" font-size="13" fill="#111" text-anchor="start"   >- nom : String [0..1]</text>
+<text x="1478.0" y="1082.0" font-size="13" fill="#111" text-anchor="start"   >- environnement : Environnement</text>
+<text x="1478.0" y="1099.0" font-size="13" fill="#111" text-anchor="start"   >- statut : String</text>
+<text x="1478.0" y="1116.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<text x="1478.0" y="1133.0" font-size="13" fill="#111" text-anchor="start"   >- dateExpiration : DateTime [0..1]</text>
+<text x="1478.0" y="1150.0" font-size="13" fill="#111" text-anchor="start"   >- dateRevocation : DateTime [0..1]</text>
+<text x="1478.0" y="1167.0" font-size="13" fill="#111" text-anchor="start"   >- derniereUtilisation : DateTime [0..1]</text>
+<path d="M1470 1175h340" stroke="#111"/>
+<text x="1478.0" y="1192.0" font-size="13" fill="#111" text-anchor="start"   >+ </text>
+<text x="1489.0" y="1192.0" font-size="13" fill="#111" text-anchor="start"  text-decoration="underline" >creer(application : ApplicationMarchande, </text>
+<text x="1495.5" y="1209.0" font-size="13" fill="#111" text-anchor="start"  text-decoration="underline" >environnement : Environnement, nom : String [0..1], </text>
+<text x="1495.5" y="1226.0" font-size="13" fill="#111" text-anchor="start"  text-decoration="underline" >dureeJours : Integer [0..1]) : CleApi</text>
+<text x="1478.0" y="1243.0" font-size="13" fill="#111" text-anchor="start"   >+ </text>
+<text x="1489.0" y="1243.0" font-size="13" fill="#111" text-anchor="start"  text-decoration="underline" >verifier(clePublique : String, secret : String) : String</text>
+<text x="1478.0" y="1260.0" font-size="13" fill="#111" text-anchor="start"   >+ revoquer() : void</text>
+<text x="1478.0" y="1277.0" font-size="13" fill="#111" text-anchor="start"   >+ supprimer() : void</text>
+<path d="M1640.0 1290V1310" stroke="#111" stroke-dasharray="4 3"/><path d="M1480 1310h308l12 12v18h-320z M1788 1310v12h12" fill="#ffd6d6" stroke="#111"/>
+<text x="1488.0" y="1328.0" font-size="13" fill="#111" text-anchor="start"   >{une seule clé de production active par application}</text>
+<rect x="1960" y="270" width="380" height="270" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="2150.0" y="288.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >EspaceDeTravail</text>
+<path d="M1960 297h380" stroke="#111"/>
+<text x="1968.0" y="314.0" font-size="13" fill="#111" text-anchor="start"   >- nom : String</text>
+<text x="1968.0" y="331.0" font-size="13" fill="#111" text-anchor="start"   >- code : String</text>
+<text x="1968.0" y="348.0" font-size="13" fill="#111" text-anchor="start"   >- statut : StatutEspace = ACTIVE</text>
+<text x="1968.0" y="365.0" font-size="13" fill="#111" text-anchor="start"   >- motifStatut : String [0..1]</text>
+<text x="1968.0" y="382.0" font-size="13" fill="#111" text-anchor="start"   >- dateChangementStatut : DateTime [0..1]</text>
+<path d="M1960 390h380" stroke="#111"/>
+<text x="1968.0" y="407.0" font-size="13" fill="#111" text-anchor="start"   >+ </text>
+<text x="1979.0" y="407.0" font-size="13" fill="#111" text-anchor="start"  text-decoration="underline" >creer(nom : String, proprietaire : CompteClient)</text>
+<text x="1985.5" y="424.0" font-size="13" fill="#111" text-anchor="start"  text-decoration="underline" >: EspaceDeTravail</text>
+<text x="1968.0" y="441.0" font-size="13" fill="#111" text-anchor="start"   >+ inviterMembre(email : String, role : RoleClient)</text>
+<text x="1968.0" y="458.0" font-size="13" fill="#111" text-anchor="start"   >     : InvitationEspace</text>
+<text x="1968.0" y="475.0" font-size="13" fill="#111" text-anchor="start"   >+ retirerMembre(compte : CompteClient) : void</text>
+<text x="1968.0" y="492.0" font-size="13" fill="#111" text-anchor="start"   >+ changerRole(compte : CompteClient, role : RoleClient) : void</text>
+<text x="1968.0" y="509.0" font-size="13" fill="#111" text-anchor="start"   >+ changerStatut(statut : StatutEspace, motif : String) : void</text>
+<text x="1968.0" y="526.0" font-size="13" fill="#111" text-anchor="start"   >+ supprimer() : void</text>
+<rect x="2030" y="640" width="240" height="250" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="2150.0" y="658.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >InvitationEspace</text>
+<path d="M2030 667h240" stroke="#111"/>
+<text x="2038.0" y="684.0" font-size="13" fill="#111" text-anchor="start"   >- email : String</text>
+<text x="2038.0" y="701.0" font-size="13" fill="#111" text-anchor="start"   >- jetonHash : String {unique}</text>
+<text x="2038.0" y="718.0" font-size="13" fill="#111" text-anchor="start"   >- statut : StatutInvitation = PENDING</text>
+<text x="2038.0" y="735.0" font-size="13" fill="#111" text-anchor="start"   >- dateExpiration : DateTime</text>
+<text x="2038.0" y="752.0" font-size="13" fill="#111" text-anchor="start"   >- dateAcceptation : DateTime [0..1]</text>
+<text x="2038.0" y="769.0" font-size="13" fill="#111" text-anchor="start"   >- dateRefus : DateTime [0..1]</text>
+<text x="2038.0" y="786.0" font-size="13" fill="#111" text-anchor="start"   >- dateAnnulation : DateTime [0..1]</text>
+<text x="2038.0" y="803.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<text x="2038.0" y="820.0" font-size="13" fill="#111" text-anchor="start"   >- dateMiseAJour : DateTime</text>
+<path d="M2030 828h240" stroke="#111"/>
+<text x="2038.0" y="845.0" font-size="13" fill="#111" text-anchor="start"   >+ accepter(donnees : Json) : void</text>
+<text x="2038.0" y="862.0" font-size="13" fill="#111" text-anchor="start"   >+ decliner() : void</text>
+<text x="2038.0" y="879.0" font-size="13" fill="#111" text-anchor="start"   >+ annuler() : void</text>
+<rect x="2470" y="270" width="180" height="60" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="2560.0" y="288.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >MembreEspace</text>
+<path d="M2470 297h180" stroke="#111"/>
+<text x="2478.0" y="314.0" font-size="13" fill="#111" text-anchor="start"   >- dateAdhesion : DateTime</text>
+<path d="M2470 322h180" stroke="#111"/>
+<rect x="2470" y="510" width="180" height="100" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="2560.0" y="528.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >RoleClient</text>
+<path d="M2470 537h180" stroke="#111"/>
+<text x="2478.0" y="554.0" font-size="13" fill="#111" text-anchor="start"   >- nom : String {unique}</text>
+<text x="2478.0" y="571.0" font-size="13" fill="#111" text-anchor="start"   >- description : String [0..1]</text>
+<text x="2478.0" y="588.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<path d="M2470 596h180" stroke="#111"/>
+<rect x="2470" y="790" width="180" height="100" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="2560.0" y="808.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >PermissionClient</text>
+<path d="M2470 817h180" stroke="#111"/>
+<text x="2478.0" y="834.0" font-size="13" fill="#111" text-anchor="start"   >- code : String {unique}</text>
+<text x="2478.0" y="851.0" font-size="13" fill="#111" text-anchor="start"   >- description : String [0..1]</text>
+<text x="2478.0" y="868.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<path d="M2470 876h180" stroke="#111"/>
+<rect x="2830" y="270" width="240" height="100" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="2950.0" y="288.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >ReglageNotification</text>
+<path d="M2830 297h240" stroke="#111"/>
+<text x="2838.0" y="314.0" font-size="13" fill="#111" text-anchor="start"   >- categorie : String</text>
+<text x="2838.0" y="331.0" font-size="13" fill="#111" text-anchor="start"   >- partagee : Boolean</text>
+<path d="M2830 339h240" stroke="#111"/>
+<text x="2838.0" y="356.0" font-size="13" fill="#111" text-anchor="start"   >+ modifier(partagee : Boolean) : void</text>
+<rect x="2780" y="490" width="340" height="170" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="2950.0" y="508.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >NotificationEspace</text>
+<path d="M2780 517h340" stroke="#111"/>
+<text x="2788.0" y="534.0" font-size="13" fill="#111" text-anchor="start"   >- categorie : String</text>
+<text x="2788.0" y="551.0" font-size="13" fill="#111" text-anchor="start"   >- titre : String</text>
+<text x="2788.0" y="568.0" font-size="13" fill="#111" text-anchor="start"   >- message : String</text>
+<text x="2788.0" y="585.0" font-size="13" fill="#111" text-anchor="start"   >- lien : String [0..1]</text>
+<text x="2788.0" y="602.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<path d="M2780 610h340" stroke="#111"/>
+<text x="2788.0" y="627.0" font-size="13" fill="#111" text-anchor="start"   >+ </text>
+<text x="2799.0" y="627.0" font-size="13" fill="#111" text-anchor="start"  text-decoration="underline" >publier(espace : EspaceDeTravail, categorie : String, </text>
+<text x="2805.5" y="644.0" font-size="13" fill="#111" text-anchor="start"  text-decoration="underline" >titre : String, message : String) : void</text>
+<rect x="2850" y="780" width="200" height="100" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="2950.0" y="798.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >DestinataireNotification</text>
+<path d="M2850 807h200" stroke="#111"/>
+<text x="2858.0" y="824.0" font-size="13" fill="#111" text-anchor="start"   >- dateLecture : DateTime [0..1]</text>
+<path d="M2850 832h200" stroke="#111"/>
+<text x="2858.0" y="849.0" font-size="13" fill="#111" text-anchor="start"   >+ marquerCommeLue() : void</text>
+<text x="2858.0" y="866.0" font-size="13" fill="#111" text-anchor="start"   >+ supprimer() : void</text>
+<rect x="3280" y="270" width="320" height="290" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="3440.0" y="288.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >LivraisonWebhook</text>
+<path d="M3280 297h320" stroke="#111"/>
+<text x="3288.0" y="314.0" font-size="13" fill="#111" text-anchor="start"   >- typeEvenement : String</text>
+<text x="3288.0" y="331.0" font-size="13" fill="#111" text-anchor="start"   >- url : String</text>
+<text x="3288.0" y="348.0" font-size="13" fill="#111" text-anchor="start"   >- chargeUtile : Json</text>
+<text x="3288.0" y="365.0" font-size="13" fill="#111" text-anchor="start"   >- environnement : String</text>
+<text x="3288.0" y="382.0" font-size="13" fill="#111" text-anchor="start"   >- statut : StatutWebhook = PENDING</text>
+<text x="3288.0" y="399.0" font-size="13" fill="#111" text-anchor="start"   >- tentatives : Integer = 0</text>
+<text x="3288.0" y="416.0" font-size="13" fill="#111" text-anchor="start"   >- prochaineTentative : DateTime</text>
+<text x="3288.0" y="433.0" font-size="13" fill="#111" text-anchor="start"   >- dernierStatutHttp : Integer [0..1]</text>
+<text x="3288.0" y="450.0" font-size="13" fill="#111" text-anchor="start"   >- derniereErreur : String [0..1]</text>
+<text x="3288.0" y="467.0" font-size="13" fill="#111" text-anchor="start"   >- dateLivraison : DateTime [0..1]</text>
+<text x="3288.0" y="484.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<path d="M3280 492h320" stroke="#111"/>
+<text x="3288.0" y="509.0" font-size="13" fill="#111" text-anchor="start"   >+ </text>
+<text x="3299.0" y="509.0" font-size="13" fill="#111" text-anchor="start"  text-decoration="underline" >planifier(paiement : Paiement) : void</text>
+<text x="3288.0" y="526.0" font-size="13" fill="#111" text-anchor="start"   >+ signer(secret : String, horodatage : Integer) : String</text>
+<text x="3288.0" y="543.0" font-size="13" fill="#111" text-anchor="start"   >+ tenterEnvoi() : void</text>
+<path d="M3440.0 560V580" stroke="#111" stroke-dasharray="4 3"/><path d="M3280 580h358l12 12v18h-370z M3638 580v12h12" fill="#ffd6d6" stroke="#111"/>
+<text x="3288.0" y="598.0" font-size="13" fill="#111" text-anchor="start"   >{une seule livraison par couple (paiement, typeEvenement)}</text>
+<rect x="3810" y="270" width="180" height="150" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="3900.0" y="288.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >ModeleNotification</text>
+<path d="M3810 297h180" stroke="#111"/>
+<text x="3818.0" y="314.0" font-size="13" fill="#111" text-anchor="start"   >- code : String {unique}</text>
+<text x="3818.0" y="331.0" font-size="13" fill="#111" text-anchor="start"   >- nom : String {unique}</text>
+<text x="3818.0" y="348.0" font-size="13" fill="#111" text-anchor="start"   >- objet : String [0..1]</text>
+<text x="3818.0" y="365.0" font-size="13" fill="#111" text-anchor="start"   >- contenu : String</text>
+<text x="3818.0" y="382.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<text x="3818.0" y="399.0" font-size="13" fill="#111" text-anchor="start"   >- dateMiseAJour : DateTime</text>
+<path d="M3810 407h180" stroke="#111"/>
+<rect x="3760" y="520" width="280" height="290" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="3900.0" y="538.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >NotificationSortante</text>
+<path d="M3760 547h280" stroke="#111"/>
+<text x="3768.0" y="564.0" font-size="13" fill="#111" text-anchor="start"   >- destinataire : String</text>
+<text x="3768.0" y="581.0" font-size="13" fill="#111" text-anchor="start"   >- nomDestinataire : String [0..1]</text>
+<text x="3768.0" y="598.0" font-size="13" fill="#111" text-anchor="start"   >- canal : CanalNotification</text>
+<text x="3768.0" y="615.0" font-size="13" fill="#111" text-anchor="start"   >- objet : String [0..1]</text>
+<text x="3768.0" y="632.0" font-size="13" fill="#111" text-anchor="start"   >- contenu : String</text>
+<text x="3768.0" y="649.0" font-size="13" fill="#111" text-anchor="start"   >- statut : StatutNotification = PENDING</text>
+<text x="3768.0" y="666.0" font-size="13" fill="#111" text-anchor="start"   >- metadonnees : Json [0..1]</text>
+<text x="3768.0" y="683.0" font-size="13" fill="#111" text-anchor="start"   >- dateProgrammee : DateTime [0..1]</text>
+<text x="3768.0" y="700.0" font-size="13" fill="#111" text-anchor="start"   >- dateEnvoi : DateTime [0..1]</text>
+<text x="3768.0" y="717.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<text x="3768.0" y="734.0" font-size="13" fill="#111" text-anchor="start"   >- dateMiseAJour : DateTime</text>
+<path d="M3760 742h280" stroke="#111"/>
+<text x="3768.0" y="759.0" font-size="13" fill="#111" text-anchor="start"   >+ </text>
+<text x="3779.0" y="759.0" font-size="13" fill="#111" text-anchor="start"  text-decoration="underline" >creer(donnees : Json) : NotificationSortante</text>
+<text x="3768.0" y="776.0" font-size="13" fill="#111" text-anchor="start"   >+ envoyer() : void</text>
+<text x="3768.0" y="793.0" font-size="13" fill="#111" text-anchor="start"   >+ supprimer() : void</text>
+<rect x="3810" y="910" width="180" height="130" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="3900.0" y="928.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >JournalNotification</text>
+<path d="M3810 937h180" stroke="#111"/>
+<text x="3818.0" y="954.0" font-size="13" fill="#111" text-anchor="start"   >- statut : StatutNotification</text>
+<text x="3818.0" y="971.0" font-size="13" fill="#111" text-anchor="start"   >- message : String [0..1]</text>
+<text x="3818.0" y="988.0" font-size="13" fill="#111" text-anchor="start"   >- fournisseur : String [0..1]</text>
+<text x="3818.0" y="1005.0" font-size="13" fill="#111" text-anchor="start"   >- reponse : Json [0..1]</text>
+<text x="3818.0" y="1022.0" font-size="13" fill="#111" text-anchor="start"   >- date : DateTime</text>
+<path d="M3810 1030h180" stroke="#111"/>
+<rect x="100" y="1590" width="360" height="180" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="280.0" y="1608.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >ProfilMarchand</text>
+<path d="M100 1617h360" stroke="#111"/>
+<text x="108.0" y="1634.0" font-size="13" fill="#111" text-anchor="start"   >- raisonSociale : String</text>
+<text x="108.0" y="1651.0" font-size="13" fill="#111" text-anchor="start"   >- secteurActivite : String</text>
+<text x="108.0" y="1668.0" font-size="13" fill="#111" text-anchor="start"   >- adresse : String</text>
+<text x="108.0" y="1685.0" font-size="13" fill="#111" text-anchor="start"   >- pays : String</text>
+<text x="108.0" y="1702.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<text x="108.0" y="1719.0" font-size="13" fill="#111" text-anchor="start"   >- dateMiseAJour : DateTime</text>
+<path d="M100 1727h360" stroke="#111"/>
+<text x="108.0" y="1744.0" font-size="13" fill="#111" text-anchor="start"   >+ </text>
+<text x="119.0" y="1744.0" font-size="13" fill="#111" text-anchor="start"  text-decoration="underline" >creer(donnees : Json, type : TypeProfil) : ProfilMarchand</text>
+<text x="108.0" y="1761.0" font-size="13" fill="#111" text-anchor="start"   >+ verifierEligibilite() : Boolean</text>
+<rect x="190" y="2030" width="180" height="120" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="280.0" y="2048.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >TentativeKYC</text>
+<path d="M190 2057h180" stroke="#111"/>
+<text x="198.0" y="2074.0" font-size="13" fill="#111" text-anchor="start"   >- statut : StatutTentative</text>
+<text x="198.0" y="2091.0" font-size="13" fill="#111" text-anchor="start"   >- motifErreur : String [0..1]</text>
+<text x="198.0" y="2108.0" font-size="13" fill="#111" text-anchor="start"   >- instantane : Json</text>
+<text x="198.0" y="2125.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<path d="M190 2133h180" stroke="#111"/>
+<rect x="590" y="1590" width="320" height="170" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="750.0" y="1608.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >DossierKYC</text>
+<path d="M590 1617h320" stroke="#111"/>
+<text x="598.0" y="1634.0" font-size="13" fill="#111" text-anchor="start"   >- type : TypeProfil</text>
+<text x="598.0" y="1651.0" font-size="13" fill="#111" text-anchor="start"   >- statut : StatutKYC = PENDING</text>
+<text x="598.0" y="1668.0" font-size="13" fill="#111" text-anchor="start"   >- etape : EtapeKYC = DOCUMENT_COLLECTION</text>
+<text x="598.0" y="1685.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<text x="598.0" y="1702.0" font-size="13" fill="#111" text-anchor="start"   >- dateMiseAJour : DateTime</text>
+<path d="M590 1710h320" stroke="#111"/>
+<text x="598.0" y="1727.0" font-size="13" fill="#111" text-anchor="start"   >+ soumettre(reponses : Json [1..*]) : void</text>
+<text x="598.0" y="1744.0" font-size="13" fill="#111" text-anchor="start"   >+ cloturer(motif : String) : void</text>
+<rect x="590" y="2020" width="320" height="220" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="750.0" y="2038.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >PolitiqueKYC</text>
+<path d="M590 2047h320" stroke="#111"/>
+<text x="598.0" y="2064.0" font-size="13" fill="#111" text-anchor="start"   >- nom : String</text>
+<text x="598.0" y="2081.0" font-size="13" fill="#111" text-anchor="start"   >- description : String [0..1]</text>
+<text x="598.0" y="2098.0" font-size="13" fill="#111" text-anchor="start"   >- type : TypeProfil</text>
+<text x="598.0" y="2115.0" font-size="13" fill="#111" text-anchor="start"   >- active : Boolean = true</text>
+<text x="598.0" y="2132.0" font-size="13" fill="#111" text-anchor="start"   >- systeme : Boolean = false</text>
+<text x="598.0" y="2149.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<path d="M590 2157h320" stroke="#111"/>
+<text x="598.0" y="2174.0" font-size="13" fill="#111" text-anchor="start"   >+ </text>
+<text x="609.0" y="2174.0" font-size="13" fill="#111" text-anchor="start"  text-decoration="underline" >creer(donnees : Json) : PolitiqueKYC</text>
+<text x="598.0" y="2191.0" font-size="13" fill="#111" text-anchor="start"   >+ modifier(donnees : Json) : void</text>
+<text x="598.0" y="2208.0" font-size="13" fill="#111" text-anchor="start"   >+ supprimer() : void</text>
+<text x="598.0" y="2225.0" font-size="13" fill="#111" text-anchor="start"   >+ ajouterExigence(donnees : Json) : ExigenceKYC</text>
+<rect x="1040" y="1590" width="380" height="170" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="1230.0" y="1608.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >DemandeMarchande</text>
+<path d="M1040 1617h380" stroke="#111"/>
+<text x="1048.0" y="1634.0" font-size="13" fill="#111" text-anchor="start"   >- statut : StatutDemande = INITIEE</text>
+<text x="1048.0" y="1651.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<text x="1048.0" y="1668.0" font-size="13" fill="#111" text-anchor="start"   >- dateMiseAJour : DateTime</text>
+<path d="M1040 1676h380" stroke="#111"/>
+<text x="1048.0" y="1693.0" font-size="13" fill="#111" text-anchor="start"   >+ examiner(statut : StatutDemande, </text>
+<text x="1048.0" y="1710.0" font-size="13" fill="#111" text-anchor="start"   >     commentaire : String [0..1]) : void</text>
+<text x="1048.0" y="1727.0" font-size="13" fill="#111" text-anchor="start"   >+ finaliser(statut : StatutDemande, commentaire : String [0..1])</text>
+<text x="1048.0" y="1744.0" font-size="13" fill="#111" text-anchor="start"   >     : void</text>
+<path d="M1230.0 1760V1780" stroke="#111" stroke-dasharray="4 3"/><path d="M1050 1780h348l12 12v18h-360z M1398 1780v12h12" fill="#ffd6d6" stroke="#111"/>
+<text x="1058.0" y="1798.0" font-size="13" fill="#111" text-anchor="start"   >{VALIDEE seulement si le dossier KYC est VALIDATED}</text>
+<rect x="1100" y="1910" width="260" height="200" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="1230.0" y="1928.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >SoumissionExigence</text>
+<path d="M1100 1937h260" stroke="#111"/>
+<text x="1108.0" y="1954.0" font-size="13" fill="#111" text-anchor="start"   >- valeurTexte : String [0..1]</text>
+<text x="1108.0" y="1971.0" font-size="13" fill="#111" text-anchor="start"   >- valeurJson : Json [0..1]</text>
+<text x="1108.0" y="1988.0" font-size="13" fill="#111" text-anchor="start"   >- statut : StatutSoumission = PENDING</text>
+<text x="1108.0" y="2005.0" font-size="13" fill="#111" text-anchor="start"   >- commentaireRevue : String [0..1]</text>
+<text x="1108.0" y="2022.0" font-size="13" fill="#111" text-anchor="start"   >- dateRevue : DateTime [0..1]</text>
+<text x="1108.0" y="2039.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<text x="1108.0" y="2056.0" font-size="13" fill="#111" text-anchor="start"   >- dateMiseAJour : DateTime</text>
+<path d="M1100 2064h260" stroke="#111"/>
+<text x="1108.0" y="2081.0" font-size="13" fill="#111" text-anchor="start"   >+ examiner(decision : StatutSoumission, </text>
+<text x="1108.0" y="2098.0" font-size="13" fill="#111" text-anchor="start"   >     commentaire : String [0..1]) : void</text>
+<path d="M1230.0 2110V2130" stroke="#111" stroke-dasharray="4 3"/><path d="M1100 2130h298l12 12v18h-310z M1398 2130v12h12" fill="#ffd6d6" stroke="#111"/>
+<text x="1108.0" y="2148.0" font-size="13" fill="#111" text-anchor="start"   >{une soumission par couple (dossier, exigence)}</text>
+<rect x="1080" y="2260" width="300" height="270" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="1230.0" y="2278.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >ExigenceKYC</text>
+<path d="M1080 2287h300" stroke="#111"/>
+<text x="1088.0" y="2304.0" font-size="13" fill="#111" text-anchor="start"   >- libelle : String</text>
+<text x="1088.0" y="2321.0" font-size="13" fill="#111" text-anchor="start"   >- code : String [0..1] {unique}</text>
+<text x="1088.0" y="2338.0" font-size="13" fill="#111" text-anchor="start"   >- type : TypeExigence</text>
+<text x="1088.0" y="2355.0" font-size="13" fill="#111" text-anchor="start"   >- obligatoire : Boolean = true</text>
+<text x="1088.0" y="2372.0" font-size="13" fill="#111" text-anchor="start"   >- autoriseDocuments : Boolean = false</text>
+<text x="1088.0" y="2389.0" font-size="13" fill="#111" text-anchor="start"   >- autoriseTexte : Boolean = false</text>
+<text x="1088.0" y="2406.0" font-size="13" fill="#111" text-anchor="start"   >- autoriseJson : Boolean = false</text>
+<text x="1088.0" y="2423.0" font-size="13" fill="#111" text-anchor="start"   >- typesDocumentAcceptes : TypeDocument [0..*]</text>
+<text x="1088.0" y="2440.0" font-size="13" fill="#111" text-anchor="start"   >- configValidation : Json [0..1]</text>
+<text x="1088.0" y="2457.0" font-size="13" fill="#111" text-anchor="start"   >- systeme : Boolean = false</text>
+<text x="1088.0" y="2474.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<path d="M1080 2482h300" stroke="#111"/>
+<text x="1088.0" y="2499.0" font-size="13" fill="#111" text-anchor="start"   >+ modifier(donnees : Json) : void</text>
+<text x="1088.0" y="2516.0" font-size="13" fill="#111" text-anchor="start"   >+ supprimer() : void</text>
+<rect x="1550" y="1590" width="240" height="130" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="1670.0" y="1608.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >HistoriqueDemande</text>
+<path d="M1550 1617h240" stroke="#111"/>
+<text x="1558.0" y="1634.0" font-size="13" fill="#111" text-anchor="start"   >- action : ActionDemande</text>
+<text x="1558.0" y="1651.0" font-size="13" fill="#111" text-anchor="start"   >- ancienStatut : StatutDemande [0..1]</text>
+<text x="1558.0" y="1668.0" font-size="13" fill="#111" text-anchor="start"   >- nouveauStatut : StatutDemande</text>
+<text x="1558.0" y="1685.0" font-size="13" fill="#111" text-anchor="start"   >- commentaire : String [0..1]</text>
+<text x="1558.0" y="1702.0" font-size="13" fill="#111" text-anchor="start"   >- date : DateTime</text>
+<path d="M1550 1710h240" stroke="#111"/>
+<rect x="1580" y="1980" width="180" height="80" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="1670.0" y="1998.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >DocumentKYC</text>
+<path d="M1580 2007h180" stroke="#111"/>
+<text x="1588.0" y="2024.0" font-size="13" fill="#111" text-anchor="start"   >- donnees : Json</text>
+<text x="1588.0" y="2041.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<path d="M1580 2049h180" stroke="#111"/>
+<rect x="1950" y="1590" width="320" height="520" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="2110.0" y="1608.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >ApplicationMarchande</text>
+<path d="M1950 1617h320" stroke="#111"/>
+<text x="1958.0" y="1634.0" font-size="13" fill="#111" text-anchor="start"   >- nom : String</text>
+<text x="1958.0" y="1651.0" font-size="13" fill="#111" text-anchor="start"   >- code : String {unique}</text>
+<text x="1958.0" y="1668.0" font-size="13" fill="#111" text-anchor="start"   >- description : String [0..1]</text>
+<text x="1958.0" y="1685.0" font-size="13" fill="#111" text-anchor="start"   >- environnement : Environnement = SANDBOX</text>
+<text x="1958.0" y="1702.0" font-size="13" fill="#111" text-anchor="start"   >- statut : StatutApplication = VALIDE</text>
+<text x="1958.0" y="1719.0" font-size="13" fill="#111" text-anchor="start"   >- callbackUrl : String [0..1]</text>
+<text x="1958.0" y="1736.0" font-size="13" fill="#111" text-anchor="start"   >- webhookUrl : String [0..1]</text>
+<text x="1958.0" y="1753.0" font-size="13" fill="#111" text-anchor="start"   >- delaiExpirationSecondes : Integer = 30</text>
+<text x="1958.0" y="1770.0" font-size="13" fill="#111" text-anchor="start"   >- codePays : String = "CG"</text>
+<text x="1958.0" y="1787.0" font-size="13" fill="#111" text-anchor="start"   >- devise : String = "XAF"</text>
+<text x="1958.0" y="1804.0" font-size="13" fill="#111" text-anchor="start"   >- logoUrl : String [0..1]</text>
+<text x="1958.0" y="1821.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<text x="1958.0" y="1838.0" font-size="13" fill="#111" text-anchor="start"   >- dateMiseAJour : DateTime</text>
+<path d="M1950 1846h320" stroke="#111"/>
+<text x="1958.0" y="1863.0" font-size="13" fill="#111" text-anchor="start"   >+ </text>
+<text x="1969.0" y="1863.0" font-size="13" fill="#111" text-anchor="start"  text-decoration="underline" >creer(donnees : Json) : ApplicationMarchande</text>
+<text x="1958.0" y="1880.0" font-size="13" fill="#111" text-anchor="start"   >+ mettreAJour(donnees : Json) : void</text>
+<text x="1958.0" y="1897.0" font-size="13" fill="#111" text-anchor="start"   >+ activer() : void</text>
+<text x="1958.0" y="1914.0" font-size="13" fill="#111" text-anchor="start"   >+ suspendre() : void</text>
+<text x="1958.0" y="1931.0" font-size="13" fill="#111" text-anchor="start"   >+ desactiver() : void</text>
+<text x="1958.0" y="1948.0" font-size="13" fill="#111" text-anchor="start"   >+ purger() : void</text>
+<text x="1958.0" y="1965.0" font-size="13" fill="#111" text-anchor="start"   >+ passerEnProduction() : void</text>
+<text x="1958.0" y="1982.0" font-size="13" fill="#111" text-anchor="start"   >+ passerEnSandbox() : void</text>
+<text x="1958.0" y="1999.0" font-size="13" fill="#111" text-anchor="start"   >+ verifierConfiguration() : Json</text>
+<text x="1958.0" y="2016.0" font-size="13" fill="#111" text-anchor="start"   >+ configurerCallback(url : String) : void</text>
+<text x="1958.0" y="2033.0" font-size="13" fill="#111" text-anchor="start"   >+ configurerWebhook(url : String [0..1]) : void</text>
+<text x="1958.0" y="2050.0" font-size="13" fill="#111" text-anchor="start"   >+ definirUrlsRedirection(urls : String [0..*]) : void</text>
+<text x="1958.0" y="2067.0" font-size="13" fill="#111" text-anchor="start"   >+ ajouterIp(adresseIp : String, libelle : String [0..1])</text>
+<text x="1958.0" y="2084.0" font-size="13" fill="#111" text-anchor="start"   >     : AdresseIpAutorisee</text>
+<text x="1958.0" y="2101.0" font-size="13" fill="#111" text-anchor="start"   >+ retirerIp(ip : AdresseIpAutorisee) : void</text>
+<path d="M2110.0 2110V2130" stroke="#111" stroke-dasharray="4 3"/><path d="M1950 2130h358l12 12v38h-370z M2308 2130v12h12" fill="#ffd6d6" stroke="#111"/>
+<text x="1958.0" y="2148.0" font-size="13" fill="#111" text-anchor="start"   >{PRODUCTION : statut VALIDE, au moins une IP autorisée,</text>
+<text x="1958.0" y="2165.0" font-size="13" fill="#111" text-anchor="start"   >espace éligible (KYC et demande validés)}</text>
+<rect x="1990" y="2280" width="240" height="180" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="2110.0" y="2298.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >JournalAudit</text>
+<path d="M1990 2307h240" stroke="#111"/>
+<text x="1998.0" y="2324.0" font-size="13" fill="#111" text-anchor="start"   >- action : String</text>
+<text x="1998.0" y="2341.0" font-size="13" fill="#111" text-anchor="start"   >- auteur : String</text>
+<text x="1998.0" y="2358.0" font-size="13" fill="#111" text-anchor="start"   >- auteurType : TypeAuteur = CLIENT</text>
+<text x="1998.0" y="2375.0" font-size="13" fill="#111" text-anchor="start"   >- anciennesValeurs : Json [0..1]</text>
+<text x="1998.0" y="2392.0" font-size="13" fill="#111" text-anchor="start"   >- nouvellesValeurs : Json [0..1]</text>
+<text x="1998.0" y="2409.0" font-size="13" fill="#111" text-anchor="start"   >- adresseIp : String [0..1]</text>
+<text x="1998.0" y="2426.0" font-size="13" fill="#111" text-anchor="start"   >- userAgent : String [0..1]</text>
+<text x="1998.0" y="2443.0" font-size="13" fill="#111" text-anchor="start"   >- date : DateTime</text>
+<path d="M1990 2451h240" stroke="#111"/>
+<rect x="2530" y="1590" width="180" height="80" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="2620.0" y="1608.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >UrlRedirection</text>
+<path d="M2530 1617h180" stroke="#111"/>
+<text x="2538.0" y="1634.0" font-size="13" fill="#111" text-anchor="start"   >- url : String</text>
+<text x="2538.0" y="1651.0" font-size="13" fill="#111" text-anchor="start"   >- type : String [0..1]</text>
+<path d="M2530 1659h180" stroke="#111"/>
+<rect x="2430" y="1800" width="380" height="130" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="2620.0" y="1818.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >AdresseIpAutorisee</text>
+<path d="M2430 1827h380" stroke="#111"/>
+<text x="2438.0" y="1844.0" font-size="13" fill="#111" text-anchor="start"   >- adresseIp : String</text>
+<text x="2438.0" y="1861.0" font-size="13" fill="#111" text-anchor="start"   >- libelle : String [0..1]</text>
+<text x="2438.0" y="1878.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<text x="2438.0" y="1895.0" font-size="13" fill="#111" text-anchor="start"   >- dateMiseAJour : DateTime</text>
+<path d="M2430 1903h380" stroke="#111"/>
+<text x="2438.0" y="1920.0" font-size="13" fill="#111" text-anchor="start"   >+ modifier(adresseIp : String [0..1], libelle : String [0..1]) : void</text>
+<rect x="2520" y="2060" width="200" height="120" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="2620.0" y="2078.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >SecretWebhook</text>
+<path d="M2520 2087h200" stroke="#111"/>
+<text x="2528.0" y="2104.0" font-size="13" fill="#111" text-anchor="start"   >- secret : String</text>
+<text x="2528.0" y="2121.0" font-size="13" fill="#111" text-anchor="start"   >- dateRotation : DateTime [0..1]</text>
+<text x="2528.0" y="2138.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<path d="M2520 2146h200" stroke="#111"/>
+<text x="2528.0" y="2163.0" font-size="13" fill="#111" text-anchor="start"   >+ regenerer() : String</text>
+<rect x="2480" y="2310" width="280" height="150" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="2620.0" y="2328.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >DemandeMiseEnProduction</text>
+<path d="M2480 2337h280" stroke="#111"/>
+<text x="2488.0" y="2354.0" font-size="13" fill="#111" text-anchor="start"   >- statut : String = "PENDING"</text>
+<text x="2488.0" y="2371.0" font-size="13" fill="#111" text-anchor="start"   >- commentaire : String [0..1]</text>
+<text x="2488.0" y="2388.0" font-size="13" fill="#111" text-anchor="start"   >- dateDecision : DateTime [0..1]</text>
+<text x="2488.0" y="2405.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<path d="M2480 2413h280" stroke="#111"/>
+<text x="2488.0" y="2430.0" font-size="13" fill="#111" text-anchor="start"   >+ approuver(commentaire : String [0..1]) : void</text>
+<text x="2488.0" y="2447.0" font-size="13" fill="#111" text-anchor="start"   >+ rejeter(motif : String) : void</text>
+<rect x="2950" y="1590" width="300" height="460" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="3100.0" y="1608.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >Paiement</text>
+<path d="M2950 1617h300" stroke="#111"/>
+<text x="2958.0" y="1634.0" font-size="13" fill="#111" text-anchor="start"   >- referenceMarchand : String</text>
+<text x="2958.0" y="1651.0" font-size="13" fill="#111" text-anchor="start"   >- montant : Decimal</text>
+<text x="2958.0" y="1668.0" font-size="13" fill="#111" text-anchor="start"   >- devise : String</text>
+<text x="2958.0" y="1685.0" font-size="13" fill="#111" text-anchor="start"   >- environnement : Environnement</text>
+<text x="2958.0" y="1702.0" font-size="13" fill="#111" text-anchor="start"   >- msisdnPayeur : String</text>
+<text x="2958.0" y="1719.0" font-size="13" fill="#111" text-anchor="start"   >- prenomPayeur : String [0..1]</text>
+<text x="2958.0" y="1736.0" font-size="13" fill="#111" text-anchor="start"   >- nomPayeur : String [0..1]</text>
+<text x="2958.0" y="1753.0" font-size="13" fill="#111" text-anchor="start"   >- emailPayeur : String [0..1]</text>
+<text x="2958.0" y="1770.0" font-size="13" fill="#111" text-anchor="start"   >- codeOperateur : String [0..1]</text>
+<text x="2958.0" y="1787.0" font-size="13" fill="#111" text-anchor="start"   >- description : String [0..1]</text>
+<text x="2958.0" y="1804.0" font-size="13" fill="#111" text-anchor="start"   >- metadonnees : Json [0..1]</text>
+<text x="2958.0" y="1821.0" font-size="13" fill="#111" text-anchor="start"   >- statut : StatutPaiement = PENDING</text>
+<text x="2958.0" y="1838.0" font-size="13" fill="#111" text-anchor="start"   >- codeEchec : String [0..1]</text>
+<text x="2958.0" y="1855.0" font-size="13" fill="#111" text-anchor="start"   >- motifEchec : String [0..1]</text>
+<text x="2958.0" y="1872.0" font-size="13" fill="#111" text-anchor="start"   >- idTransactionOperateur : String [0..1]</text>
+<text x="2958.0" y="1889.0" font-size="13" fill="#111" text-anchor="start"   >- tentativesEnvoi : Integer = 0</text>
+<text x="2958.0" y="1906.0" font-size="13" fill="#111" text-anchor="start"   >- dateFin : DateTime [0..1]</text>
+<text x="2958.0" y="1923.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<text x="2958.0" y="1940.0" font-size="13" fill="#111" text-anchor="start"   >- dateMiseAJour : DateTime</text>
+<path d="M2950 1948h300" stroke="#111"/>
+<text x="2958.0" y="1965.0" font-size="13" fill="#111" text-anchor="start"   >+ </text>
+<text x="2969.0" y="1965.0" font-size="13" fill="#111" text-anchor="start"  text-decoration="underline" >creer(cle : CleApi, donnees : Json) : Paiement</text>
+<text x="2958.0" y="1982.0" font-size="13" fill="#111" text-anchor="start"   >+ transmettre(source : String) : Paiement</text>
+<text x="2958.0" y="1999.0" font-size="13" fill="#111" text-anchor="start"   >+ appliquerResultatCollecte(collecte : Collecte, </text>
+<text x="2958.0" y="2016.0" font-size="13" fill="#111" text-anchor="start"   >     source : String) : Paiement</text>
+<text x="2958.0" y="2033.0" font-size="13" fill="#111" text-anchor="start"   >+ synchroniser() : Paiement</text>
+<path d="M3100.0 2050V2070" stroke="#111" stroke-dasharray="4 3"/><path d="M2960 2070h268l12 12v18h-280z M3228 2070v12h12" fill="#ffd6d6" stroke="#111"/>
+<text x="2968.0" y="2088.0" font-size="13" fill="#111" text-anchor="start"   >{referenceMarchand unique par application}</text>
+<rect x="2980" y="2200" width="240" height="130" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="3100.0" y="2218.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >HistoriqueStatutPaiement</text>
+<path d="M2980 2227h240" stroke="#111"/>
+<text x="2988.0" y="2244.0" font-size="13" fill="#111" text-anchor="start"   >- ancienStatut : StatutPaiement [0..1]</text>
+<text x="2988.0" y="2261.0" font-size="13" fill="#111" text-anchor="start"   >- nouveauStatut : StatutPaiement</text>
+<text x="2988.0" y="2278.0" font-size="13" fill="#111" text-anchor="start"   >- source : String</text>
+<text x="2988.0" y="2295.0" font-size="13" fill="#111" text-anchor="start"   >- motif : String [0..1]</text>
+<text x="2988.0" y="2312.0" font-size="13" fill="#111" text-anchor="start"   >- date : DateTime</text>
+<path d="M2980 2320h240" stroke="#111"/>
+<rect x="3390" y="1590" width="380" height="370" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="3580.0" y="1608.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >Collecte</text>
+<path d="M3390 1617h380" stroke="#111"/>
+<text x="3398.0" y="1634.0" font-size="13" fill="#111" text-anchor="start"   >- montant : String</text>
+<text x="3398.0" y="1651.0" font-size="13" fill="#111" text-anchor="start"   >- devise : String</text>
+<text x="3398.0" y="1668.0" font-size="13" fill="#111" text-anchor="start"   >- deviseOperateur : String</text>
+<text x="3398.0" y="1685.0" font-size="13" fill="#111" text-anchor="start"   >- environnement : Environnement</text>
+<text x="3398.0" y="1702.0" font-size="13" fill="#111" text-anchor="start"   >- msisdnPayeur : String</text>
+<text x="3398.0" y="1719.0" font-size="13" fill="#111" text-anchor="start"   >- statut : StatutCollecte = PENDING</text>
+<text x="3398.0" y="1736.0" font-size="13" fill="#111" text-anchor="start"   >- statutFournisseur : String [0..1]</text>
+<text x="3398.0" y="1753.0" font-size="13" fill="#111" text-anchor="start"   >- idTransactionFournisseur : String [0..1]</text>
+<text x="3398.0" y="1770.0" font-size="13" fill="#111" text-anchor="start"   >- motifEchec : String [0..1]</text>
+<text x="3398.0" y="1787.0" font-size="13" fill="#111" text-anchor="start"   >- executeur : String = "DIRECT"</text>
+<text x="3398.0" y="1804.0" font-size="13" fill="#111" text-anchor="start"   >- referenceExecuteur : String [0..1]</text>
+<text x="3398.0" y="1821.0" font-size="13" fill="#111" text-anchor="start"   >- dateDerniereVerification : DateTime [0..1]</text>
+<text x="3398.0" y="1838.0" font-size="13" fill="#111" text-anchor="start"   >- dateFin : DateTime [0..1]</text>
+<text x="3398.0" y="1855.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<text x="3398.0" y="1872.0" font-size="13" fill="#111" text-anchor="start"   >- dateMiseAJour : DateTime</text>
+<path d="M3390 1880h380" stroke="#111"/>
+<text x="3398.0" y="1897.0" font-size="13" fill="#111" text-anchor="start"   >+ </text>
+<text x="3409.0" y="1897.0" font-size="13" fill="#111" text-anchor="start"  text-decoration="underline" >initier(donnees : Json) : Collecte</text>
+<text x="3398.0" y="1914.0" font-size="13" fill="#111" text-anchor="start"   >+ rafraichirStatut() : Collecte</text>
+<text x="3398.0" y="1931.0" font-size="13" fill="#111" text-anchor="start"   >+ </text>
+<text x="3409.0" y="1931.0" font-size="13" fill="#111" text-anchor="start"  text-decoration="underline" >traiterCallback(codeOperateur : String, corps : Json) : void</text>
+<text x="3398.0" y="1948.0" font-size="13" fill="#111" text-anchor="start"   >+ </text>
+<text x="3409.0" y="1948.0" font-size="13" fill="#111" text-anchor="start"  text-decoration="underline" >reconcilier(tailleLot : Integer = 50) : void</text>
+<rect x="3490" y="2220" width="180" height="120" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="3580.0" y="2238.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >EvenementCollecte</text>
+<path d="M3490 2247h180" stroke="#111"/>
+<text x="3498.0" y="2264.0" font-size="13" fill="#111" text-anchor="start"   >- type : String</text>
+<text x="3498.0" y="2281.0" font-size="13" fill="#111" text-anchor="start"   >- statutHttp : Integer [0..1]</text>
+<text x="3498.0" y="2298.0" font-size="13" fill="#111" text-anchor="start"   >- chargeUtile : Json [0..1]</text>
+<text x="3498.0" y="2315.0" font-size="13" fill="#111" text-anchor="start"   >- date : DateTime</text>
+<path d="M3490 2323h180" stroke="#111"/>
+<rect x="3910" y="1590" width="360" height="270" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="4090.0" y="1608.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >Operateur</text>
+<path d="M3910 1617h360" stroke="#111"/>
+<text x="3918.0" y="1634.0" font-size="13" fill="#111" text-anchor="start"   >- code : String {unique}</text>
+<text x="3918.0" y="1651.0" font-size="13" fill="#111" text-anchor="start"   >- nom : String</text>
+<text x="3918.0" y="1668.0" font-size="13" fill="#111" text-anchor="start"   >- codePays : String</text>
+<text x="3918.0" y="1685.0" font-size="13" fill="#111" text-anchor="start"   >- indicatif : String</text>
+<text x="3918.0" y="1702.0" font-size="13" fill="#111" text-anchor="start"   >- devise : String</text>
+<text x="3918.0" y="1719.0" font-size="13" fill="#111" text-anchor="start"   >- prefixes : String [0..*]</text>
+<text x="3918.0" y="1736.0" font-size="13" fill="#111" text-anchor="start"   >- actif : Boolean = false</text>
+<text x="3918.0" y="1753.0" font-size="13" fill="#111" text-anchor="start"   >- dateCreation : DateTime</text>
+<text x="3918.0" y="1770.0" font-size="13" fill="#111" text-anchor="start"   >- dateMiseAJour : DateTime</text>
+<path d="M3910 1778h360" stroke="#111"/>
+<text x="3918.0" y="1795.0" font-size="13" fill="#111" text-anchor="start"   >+ </text>
+<text x="3929.0" y="1795.0" font-size="13" fill="#111" text-anchor="start"  text-decoration="underline" >resoudre(msisdn : String, codeOperateur : String [0..1], </text>
+<text x="3935.5" y="1812.0" font-size="13" fill="#111" text-anchor="start"  text-decoration="underline" >environnement : Environnement) : Operateur</text>
+<text x="3918.0" y="1829.0" font-size="13" fill="#111" text-anchor="start"   >+ modifier(nom : String [0..1], prefixes : String [0..*], </text>
+<text x="3918.0" y="1846.0" font-size="13" fill="#111" text-anchor="start"   >     actif : Boolean [0..1]) : void</text>
+<rect x="3900" y="1960" width="380" height="220" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="4090.0" y="1978.0" font-size="13" fill="#111" text-anchor="middle"   >«interface»</text>
+<text x="4090.0" y="1995.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >ConnecteurOperateur</text>
+<path d="M3900 2004h380" stroke="#111"/>
+<path d="M3900 2012h380" stroke="#111"/>
+<text x="3908.0" y="2029.0" font-size="13" fill="#111" text-anchor="start"   >+ forcedCurrency(environment : Environnement) : String [0..1]</text>
+<text x="3908.0" y="2046.0" font-size="13" fill="#111" text-anchor="start"   >+ requestCollection(environment : Environnement, </text>
+<text x="3908.0" y="2063.0" font-size="13" fill="#111" text-anchor="start"   >     request : CollectionRequest) : CollectionRequestResult</text>
+<text x="3908.0" y="2080.0" font-size="13" fill="#111" text-anchor="start"   >+ getCollectionStatus(environment : Environnement, </text>
+<text x="3908.0" y="2097.0" font-size="13" fill="#111" text-anchor="start"   >     reference : String, execution : CollectionExecution [0..1])</text>
+<text x="3908.0" y="2114.0" font-size="13" fill="#111" text-anchor="start"   >     : CollectionStatusResult</text>
+<text x="3908.0" y="2131.0" font-size="13" fill="#111" text-anchor="start"   >+ isAccountHolderActive(environment : Environnement, </text>
+<text x="3908.0" y="2148.0" font-size="13" fill="#111" text-anchor="start"   >     msisdn : String) : Boolean</text>
+<text x="3908.0" y="2165.0" font-size="13" fill="#111" text-anchor="start"   >+ getBalance(environment : Environnement) : BalanceResult</text>
+<rect x="3900" y="2280" width="380" height="200" fill="#ffffcc" stroke="#111" stroke-width="1.3"/>
+<text x="4090.0" y="2298.0" font-size="15" fill="#111" text-anchor="middle" font-weight="bold"  >ConnecteurMtnMomo</text>
+<path d="M3900 2307h380" stroke="#111"/>
+<path d="M3900 2315h380" stroke="#111"/>
+<text x="3908.0" y="2332.0" font-size="13" fill="#111" text-anchor="start"   >+ forcedCurrency(environment : Environnement) : String [0..1]</text>
+<text x="3908.0" y="2349.0" font-size="13" fill="#111" text-anchor="start"   >+ requestCollection(environment : Environnement, </text>
+<text x="3908.0" y="2366.0" font-size="13" fill="#111" text-anchor="start"   >     request : CollectionRequest) : CollectionRequestResult</text>
+<text x="3908.0" y="2383.0" font-size="13" fill="#111" text-anchor="start"   >+ getCollectionStatus(environment : Environnement, </text>
+<text x="3908.0" y="2400.0" font-size="13" fill="#111" text-anchor="start"   >     reference : String, execution : CollectionExecution [0..1])</text>
+<text x="3908.0" y="2417.0" font-size="13" fill="#111" text-anchor="start"   >     : CollectionStatusResult</text>
+<text x="3908.0" y="2434.0" font-size="13" fill="#111" text-anchor="start"   >+ isAccountHolderActive(environment : Environnement, </text>
+<text x="3908.0" y="2451.0" font-size="13" fill="#111" text-anchor="start"   >     msisdn : String) : Boolean</text>
+<text x="3908.0" y="2468.0" font-size="13" fill="#111" text-anchor="start"   >+ getBalance(environment : Environnement) : BalanceResult</text>
+<rect x="60" y="2690" width="4260" height="246" fill="#fafafa" stroke="#777"/>
+<text x="74.0" y="2718.0" font-size="18" fill="#111" text-anchor="start" font-weight="bold"  >Énumérations</text>
+<rect x="80" y="2740" width="126" height="86" fill="#ffffcc" stroke="#111"/><path d="M80 2782h126" stroke="#111"/>
+<text x="143.0" y="2757.0" font-size="13" fill="#111" text-anchor="middle"   >«enumeration»</text>
+<text x="143.0" y="2774.0" font-size="14" fill="#111" text-anchor="middle" font-weight="bold"  >Environnement</text>
+<text x="90.0" y="2799.0" font-size="13" fill="#111" text-anchor="start"   >SANDBOX</text>
+<text x="90.0" y="2816.0" font-size="13" fill="#111" text-anchor="start"   >PRODUCTION</text>
+<rect x="231" y="2740" width="115" height="103" fill="#ffffcc" stroke="#111"/><path d="M231 2782h115" stroke="#111"/>
+<text x="288.5" y="2757.0" font-size="13" fill="#111" text-anchor="middle"   >«enumeration»</text>
+<text x="288.5" y="2774.0" font-size="14" fill="#111" text-anchor="middle" font-weight="bold"  >StatutCompte</text>
+<text x="241.0" y="2799.0" font-size="13" fill="#111" text-anchor="start"   >ACTIVE</text>
+<text x="241.0" y="2816.0" font-size="13" fill="#111" text-anchor="start"   >SUSPENDED</text>
+<text x="241.0" y="2833.0" font-size="13" fill="#111" text-anchor="start"   >INACTIVE</text>
+<rect x="371" y="2740" width="112" height="103" fill="#ffffcc" stroke="#111"/><path d="M371 2782h112" stroke="#111"/>
+<text x="427.0" y="2757.0" font-size="13" fill="#111" text-anchor="middle"   >«enumeration»</text>
+<text x="427.0" y="2774.0" font-size="14" fill="#111" text-anchor="middle" font-weight="bold"  >StatutEspace</text>
+<text x="381.0" y="2799.0" font-size="13" fill="#111" text-anchor="start"   >ACTIVE</text>
+<text x="381.0" y="2816.0" font-size="13" fill="#111" text-anchor="start"   >SUSPENDED</text>
+<text x="381.0" y="2833.0" font-size="13" fill="#111" text-anchor="start"   >DISABLED</text>
+<rect x="508" y="2740" width="125" height="137" fill="#ffffcc" stroke="#111"/><path d="M508 2782h125" stroke="#111"/>
+<text x="570.5" y="2757.0" font-size="13" fill="#111" text-anchor="middle"   >«enumeration»</text>
+<text x="570.5" y="2774.0" font-size="14" fill="#111" text-anchor="middle" font-weight="bold"  >StatutInvitation</text>
+<text x="518.0" y="2799.0" font-size="13" fill="#111" text-anchor="start"   >PENDING</text>
+<text x="518.0" y="2816.0" font-size="13" fill="#111" text-anchor="start"   >ACCEPTED</text>
+<text x="518.0" y="2833.0" font-size="13" fill="#111" text-anchor="start"   >DECLINED</text>
+<text x="518.0" y="2850.0" font-size="13" fill="#111" text-anchor="start"   >EXPIRED</text>
+<text x="518.0" y="2867.0" font-size="13" fill="#111" text-anchor="start"   >CANCELLED</text>
+<rect x="658" y="2740" width="139" height="103" fill="#ffffcc" stroke="#111"/><path d="M658 2782h139" stroke="#111"/>
+<text x="727.5" y="2757.0" font-size="13" fill="#111" text-anchor="middle"   >«enumeration»</text>
+<text x="727.5" y="2774.0" font-size="14" fill="#111" text-anchor="middle" font-weight="bold"  >StatutApplication</text>
+<text x="668.0" y="2799.0" font-size="13" fill="#111" text-anchor="start"   >VALIDE</text>
+<text x="668.0" y="2816.0" font-size="13" fill="#111" text-anchor="start"   >SUSPENDED</text>
+<text x="668.0" y="2833.0" font-size="13" fill="#111" text-anchor="start"   >DISABLED</text>
+<rect x="822" y="2740" width="110" height="103" fill="#ffffcc" stroke="#111"/><path d="M822 2782h110" stroke="#111"/>
+<text x="877.0" y="2757.0" font-size="13" fill="#111" text-anchor="middle"   >«enumeration»</text>
+<text x="877.0" y="2774.0" font-size="14" fill="#111" text-anchor="middle" font-weight="bold"  >TypeAuteur</text>
+<text x="832.0" y="2799.0" font-size="13" fill="#111" text-anchor="start"   >ADMIN</text>
+<text x="832.0" y="2816.0" font-size="13" fill="#111" text-anchor="start"   >CLIENT</text>
+<text x="832.0" y="2833.0" font-size="13" fill="#111" text-anchor="start"   >SYSTEM</text>
+<rect x="957" y="2740" width="126" height="120" fill="#ffffcc" stroke="#111"/><path d="M957 2782h126" stroke="#111"/>
+<text x="1020.0" y="2757.0" font-size="13" fill="#111" text-anchor="middle"   >«enumeration»</text>
+<text x="1020.0" y="2774.0" font-size="14" fill="#111" text-anchor="middle" font-weight="bold"  >StatutDemande</text>
+<text x="967.0" y="2799.0" font-size="13" fill="#111" text-anchor="start"   >INITIEE</text>
+<text x="967.0" y="2816.0" font-size="13" fill="#111" text-anchor="start"   >EN_ATTENTE</text>
+<text x="967.0" y="2833.0" font-size="13" fill="#111" text-anchor="start"   >VALIDEE</text>
+<text x="967.0" y="2850.0" font-size="13" fill="#111" text-anchor="start"   >REJETEE</text>
+<rect x="1108" y="2740" width="167" height="171" fill="#ffffcc" stroke="#111"/><path d="M1108 2782h167" stroke="#111"/>
+<text x="1191.5" y="2757.0" font-size="13" fill="#111" text-anchor="middle"   >«enumeration»</text>
+<text x="1191.5" y="2774.0" font-size="14" fill="#111" text-anchor="middle" font-weight="bold"  >ActionDemande</text>
+<text x="1118.0" y="2799.0" font-size="13" fill="#111" text-anchor="start"   >CREATED</text>
+<text x="1118.0" y="2816.0" font-size="13" fill="#111" text-anchor="start"   >REVIEW_STARTED</text>
+<text x="1118.0" y="2833.0" font-size="13" fill="#111" text-anchor="start"   >REQUEST_APPROVED</text>
+<text x="1118.0" y="2850.0" font-size="13" fill="#111" text-anchor="start"   >REQUEST_REJECTED</text>
+<text x="1118.0" y="2867.0" font-size="13" fill="#111" text-anchor="start"   >COMMENT_ADDED</text>
+<text x="1118.0" y="2884.0" font-size="13" fill="#111" text-anchor="start"   >KYC_REQUESTED</text>
+<text x="1118.0" y="2901.0" font-size="13" fill="#111" text-anchor="start"   >KYC_COMPLETED</text>
+<rect x="1300" y="2740" width="149" height="137" fill="#ffffcc" stroke="#111"/><path d="M1300 2782h149" stroke="#111"/>
+<text x="1374.5" y="2757.0" font-size="13" fill="#111" text-anchor="middle"   >«enumeration»</text>
+<text x="1374.5" y="2774.0" font-size="14" fill="#111" text-anchor="middle" font-weight="bold"  >StatutKYC</text>
+<text x="1310.0" y="2799.0" font-size="13" fill="#111" text-anchor="start"   >PENDING</text>
+<text x="1310.0" y="2816.0" font-size="13" fill="#111" text-anchor="start"   >IN_REVIEW</text>
+<text x="1310.0" y="2833.0" font-size="13" fill="#111" text-anchor="start"   >ACTION_REQUIRED</text>
+<text x="1310.0" y="2850.0" font-size="13" fill="#111" text-anchor="start"   >VALIDATED</text>
+<text x="1310.0" y="2867.0" font-size="13" fill="#111" text-anchor="start"   >REJECTED</text>
+<rect x="1474" y="2740" width="197" height="120" fill="#ffffcc" stroke="#111"/><path d="M1474 2782h197" stroke="#111"/>
+<text x="1572.5" y="2757.0" font-size="13" fill="#111" text-anchor="middle"   >«enumeration»</text>
+<text x="1572.5" y="2774.0" font-size="14" fill="#111" text-anchor="middle" font-weight="bold"  >EtapeKYC</text>
+<text x="1484.0" y="2799.0" font-size="13" fill="#111" text-anchor="start"   >DOCUMENT_COLLECTION</text>
+<text x="1484.0" y="2816.0" font-size="13" fill="#111" text-anchor="start"   >DOCUMENT_VERIFICATION</text>
+<text x="1484.0" y="2833.0" font-size="13" fill="#111" text-anchor="start"   >COMPLIANCE_REVIEW</text>
+<text x="1484.0" y="2850.0" font-size="13" fill="#111" text-anchor="start"   >FINAL_DECISION</text>
+<rect x="1696" y="2740" width="110" height="86" fill="#ffffcc" stroke="#111"/><path d="M1696 2782h110" stroke="#111"/>
+<text x="1751.0" y="2757.0" font-size="13" fill="#111" text-anchor="middle"   >«enumeration»</text>
+<text x="1751.0" y="2774.0" font-size="14" fill="#111" text-anchor="middle" font-weight="bold"  >TypeProfil</text>
+<text x="1706.0" y="2799.0" font-size="13" fill="#111" text-anchor="start"   >INDIVIDUAL</text>
+<text x="1706.0" y="2816.0" font-size="13" fill="#111" text-anchor="start"   >COMPANY</text>
+<rect x="1831" y="2740" width="142" height="103" fill="#ffffcc" stroke="#111"/><path d="M1831 2782h142" stroke="#111"/>
+<text x="1902.0" y="2757.0" font-size="13" fill="#111" text-anchor="middle"   >«enumeration»</text>
+<text x="1902.0" y="2774.0" font-size="14" fill="#111" text-anchor="middle" font-weight="bold"  >TypeExigence</text>
+<text x="1841.0" y="2799.0" font-size="13" fill="#111" text-anchor="start"   >DOCUMENT_ONLY</text>
+<text x="1841.0" y="2816.0" font-size="13" fill="#111" text-anchor="start"   >TEXT_ONLY</text>
+<text x="1841.0" y="2833.0" font-size="13" fill="#111" text-anchor="start"   >HYBRID</text>
+<rect x="1998" y="2740" width="143" height="120" fill="#ffffcc" stroke="#111"/><path d="M1998 2782h143" stroke="#111"/>
+<text x="2069.5" y="2757.0" font-size="13" fill="#111" text-anchor="middle"   >«enumeration»</text>
+<text x="2069.5" y="2774.0" font-size="14" fill="#111" text-anchor="middle" font-weight="bold"  >StatutSoumission</text>
+<text x="2008.0" y="2799.0" font-size="13" fill="#111" text-anchor="start"   >PENDING</text>
+<text x="2008.0" y="2816.0" font-size="13" fill="#111" text-anchor="start"   >SUBMITTED</text>
+<text x="2008.0" y="2833.0" font-size="13" fill="#111" text-anchor="start"   >APPROVED</text>
+<text x="2008.0" y="2850.0" font-size="13" fill="#111" text-anchor="start"   >REJECTED</text>
+<rect x="2166" y="2740" width="124" height="86" fill="#ffffcc" stroke="#111"/><path d="M2166 2782h124" stroke="#111"/>
+<text x="2228.0" y="2757.0" font-size="13" fill="#111" text-anchor="middle"   >«enumeration»</text>
+<text x="2228.0" y="2774.0" font-size="14" fill="#111" text-anchor="middle" font-weight="bold"  >StatutTentative</text>
+<text x="2176.0" y="2799.0" font-size="13" fill="#111" text-anchor="start"   >SUCCESS</text>
+<text x="2176.0" y="2816.0" font-size="13" fill="#111" text-anchor="start"   >FAILED</text>
+<rect x="2315" y="2740" width="209" height="171" fill="#ffffcc" stroke="#111"/><path d="M2315 2782h209" stroke="#111"/>
+<text x="2419.5" y="2757.0" font-size="13" fill="#111" text-anchor="middle"   >«enumeration»</text>
+<text x="2419.5" y="2774.0" font-size="14" fill="#111" text-anchor="middle" font-weight="bold"  >TypeDocument</text>
+<text x="2325.0" y="2799.0" font-size="13" fill="#111" text-anchor="start"   >ID_CARD</text>
+<text x="2325.0" y="2816.0" font-size="13" fill="#111" text-anchor="start"   >SELFIE</text>
+<text x="2325.0" y="2833.0" font-size="13" fill="#111" text-anchor="start"   >PROOF_OF_ADDRESS</text>
+<text x="2325.0" y="2850.0" font-size="13" fill="#111" text-anchor="start"   >RCCM</text>
+<text x="2325.0" y="2867.0" font-size="13" fill="#111" text-anchor="start"   >TAX_ID</text>
+<text x="2325.0" y="2884.0" font-size="13" fill="#111" text-anchor="start"   >ARTICLES_OF_ASSOCIATION</text>
+<text x="2325.0" y="2901.0" font-size="13" fill="#111" text-anchor="start"   >UBO_DECLARATION</text>
+<rect x="2549" y="2740" width="125" height="137" fill="#ffffcc" stroke="#111"/><path d="M2549 2782h125" stroke="#111"/>
+<text x="2611.5" y="2757.0" font-size="13" fill="#111" text-anchor="middle"   >«enumeration»</text>
+<text x="2611.5" y="2774.0" font-size="14" fill="#111" text-anchor="middle" font-weight="bold"  >StatutPaiement</text>
+<text x="2559.0" y="2799.0" font-size="13" fill="#111" text-anchor="start"   >PENDING</text>
+<text x="2559.0" y="2816.0" font-size="13" fill="#111" text-anchor="start"   >PROCESSING</text>
+<text x="2559.0" y="2833.0" font-size="13" fill="#111" text-anchor="start"   >SUCCESSFUL</text>
+<text x="2559.0" y="2850.0" font-size="13" fill="#111" text-anchor="start"   >FAILED</text>
+<text x="2559.0" y="2867.0" font-size="13" fill="#111" text-anchor="start"   >EXPIRED</text>
+<rect x="2699" y="2740" width="117" height="120" fill="#ffffcc" stroke="#111"/><path d="M2699 2782h117" stroke="#111"/>
+<text x="2757.5" y="2757.0" font-size="13" fill="#111" text-anchor="middle"   >«enumeration»</text>
+<text x="2757.5" y="2774.0" font-size="14" fill="#111" text-anchor="middle" font-weight="bold"  >StatutCollecte</text>
+<text x="2709.0" y="2799.0" font-size="13" fill="#111" text-anchor="start"   >PENDING</text>
+<text x="2709.0" y="2816.0" font-size="13" fill="#111" text-anchor="start"   >SUCCESSFUL</text>
+<text x="2709.0" y="2833.0" font-size="13" fill="#111" text-anchor="start"   >FAILED</text>
+<text x="2709.0" y="2850.0" font-size="13" fill="#111" text-anchor="start"   >EXPIRED</text>
+<rect x="2841" y="2740" width="138" height="103" fill="#ffffcc" stroke="#111"/><path d="M2841 2782h138" stroke="#111"/>
+<text x="2910.0" y="2757.0" font-size="13" fill="#111" text-anchor="middle"   >«enumeration»</text>
+<text x="2910.0" y="2774.0" font-size="14" fill="#111" text-anchor="middle" font-weight="bold"  >CanalNotification</text>
+<text x="2851.0" y="2799.0" font-size="13" fill="#111" text-anchor="start"   >EMAIL</text>
+<text x="2851.0" y="2816.0" font-size="13" fill="#111" text-anchor="start"   >SMS</text>
+<text x="2851.0" y="2833.0" font-size="13" fill="#111" text-anchor="start"   >PUSH</text>
+<rect x="3004" y="2740" width="140" height="137" fill="#ffffcc" stroke="#111"/><path d="M3004 2782h140" stroke="#111"/>
+<text x="3074.0" y="2757.0" font-size="13" fill="#111" text-anchor="middle"   >«enumeration»</text>
+<text x="3074.0" y="2774.0" font-size="14" fill="#111" text-anchor="middle" font-weight="bold"  >StatutNotification</text>
+<text x="3014.0" y="2799.0" font-size="13" fill="#111" text-anchor="start"   >PENDING</text>
+<text x="3014.0" y="2816.0" font-size="13" fill="#111" text-anchor="start"   >PROCESSING</text>
+<text x="3014.0" y="2833.0" font-size="13" fill="#111" text-anchor="start"   >SENT</text>
+<text x="3014.0" y="2850.0" font-size="13" fill="#111" text-anchor="start"   >FAILED</text>
+<text x="3014.0" y="2867.0" font-size="13" fill="#111" text-anchor="start"   >CANCELLED</text>
+<rect x="3169" y="2740" width="126" height="103" fill="#ffffcc" stroke="#111"/><path d="M3169 2782h126" stroke="#111"/>
+<text x="3232.0" y="2757.0" font-size="13" fill="#111" text-anchor="middle"   >«enumeration»</text>
+<text x="3232.0" y="2774.0" font-size="14" fill="#111" text-anchor="middle" font-weight="bold"  >StatutWebhook</text>
+<text x="3179.0" y="2799.0" font-size="13" fill="#111" text-anchor="start"   >PENDING</text>
+<text x="3179.0" y="2816.0" font-size="13" fill="#111" text-anchor="start"   >DELIVERED</text>
+<text x="3179.0" y="2833.0" font-size="13" fill="#111" text-anchor="start"   >FAILED</text>
+<text x="2630.0" y="58.0" font-size="16" fill="#111" text-anchor="start" font-weight="bold"  >Légende :</text>
+<polyline points="2720.0,52.0 2760.0,52.0" fill="none" stroke="#222" stroke-width="1.4" />
+<text x="2768.0" y="57.0" font-size="14" fill="#111" text-anchor="start"   >association interne</text>
+<polyline points="2906.846153846154,52.0 2946.846153846154,52.0" fill="none" stroke="#1f5fbf" stroke-width="1.4" />
+<text x="2954.8" y="57.0" font-size="14" fill="#111" text-anchor="start"   >association entre paquetages, par identifiant «id»</text>
+<polyline points="3281.6153846153848,52.0 3321.6153846153848,52.0" fill="none" stroke="#222" stroke-width="1.4" />
+<polygon points="3281.6,52.0 3290.6,57.5 3299.6,52.0 3290.6,46.5" fill="#222" stroke="#222"/>
+<text x="3329.6" y="57.0" font-size="14" fill="#111" text-anchor="start"   >composition</text>
+<polyline points="3426.461538461539,52.0 3466.461538461539,52.0" fill="none" stroke="#222" stroke-width="1.4" />
+<polygon points="3426.5,52.0 3442.5,61.0 3442.5,43.0" fill="#fff" stroke="#222" stroke-width="1.4"/>
+<text x="3474.5" y="57.0" font-size="14" fill="#111" text-anchor="start"   >généralisation</text>
+<polyline points="3583.961538461539,52.0 3623.961538461539,52.0" fill="none" stroke="#222" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="3632.0" y="57.0" font-size="14" fill="#111" text-anchor="start"   >réalisation, utilisation, classe-association</text>
+</svg>

@@ -1,0 +1,223 @@
+@startuml identite-acces
+title Identité et accès (auth-service)
+' Vue générée depuis ../diagramme-classe-v2.puml (le modèle de référence)
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+left to right direction
+hide empty members
+
+package "Identité et accès (auth-service)" {
+  abstract class Compte {
+    - email : String
+    - prenom : String
+    - nom : String
+    - telephone : String
+    - motDePasseHash : String [0..1]
+    - motDePasseTemporaire : Boolean = false
+    - deuxFacteursActif : Boolean = false
+    - secret2FA : String [0..1]
+    - dateActivation2FA : DateTime [0..1]
+    - dateCreation : DateTime
+    - dateMiseAJour : DateTime
+    + {static} seConnecter(email : String, motDePasse : String, otp : String [0..1]) : Session
+    + changerMotDePasse(ancien : String, nouveau : String, code : String [0..1]) : void
+    + reinitialiserMotDePasse(jeton : String, nouveau : String) : void
+    + demarrer2FA() : String
+    + activer2FA(code : String) : String [1..*]
+    + desactiver2FA(motDePasse : String, code : String) : void
+    + regenererCodesRecuperation(motDePasse : String, code : String) : String [1..*]
+    + revoquerSession(session : Session) : void
+    + revoquerAutresSessions() : void
+  }
+  class CompteAdministrateur {
+    - statut : String
+    + creerAdministrateur(donnees : Json, role : String) : CompteAdministrateur
+    + changerStatutAdministrateur(admin : CompteAdministrateur, statut : String) : void
+    + attribuerRole(admin : CompteAdministrateur, role : RoleAdmin) : void
+    + changerStatutClient(client : CompteClient, statut : StatutCompte, motif : String) : void
+    + changerStatutEspace(espace : EspaceDeTravail, statut : StatutEspace, motif : String) : void
+  }
+  class CompteClient {
+    - statut : StatutCompte = ACTIVE
+    - avatar : String [0..1]
+    + {static} inscrire(donnees : Json) : CompteClient
+    + {static} connecterAvecGoogle(idToken : String) : Session
+    + modifierProfil(prenom : String [0..1], nom : String [0..1], telephone : String [0..1]) : void
+    + modifierAvatar(avatar : String) : void
+    + changerEspaceCourant(espace : EspaceDeTravail) : void
+  }
+  class RoleAdmin {
+    - nom : String {unique}
+    - description : String [0..1]
+    - dateCreation : DateTime
+    + {static} creer(nom : String, description : String, permissions : String [0..*]) : RoleAdmin
+    + modifier(description : String, permissions : String [0..*]) : void
+    + supprimer() : void
+  }
+  class PermissionAdmin {
+    - code : String {unique}
+    - description : String [0..1]
+    - dateCreation : DateTime
+  }
+  class RoleClient {
+    - nom : String {unique}
+    - description : String [0..1]
+    - dateCreation : DateTime
+  }
+  class PermissionClient {
+    - code : String {unique}
+    - description : String [0..1]
+    - dateCreation : DateTime
+  }
+  class EspaceDeTravail {
+    - nom : String
+    - code : String
+    - statut : StatutEspace = ACTIVE
+    - motifStatut : String [0..1]
+    - dateChangementStatut : DateTime [0..1]
+    + {static} creer(nom : String, proprietaire : CompteClient) : EspaceDeTravail
+    + inviterMembre(email : String, role : RoleClient) : InvitationEspace
+    + retirerMembre(compte : CompteClient) : void
+    + changerRole(compte : CompteClient, role : RoleClient) : void
+    + supprimer() : void
+  }
+  class MembreEspace {
+    - dateAdhesion : DateTime
+  }
+  class InvitationEspace {
+    - email : String
+    - jetonHash : String {unique}
+    - statut : StatutInvitation = PENDING
+    - dateExpiration : DateTime
+    - dateAcceptation : DateTime [0..1]
+    - dateRefus : DateTime [0..1]
+    - dateAnnulation : DateTime [0..1]
+    - dateCreation : DateTime
+    - dateMiseAJour : DateTime
+    + accepter(donnees : Json) : void
+    + decliner() : void
+    + annuler() : void
+  }
+  class CleApi {
+    - clePublique : String {unique}
+    - secretHash : String
+    - prefixe : String
+    - nom : String [0..1]
+    - environnement : Environnement
+    - statut : String
+    - dateCreation : DateTime
+    - dateExpiration : DateTime [0..1]
+    - dateRevocation : DateTime [0..1]
+    - derniereUtilisation : DateTime [0..1]
+    + {static} creer(application : ApplicationMarchande, environnement : Environnement, nom : String [0..1], dureeJours : Integer [0..1]) : CleApi
+    + {static} verifier(clePublique : String, secret : String) : String
+    + revoquer() : void
+    + supprimer() : void
+  }
+  class IdentiteExterne {
+    - fournisseur : String
+    - idFournisseur : String
+    - email : String
+    - dateCreation : DateTime
+  }
+  class CodeRecuperation {
+    - codeHash : String {unique}
+    - dateUtilisation : DateTime [0..1]
+    - dateCreation : DateTime
+  }
+  class Session {
+    - jetonRafraichissement : String {unique}
+    - adresseIp : String [0..1]
+    - userAgent : String [0..1]
+    - dateExpiration : DateTime
+    - dateRevocation : DateTime [0..1]
+    - dateCreation : DateTime
+    + renouveler() : Session
+    + revoquer() : void
+  }
+  class JetonReinitialisation {
+    - jetonHash : String {unique}
+    - dateExpiration : DateTime
+    - dateUtilisation : DateTime [0..1]
+    - dateCreation : DateTime
+  }
+
+  Compte <|-- CompteAdministrateur
+  Compte <|-- CompteClient
+  Compte "1" *-- "0..*" CodeRecuperation
+  Compte "1" -- "0..*" Session
+  Compte "1" -- "0..*" JetonReinitialisation
+  CompteClient "1" -- "0..*" IdentiteExterne
+  CompteAdministrateur "0..*" -- "0..*" RoleAdmin
+  RoleAdmin "0..*" -- "0..*" PermissionAdmin
+  CompteClient "0..*" -- "0..*" RoleClient : rôle global >
+  CompteClient "0..*" --> "0..1" EspaceDeTravail : espace courant >
+  note top of Compte
+    {complete, disjoint}\n{email unique dans chaque sous-classe}
+  end note
+  RoleClient "0..*" -- "0..*" PermissionClient
+  CompteClient "1 proprietaire" -- "0..*" EspaceDeTravail : possède >
+  CompteClient "0..*" -- "0..*" EspaceDeTravail : membre de >
+  (CompteClient, EspaceDeTravail) .. MembreEspace
+  MembreEspace "0..*" --> "0..1" RoleClient : rôle dans l'espace >
+  EspaceDeTravail "1" *-- "0..*" InvitationEspace
+  CompteClient "1" -- "0..*" InvitationEspace : émet >
+  InvitationEspace "0..*" --> "1" RoleClient
+  note bottom of CleApi
+    {une seule clé de production active par application}
+  end note
+}
+
+class ApplicationMarchande <<externe>>
+class DemandeMarchande <<externe>>
+class DemandeMiseEnProduction <<externe>>
+class DestinataireNotification <<externe>>
+class HistoriqueDemande <<externe>>
+class JournalActiviteClient <<externe>>
+class JournalSecurite <<externe>>
+class NotificationEspace <<externe>>
+class Paiement <<externe>>
+class ProfilMarchand <<externe>>
+class ReglageNotification <<externe>>
+class SoumissionExigence <<externe>>
+enum Environnement {
+  SANDBOX
+  PRODUCTION
+}
+enum StatutCompte {
+  ACTIVE
+  SUSPENDED
+  INACTIVE
+}
+enum StatutEspace {
+  ACTIVE
+  SUSPENDED
+  DISABLED
+}
+enum StatutInvitation {
+  PENDING
+  ACCEPTED
+  DECLINED
+  EXPIRED
+  CANCELLED
+}
+
+CompteClient "1" <-- "0..*" ProfilMarchand : <<id>>
+EspaceDeTravail "0..1" <-- "0..1" ProfilMarchand : <<id>>
+EspaceDeTravail "1" <-- "0..*" ApplicationMarchande : <<id>>
+ApplicationMarchande "1" <-- "0..*" CleApi : <<id>>
+CleApi "0..1" <-- "0..*" Paiement : <<id>>
+EspaceDeTravail "1" <-- "0..*" NotificationEspace : <<id>>
+CompteClient "1" <-- "0..*" DestinataireNotification : <<id>>
+EspaceDeTravail "1" <-- "0..*" ReglageNotification : <<id>>
+CompteAdministrateur "1" <-- "0..*" HistoriqueDemande : <<id>>
+CompteAdministrateur "0..1" <-- "0..*" DemandeMarchande : assignée à <<id>> <
+CompteAdministrateur "0..1" <-- "0..*" SoumissionExigence : examinée par <<id>> <
+CompteClient "0..1" <-- "0..*" DemandeMiseEnProduction : décidée par <<id>> <
+CompteClient "1" <-- "0..*" DemandeMiseEnProduction : demandée par <<id>> <
+CompteClient "1" <-- "0..*" ApplicationMarchande : créée par <<id>> <
+EspaceDeTravail "1" <-- "0..*" Paiement : /rattaché à <<id>> <
+CompteClient "0..1" <-- "0..*" JournalActiviteClient : <<id>>
+EspaceDeTravail "0..1" <-- "0..*" JournalActiviteClient : <<id>>
+Compte "0..1" <-- "0..*" JournalSecurite : <<id>>
+@enduml

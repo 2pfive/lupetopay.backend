@@ -1,0 +1,84 @@
+@startuml operateurs
+title Opérateurs (operator-service)
+' Vue générée depuis ../diagramme-classe-v2.puml (le modèle de référence)
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+left to right direction
+hide empty members
+
+package "Opérateurs (operator-service)" {
+  class Operateur {
+    - code : String {unique}
+    - nom : String
+    - codePays : String
+    - indicatif : String
+    - devise : String
+    - prefixes : String [0..*]
+    - actif : Boolean = false
+    - dateCreation : DateTime
+    - dateMiseAJour : DateTime
+    + {static} resoudre(msisdn : String, codeOperateur : String [0..1], environnement : Environnement) : Operateur
+    + modifier(nom : String [0..1], prefixes : String [0..*], actif : Boolean [0..1]) : void
+  }
+  class Collecte {
+    - montant : String
+    - devise : String
+    - deviseOperateur : String
+    - environnement : Environnement
+    - msisdnPayeur : String
+    - statut : StatutCollecte = PENDING
+    - statutFournisseur : String [0..1]
+    - idTransactionFournisseur : String [0..1]
+    - motifEchec : String [0..1]
+    - executeur : String = "DIRECT"
+    - referenceExecuteur : String [0..1]
+    - dateDerniereVerification : DateTime [0..1]
+    - dateFin : DateTime [0..1]
+    - dateCreation : DateTime
+    - dateMiseAJour : DateTime
+    + {static} initier(donnees : Json) : Collecte
+    + rafraichirStatut() : Collecte
+    + {static} traiterCallback(codeOperateur : String, corps : Json) : void
+    + {static} reconcilier(tailleLot : Integer = 50) : void
+  }
+  class EvenementCollecte {
+    - type : String
+    - statutHttp : Integer [0..1]
+    - chargeUtile : Json [0..1]
+    - date : DateTime
+  }
+  interface ConnecteurOperateur <<interface>> {
+    + forcedCurrency(environment : Environnement) : String [0..1]
+    + requestCollection(environment : Environnement, request : CollectionRequest) : CollectionRequestResult
+    + getCollectionStatus(environment : Environnement, reference : String, execution : CollectionExecution [0..1]) : CollectionStatusResult
+    + isAccountHolderActive(environment : Environnement, msisdn : String) : Boolean
+    + getBalance(environment : Environnement) : BalanceResult
+  }
+  class ConnecteurMtnMomo {
+    + forcedCurrency(environment : Environnement) : String [0..1]
+    + requestCollection(environment : Environnement, request : CollectionRequest) : CollectionRequestResult
+    + getCollectionStatus(environment : Environnement, reference : String, execution : CollectionExecution [0..1]) : CollectionStatusResult
+    + isAccountHolderActive(environment : Environnement, msisdn : String) : Boolean
+    + getBalance(environment : Environnement) : BalanceResult
+  }
+
+  Operateur "1" -- "0..*" Collecte
+  Collecte "1" *-- "0..*" EvenementCollecte
+  ConnecteurOperateur <|.. ConnecteurMtnMomo
+  Collecte ..> ConnecteurOperateur : <<use>>
+}
+
+class Paiement <<externe>>
+enum Environnement {
+  SANDBOX
+  PRODUCTION
+}
+enum StatutCollecte {
+  PENDING
+  SUCCESSFUL
+  FAILED
+  EXPIRED
+}
+
+Paiement "1" -- "0..1" Collecte : <<id>>
+@enduml

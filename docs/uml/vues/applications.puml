@@ -1,0 +1,112 @@
+@startuml applications
+title Applications marchandes (app-merchant-service)
+' Vue générée depuis ../diagramme-classe-v2.puml (le modèle de référence)
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+left to right direction
+hide empty members
+
+package "Applications marchandes (app-merchant-service)" {
+  class ApplicationMarchande {
+    - nom : String
+    - code : String {unique}
+    - description : String [0..1]
+    - environnement : Environnement = SANDBOX
+    - statut : StatutApplication = VALIDE
+    - callbackUrl : String [0..1]
+    - webhookUrl : String [0..1]
+    - delaiExpirationSecondes : Integer = 30
+    - codePays : String = "CG"
+    - devise : String = "XAF"
+    - logoUrl : String [0..1]
+    - dateCreation : DateTime
+    - dateMiseAJour : DateTime
+    + {static} creer(donnees : Json) : ApplicationMarchande
+    + mettreAJour(donnees : Json) : void
+    + activer() : void
+    + suspendre() : void
+    + desactiver() : void
+    + purger() : void
+    + passerEnProduction() : void
+    + passerEnSandbox() : void
+    + verifierConfiguration() : Json
+    + configurerCallback(url : String) : void
+    + configurerWebhook(url : String [0..1]) : void
+    + definirUrlsRedirection(urls : String [0..*]) : void
+    + ajouterIp(adresseIp : String, libelle : String [0..1]) : AdresseIpAutorisee
+    + retirerIp(ip : AdresseIpAutorisee) : void
+  }
+  class UrlRedirection {
+    - url : String
+    - type : String [0..1]
+  }
+  class AdresseIpAutorisee {
+    - adresseIp : String
+    - libelle : String [0..1]
+    - dateCreation : DateTime
+    - dateMiseAJour : DateTime
+    + modifier(adresseIp : String [0..1], libelle : String [0..1]) : void
+  }
+  class SecretWebhook {
+    - secret : String
+    - dateRotation : DateTime [0..1]
+    - dateCreation : DateTime
+    + regenerer() : String
+  }
+  class DemandeMiseEnProduction {
+    - statut : String = "PENDING"
+    - commentaire : String [0..1]
+    - dateDecision : DateTime [0..1]
+    - dateCreation : DateTime
+    + approuver(commentaire : String [0..1]) : void
+    + rejeter(motif : String) : void
+  }
+  class JournalAudit {
+    - action : String
+    - auteur : String
+    - auteurType : TypeAuteur = CLIENT
+    - anciennesValeurs : Json [0..1]
+    - nouvellesValeurs : Json [0..1]
+    - adresseIp : String [0..1]
+    - userAgent : String [0..1]
+    - date : DateTime
+  }
+
+  ApplicationMarchande "1" *-- "0..*" UrlRedirection
+  ApplicationMarchande "1" *-- "0..*" AdresseIpAutorisee
+  ApplicationMarchande "1" *-- "0..1" SecretWebhook
+  ApplicationMarchande "1" *-- "0..*" DemandeMiseEnProduction
+  ApplicationMarchande "0..1" -- "0..*" JournalAudit
+  note top of ApplicationMarchande
+    {PRODUCTION : statut VALIDE, au moins une IP autorisée,\nespace éligible (KYC et demande validés)}
+  end note
+}
+
+class CleApi <<externe>>
+class CompteClient <<externe>>
+class EspaceDeTravail <<externe>>
+class LivraisonWebhook <<externe>>
+class Paiement <<externe>>
+enum Environnement {
+  SANDBOX
+  PRODUCTION
+}
+enum StatutApplication {
+  VALIDE
+  SUSPENDED
+  DISABLED
+}
+enum TypeAuteur {
+  ADMIN
+  CLIENT
+  SYSTEM
+}
+
+EspaceDeTravail "1" <-- "0..*" ApplicationMarchande : <<id>>
+ApplicationMarchande "1" <-- "0..*" CleApi : <<id>>
+ApplicationMarchande "1" <-- "0..*" Paiement : <<id>>
+CompteClient "0..1" <-- "0..*" DemandeMiseEnProduction : décidée par <<id>> <
+CompteClient "1" <-- "0..*" DemandeMiseEnProduction : demandée par <<id>> <
+CompteClient "1" <-- "0..*" ApplicationMarchande : créée par <<id>> <
+ApplicationMarchande "1" <-- "0..*" LivraisonWebhook : /concerne <<id>> <
+@enduml

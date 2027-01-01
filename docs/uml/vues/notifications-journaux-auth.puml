@@ -1,0 +1,69 @@
+@startuml notifications-journaux-auth
+title Notifications et journaux (auth-service)
+' Vue générée depuis ../diagramme-classe-v2.puml (le modèle de référence)
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+left to right direction
+hide empty members
+
+package "Notifications et journaux (auth-service)" {
+  class NotificationEspace {
+    - categorie : String
+    - titre : String
+    - message : String
+    - lien : String [0..1]
+    - dateCreation : DateTime
+    + {static} publier(espace : EspaceDeTravail, categorie : String, titre : String, message : String) : void
+  }
+  class DestinataireNotification {
+    - dateLecture : DateTime [0..1]
+    + marquerCommeLue() : void
+    + supprimer() : void
+  }
+  class ReglageNotification {
+    - categorie : String
+    - partagee : Boolean
+    + modifier(partagee : Boolean) : void
+  }
+  class JournalSecurite {
+    - action : String
+    - adresseIp : String [0..1]
+    - userAgent : String [0..1]
+    - details : Json [0..1]
+    - date : DateTime
+  }
+  class JournalActiviteClient {
+    - action : String
+    - adresseIp : String [0..1]
+    - userAgent : String [0..1]
+    - details : Json [0..1]
+    - date : DateTime
+  }
+  class JournalEvenement {
+    - type : String
+    - source : String
+    - idCorrelation : String
+    - idTrace : String [0..1]
+    - cleRoutage : String
+    - statut : String
+    - nombreReprises : Integer = 0
+    - nombreLivraisons : Integer = 1
+    - chargeUtile : Json [0..1]
+    - dateSurvenue : DateTime
+    - dateDerniereVue : DateTime
+  }
+
+  NotificationEspace "1" *-- "0..*" DestinataireNotification
+}
+
+class Compte <<externe>>
+class CompteClient <<externe>>
+class EspaceDeTravail <<externe>>
+
+EspaceDeTravail "1" <-- "0..*" NotificationEspace : <<id>>
+CompteClient "1" <-- "0..*" DestinataireNotification : <<id>>
+EspaceDeTravail "1" <-- "0..*" ReglageNotification : <<id>>
+CompteClient "0..1" <-- "0..*" JournalActiviteClient : <<id>>
+EspaceDeTravail "0..1" <-- "0..*" JournalActiviteClient : <<id>>
+Compte "0..1" <-- "0..*" JournalSecurite : <<id>>
+@enduml

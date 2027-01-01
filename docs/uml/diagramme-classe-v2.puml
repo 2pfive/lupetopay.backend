@@ -1,0 +1,698 @@
+@startuml lupetopay-classes-v2
+title LupétoPay - Diagramme de classes V2 (aligné sur le code)
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+left to right direction
+hide empty members
+
+' Opération {static} (soulignée) : opération de classe (création ou recherche, sans instance préalable)
+' Identifiants techniques (UUID) omis ; les clés étrangères sont portées par les associations
+' Trait plein  : association à l'intérieur d'un service (clé étrangère)
+' <<id>>      : association entre deux paquetages, par identifiant (sans clé étrangère)
+
+package "Identité et accès (auth-service)" {
+  abstract class Compte {
+    - email : String
+    - prenom : String
+    - nom : String
+    - telephone : String
+    - motDePasseHash : String [0..1]
+    - motDePasseTemporaire : Boolean = false
+    - deuxFacteursActif : Boolean = false
+    - secret2FA : String [0..1]
+    - dateActivation2FA : DateTime [0..1]
+    - dateCreation : DateTime
+    - dateMiseAJour : DateTime
+    + {static} seConnecter(email : String, motDePasse : String, otp : String [0..1]) : Session
+    + changerMotDePasse(ancien : String, nouveau : String, code : String [0..1]) : void
+    + reinitialiserMotDePasse(jeton : String, nouveau : String) : void
+    + demarrer2FA() : String
+    + activer2FA(code : String) : String [1..*]
+    + desactiver2FA(motDePasse : String, code : String) : void
+    + regenererCodesRecuperation(motDePasse : String, code : String) : String [1..*]
+    + revoquerSession(session : Session) : void
+    + revoquerAutresSessions() : void
+  }
+  class CompteAdministrateur {
+    - statut : String
+    + creerAdministrateur(donnees : Json, role : String) : CompteAdministrateur
+    + changerStatutAdministrateur(admin : CompteAdministrateur, statut : String) : void
+    + attribuerRole(admin : CompteAdministrateur, role : RoleAdmin) : void
+    + changerStatutClient(client : CompteClient, statut : StatutCompte, motif : String) : void
+    + changerStatutEspace(espace : EspaceDeTravail, statut : StatutEspace, motif : String) : void
+  }
+  class CompteClient {
+    - statut : StatutCompte = ACTIVE
+    - avatar : String [0..1]
+    + {static} inscrire(donnees : Json) : CompteClient
+    + {static} connecterAvecGoogle(idToken : String) : Session
+    + modifierProfil(prenom : String [0..1], nom : String [0..1], telephone : String [0..1]) : void
+    + modifierAvatar(avatar : String) : void
+    + changerEspaceCourant(espace : EspaceDeTravail) : void
+  }
+  class RoleAdmin {
+    - nom : String {unique}
+    - description : String [0..1]
+    - dateCreation : DateTime
+    + {static} creer(nom : String, description : String, permissions : String [0..*]) : RoleAdmin
+    + modifier(description : String, permissions : String [0..*]) : void
+    + supprimer() : void
+  }
+  class PermissionAdmin {
+    - code : String {unique}
+    - description : String [0..1]
+    - dateCreation : DateTime
+  }
+  class RoleClient {
+    - nom : String {unique}
+    - description : String [0..1]
+    - dateCreation : DateTime
+  }
+  class PermissionClient {
+    - code : String {unique}
+    - description : String [0..1]
+    - dateCreation : DateTime
+  }
+  class EspaceDeTravail {
+    - nom : String
+    - code : String
+    - statut : StatutEspace = ACTIVE
+    - motifStatut : String [0..1]
+    - dateChangementStatut : DateTime [0..1]
+    + {static} creer(nom : String, proprietaire : CompteClient) : EspaceDeTravail
+    + inviterMembre(email : String, role : RoleClient) : InvitationEspace
+    + retirerMembre(compte : CompteClient) : void
+    + changerRole(compte : CompteClient, role : RoleClient) : void
+    + supprimer() : void
+  }
+  class MembreEspace {
+    - dateAdhesion : DateTime
+  }
+  class InvitationEspace {
+    - email : String
+    - jetonHash : String {unique}
+    - statut : StatutInvitation = PENDING
+    - dateExpiration : DateTime
+    - dateAcceptation : DateTime [0..1]
+    - dateRefus : DateTime [0..1]
+    - dateAnnulation : DateTime [0..1]
+    - dateCreation : DateTime
+    - dateMiseAJour : DateTime
+    + accepter(donnees : Json) : void
+    + decliner() : void
+    + annuler() : void
+  }
+  class CleApi {
+    - clePublique : String {unique}
+    - secretHash : String
+    - prefixe : String
+    - nom : String [0..1]
+    - environnement : Environnement
+    - statut : String
+    - dateCreation : DateTime
+    - dateExpiration : DateTime [0..1]
+    - dateRevocation : DateTime [0..1]
+    - derniereUtilisation : DateTime [0..1]
+    + {static} creer(application : ApplicationMarchande, environnement : Environnement, nom : String [0..1], dureeJours : Integer [0..1]) : CleApi
+    + {static} verifier(clePublique : String, secret : String) : String
+    + revoquer() : void
+    + supprimer() : void
+  }
+  class IdentiteExterne {
+    - fournisseur : String
+    - idFournisseur : String
+    - email : String
+    - dateCreation : DateTime
+  }
+  class CodeRecuperation {
+    - codeHash : String {unique}
+    - dateUtilisation : DateTime [0..1]
+    - dateCreation : DateTime
+  }
+  class Session {
+    - jetonRafraichissement : String {unique}
+    - adresseIp : String [0..1]
+    - userAgent : String [0..1]
+    - dateExpiration : DateTime
+    - dateRevocation : DateTime [0..1]
+    - dateCreation : DateTime
+    + renouveler() : Session
+    + revoquer() : void
+  }
+  class JetonReinitialisation {
+    - jetonHash : String {unique}
+    - dateExpiration : DateTime
+    - dateUtilisation : DateTime [0..1]
+    - dateCreation : DateTime
+  }
+
+  Compte <|-- CompteAdministrateur
+  Compte <|-- CompteClient
+  Compte "1" *-- "0..*" CodeRecuperation
+  Compte "1" -- "0..*" Session
+  Compte "1" -- "0..*" JetonReinitialisation
+  CompteClient "1" -- "0..*" IdentiteExterne
+  CompteAdministrateur "0..*" -- "0..*" RoleAdmin
+  RoleAdmin "0..*" -- "0..*" PermissionAdmin
+  CompteClient "0..*" -- "0..*" RoleClient : rôle global >
+  CompteClient "0..*" --> "0..1" EspaceDeTravail : espace courant >
+  note top of Compte
+    {complete, disjoint}\n{email unique dans chaque sous-classe}
+  end note
+  RoleClient "0..*" -- "0..*" PermissionClient
+  CompteClient "1 proprietaire" -- "0..*" EspaceDeTravail : possède >
+  CompteClient "0..*" -- "0..*" EspaceDeTravail : membre de >
+  (CompteClient, EspaceDeTravail) .. MembreEspace
+  MembreEspace "0..*" --> "0..1" RoleClient : rôle dans l'espace >
+  EspaceDeTravail "1" *-- "0..*" InvitationEspace
+  CompteClient "1" -- "0..*" InvitationEspace : émet >
+  InvitationEspace "0..*" --> "1" RoleClient
+  note bottom of CleApi
+    {une seule clé de production active par application}
+  end note
+}
+
+package "Onboarding et conformité (partner-service)" {
+  class ProfilMarchand {
+    - raisonSociale : String
+    - secteurActivite : String
+    - adresse : String
+    - pays : String
+    - dateCreation : DateTime
+    - dateMiseAJour : DateTime
+    + {static} creer(donnees : Json, type : TypeProfil) : ProfilMarchand
+    + verifierEligibilite() : Boolean
+  }
+  class DossierKYC {
+    - type : TypeProfil
+    - statut : StatutKYC = PENDING
+    - etape : EtapeKYC = DOCUMENT_COLLECTION
+    - dateCreation : DateTime
+    - dateMiseAJour : DateTime
+    + soumettre(reponses : Json [1..*]) : void
+    + cloturer(motif : String) : void
+  }
+  class PolitiqueKYC {
+    - nom : String
+    - description : String [0..1]
+    - type : TypeProfil
+    - active : Boolean = true
+    - systeme : Boolean = false
+    - dateCreation : DateTime
+    + {static} creer(donnees : Json) : PolitiqueKYC
+    + modifier(donnees : Json) : void
+    + supprimer() : void
+    + ajouterExigence(donnees : Json) : ExigenceKYC
+  }
+  class ExigenceKYC {
+    - libelle : String
+    - code : String [0..1] {unique}
+    - type : TypeExigence
+    - obligatoire : Boolean = true
+    - autoriseDocuments : Boolean = false
+    - autoriseTexte : Boolean = false
+    - autoriseJson : Boolean = false
+    - typesDocumentAcceptes : TypeDocument [0..*]
+    - configValidation : Json [0..1]
+    - systeme : Boolean = false
+    - dateCreation : DateTime
+    + modifier(donnees : Json) : void
+    + supprimer() : void
+  }
+  class SoumissionExigence {
+    - valeurTexte : String [0..1]
+    - valeurJson : Json [0..1]
+    - statut : StatutSoumission = PENDING
+    - commentaireRevue : String [0..1]
+    - dateRevue : DateTime [0..1]
+    - dateCreation : DateTime
+    - dateMiseAJour : DateTime
+    + examiner(decision : StatutSoumission, commentaire : String [0..1]) : void
+  }
+  class DocumentKYC {
+    - donnees : Json
+    - dateCreation : DateTime
+  }
+  class TentativeKYC {
+    - statut : StatutTentative
+    - motifErreur : String [0..1]
+    - instantane : Json
+    - dateCreation : DateTime
+  }
+  class DemandeMarchande {
+    - statut : StatutDemande = INITIEE
+    - dateCreation : DateTime
+    - dateMiseAJour : DateTime
+    + examiner(statut : StatutDemande, commentaire : String [0..1]) : void
+    + finaliser(statut : StatutDemande, commentaire : String [0..1]) : void
+  }
+  class HistoriqueDemande {
+    - action : ActionDemande
+    - ancienStatut : StatutDemande [0..1]
+    - nouveauStatut : StatutDemande
+    - commentaire : String [0..1]
+    - date : DateTime
+  }
+
+  ProfilMarchand "1" *-- "1" DossierKYC
+  DossierKYC "0..*" --> "0..1" PolitiqueKYC : régi par >
+  PolitiqueKYC "1" *-- "0..*" ExigenceKYC
+  DossierKYC "1" *-- "0..*" SoumissionExigence
+  SoumissionExigence "0..*" --> "1" ExigenceKYC : répond à >
+  SoumissionExigence "1" *-- "0..*" DocumentKYC
+  DossierKYC "1" *-- "0..*" TentativeKYC
+  DossierKYC "1" -- "1..*" DemandeMarchande
+  DemandeMarchande "1" *-- "0..*" HistoriqueDemande
+  note bottom of SoumissionExigence
+    {une soumission par couple (dossier, exigence)}
+  end note
+  note bottom of DemandeMarchande
+    {VALIDEE seulement si le dossier KYC est VALIDATED}
+  end note
+}
+
+package "Applications marchandes (app-merchant-service)" {
+  class ApplicationMarchande {
+    - nom : String
+    - code : String {unique}
+    - description : String [0..1]
+    - environnement : Environnement = SANDBOX
+    - statut : StatutApplication = VALIDE
+    - callbackUrl : String [0..1]
+    - webhookUrl : String [0..1]
+    - delaiExpirationSecondes : Integer = 30
+    - codePays : String = "CG"
+    - devise : String = "XAF"
+    - logoUrl : String [0..1]
+    - dateCreation : DateTime
+    - dateMiseAJour : DateTime
+    + {static} creer(donnees : Json) : ApplicationMarchande
+    + mettreAJour(donnees : Json) : void
+    + activer() : void
+    + suspendre() : void
+    + desactiver() : void
+    + purger() : void
+    + passerEnProduction() : void
+    + passerEnSandbox() : void
+    + verifierConfiguration() : Json
+    + configurerCallback(url : String) : void
+    + configurerWebhook(url : String [0..1]) : void
+    + definirUrlsRedirection(urls : String [0..*]) : void
+    + ajouterIp(adresseIp : String, libelle : String [0..1]) : AdresseIpAutorisee
+    + retirerIp(ip : AdresseIpAutorisee) : void
+  }
+  class UrlRedirection {
+    - url : String
+    - type : String [0..1]
+  }
+  class AdresseIpAutorisee {
+    - adresseIp : String
+    - libelle : String [0..1]
+    - dateCreation : DateTime
+    - dateMiseAJour : DateTime
+    + modifier(adresseIp : String [0..1], libelle : String [0..1]) : void
+  }
+  class SecretWebhook {
+    - secret : String
+    - dateRotation : DateTime [0..1]
+    - dateCreation : DateTime
+    + regenerer() : String
+  }
+  class DemandeMiseEnProduction {
+    - statut : String = "PENDING"
+    - commentaire : String [0..1]
+    - dateDecision : DateTime [0..1]
+    - dateCreation : DateTime
+    + approuver(commentaire : String [0..1]) : void
+    + rejeter(motif : String) : void
+  }
+  class JournalAudit {
+    - action : String
+    - auteur : String
+    - auteurType : TypeAuteur = CLIENT
+    - anciennesValeurs : Json [0..1]
+    - nouvellesValeurs : Json [0..1]
+    - adresseIp : String [0..1]
+    - userAgent : String [0..1]
+    - date : DateTime
+  }
+
+  ApplicationMarchande "1" *-- "0..*" UrlRedirection
+  ApplicationMarchande "1" *-- "0..*" AdresseIpAutorisee
+  ApplicationMarchande "1" *-- "0..1" SecretWebhook
+  ApplicationMarchande "1" *-- "0..*" DemandeMiseEnProduction
+  ApplicationMarchande "0..1" -- "0..*" JournalAudit
+  note top of ApplicationMarchande
+    {PRODUCTION : statut VALIDE, au moins une IP autorisée,\nespace éligible (KYC et demande validés)}
+  end note
+}
+
+package "Paiements (payment-service)" {
+  class Paiement {
+    - referenceMarchand : String
+    - montant : Decimal
+    - devise : String
+    - environnement : Environnement
+    - msisdnPayeur : String
+    - prenomPayeur : String [0..1]
+    - nomPayeur : String [0..1]
+    - emailPayeur : String [0..1]
+    - codeOperateur : String [0..1]
+    - description : String [0..1]
+    - metadonnees : Json [0..1]
+    - statut : StatutPaiement = PENDING
+    - codeEchec : String [0..1]
+    - motifEchec : String [0..1]
+    - idTransactionOperateur : String [0..1]
+    - tentativesEnvoi : Integer = 0
+    - dateFin : DateTime [0..1]
+    - dateCreation : DateTime
+    - dateMiseAJour : DateTime
+    + {static} creer(cle : CleApi, donnees : Json) : Paiement
+    + transmettre(source : String) : Paiement
+    + appliquerResultatCollecte(collecte : Collecte, source : String) : Paiement
+    + synchroniser() : Paiement
+  }
+  class HistoriqueStatutPaiement {
+    - ancienStatut : StatutPaiement [0..1]
+    - nouveauStatut : StatutPaiement
+    - source : String
+    - motif : String [0..1]
+    - date : DateTime
+  }
+  Paiement "1" *-- "0..*" HistoriqueStatutPaiement
+  note bottom of Paiement
+    {referenceMarchand unique par application}
+  end note
+}
+
+package "Opérateurs (operator-service)" {
+  class Operateur {
+    - code : String {unique}
+    - nom : String
+    - codePays : String
+    - indicatif : String
+    - devise : String
+    - prefixes : String [0..*]
+    - actif : Boolean = false
+    - dateCreation : DateTime
+    - dateMiseAJour : DateTime
+    + {static} resoudre(msisdn : String, codeOperateur : String [0..1], environnement : Environnement) : Operateur
+    + modifier(nom : String [0..1], prefixes : String [0..*], actif : Boolean [0..1]) : void
+  }
+  class Collecte {
+    - montant : String
+    - devise : String
+    - deviseOperateur : String
+    - environnement : Environnement
+    - msisdnPayeur : String
+    - statut : StatutCollecte = PENDING
+    - statutFournisseur : String [0..1]
+    - idTransactionFournisseur : String [0..1]
+    - motifEchec : String [0..1]
+    - executeur : String = "DIRECT"
+    - referenceExecuteur : String [0..1]
+    - dateDerniereVerification : DateTime [0..1]
+    - dateFin : DateTime [0..1]
+    - dateCreation : DateTime
+    - dateMiseAJour : DateTime
+    + {static} initier(donnees : Json) : Collecte
+    + rafraichirStatut() : Collecte
+    + {static} traiterCallback(codeOperateur : String, corps : Json) : void
+    + {static} reconcilier(tailleLot : Integer = 50) : void
+  }
+  class EvenementCollecte {
+    - type : String
+    - statutHttp : Integer [0..1]
+    - chargeUtile : Json [0..1]
+    - date : DateTime
+  }
+  interface ConnecteurOperateur <<interface>> {
+    + forcedCurrency(environment : Environnement) : String [0..1]
+    + requestCollection(environment : Environnement, request : CollectionRequest) : CollectionRequestResult
+    + getCollectionStatus(environment : Environnement, reference : String, execution : CollectionExecution [0..1]) : CollectionStatusResult
+    + isAccountHolderActive(environment : Environnement, msisdn : String) : Boolean
+    + getBalance(environment : Environnement) : BalanceResult
+  }
+  class ConnecteurMtnMomo {
+    + forcedCurrency(environment : Environnement) : String [0..1]
+    + requestCollection(environment : Environnement, request : CollectionRequest) : CollectionRequestResult
+    + getCollectionStatus(environment : Environnement, reference : String, execution : CollectionExecution [0..1]) : CollectionStatusResult
+    + isAccountHolderActive(environment : Environnement, msisdn : String) : Boolean
+    + getBalance(environment : Environnement) : BalanceResult
+  }
+
+  Operateur "1" -- "0..*" Collecte
+  Collecte "1" *-- "0..*" EvenementCollecte
+  ConnecteurOperateur <|.. ConnecteurMtnMomo
+  Collecte ..> ConnecteurOperateur : <<use>>
+}
+
+package "Notifications (notification-service)" {
+  class NotificationSortante {
+    - destinataire : String
+    - nomDestinataire : String [0..1]
+    - canal : CanalNotification
+    - objet : String [0..1]
+    - contenu : String
+    - statut : StatutNotification = PENDING
+    - metadonnees : Json [0..1]
+    - dateProgrammee : DateTime [0..1]
+    - dateEnvoi : DateTime [0..1]
+    - dateCreation : DateTime
+    - dateMiseAJour : DateTime
+    + {static} creer(donnees : Json) : NotificationSortante
+    + envoyer() : void
+    + supprimer() : void
+  }
+  class ModeleNotification {
+    - code : String {unique}
+    - nom : String {unique}
+    - objet : String [0..1]
+    - contenu : String
+    - dateCreation : DateTime
+    - dateMiseAJour : DateTime
+  }
+  class JournalNotification {
+    - statut : StatutNotification
+    - message : String [0..1]
+    - fournisseur : String [0..1]
+    - reponse : Json [0..1]
+    - date : DateTime
+  }
+  class LivraisonWebhook {
+    - typeEvenement : String
+    - url : String
+    - chargeUtile : Json
+    - environnement : String
+    - statut : StatutWebhook = PENDING
+    - tentatives : Integer = 0
+    - prochaineTentative : DateTime
+    - dernierStatutHttp : Integer [0..1]
+    - derniereErreur : String [0..1]
+    - dateLivraison : DateTime [0..1]
+    - dateCreation : DateTime
+    + {static} planifier(paiement : Paiement) : void
+    + signer(secret : String, horodatage : Integer) : String
+    + tenterEnvoi() : void
+  }
+
+  ModeleNotification "0..1" -- "0..*" NotificationSortante
+  NotificationSortante "1" *-- "0..*" JournalNotification
+  note bottom of LivraisonWebhook
+    {une seule livraison par couple (paiement, typeEvenement)}
+  end note
+}
+
+package "Notifications et journaux (auth-service)" {
+  class NotificationEspace {
+    - categorie : String
+    - titre : String
+    - message : String
+    - lien : String [0..1]
+    - dateCreation : DateTime
+    + {static} publier(espace : EspaceDeTravail, categorie : String, titre : String, message : String) : void
+  }
+  class DestinataireNotification {
+    - dateLecture : DateTime [0..1]
+    + marquerCommeLue() : void
+    + supprimer() : void
+  }
+  class ReglageNotification {
+    - categorie : String
+    - partagee : Boolean
+    + modifier(partagee : Boolean) : void
+  }
+  class JournalSecurite {
+    - action : String
+    - adresseIp : String [0..1]
+    - userAgent : String [0..1]
+    - details : Json [0..1]
+    - date : DateTime
+  }
+  class JournalActiviteClient {
+    - action : String
+    - adresseIp : String [0..1]
+    - userAgent : String [0..1]
+    - details : Json [0..1]
+    - date : DateTime
+  }
+  class JournalEvenement {
+    - type : String
+    - source : String
+    - idCorrelation : String
+    - idTrace : String [0..1]
+    - cleRoutage : String
+    - statut : String
+    - nombreReprises : Integer = 0
+    - nombreLivraisons : Integer = 1
+    - chargeUtile : Json [0..1]
+    - dateSurvenue : DateTime
+    - dateDerniereVue : DateTime
+  }
+
+  NotificationEspace "1" *-- "0..*" DestinataireNotification
+}
+
+enum Environnement {
+  SANDBOX
+  PRODUCTION
+}
+enum StatutCompte {
+  ACTIVE
+  SUSPENDED
+  INACTIVE
+}
+enum StatutEspace {
+  ACTIVE
+  SUSPENDED
+  DISABLED
+}
+enum StatutInvitation {
+  PENDING
+  ACCEPTED
+  DECLINED
+  EXPIRED
+  CANCELLED
+}
+enum StatutApplication {
+  VALIDE
+  SUSPENDED
+  DISABLED
+}
+enum TypeAuteur {
+  ADMIN
+  CLIENT
+  SYSTEM
+}
+enum StatutDemande {
+  INITIEE
+  EN_ATTENTE
+  VALIDEE
+  REJETEE
+}
+enum ActionDemande {
+  CREATED
+  REVIEW_STARTED
+  REQUEST_APPROVED
+  REQUEST_REJECTED
+  COMMENT_ADDED
+  KYC_REQUESTED
+  KYC_COMPLETED
+}
+enum StatutKYC {
+  PENDING
+  IN_REVIEW
+  ACTION_REQUIRED
+  VALIDATED
+  REJECTED
+}
+enum EtapeKYC {
+  DOCUMENT_COLLECTION
+  DOCUMENT_VERIFICATION
+  COMPLIANCE_REVIEW
+  FINAL_DECISION
+}
+enum TypeProfil {
+  INDIVIDUAL
+  COMPANY
+}
+enum TypeExigence {
+  DOCUMENT_ONLY
+  TEXT_ONLY
+  HYBRID
+}
+enum StatutSoumission {
+  PENDING
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+enum StatutTentative {
+  SUCCESS
+  FAILED
+}
+enum TypeDocument {
+  ID_CARD
+  SELFIE
+  PROOF_OF_ADDRESS
+  RCCM
+  TAX_ID
+  ARTICLES_OF_ASSOCIATION
+  UBO_DECLARATION
+}
+enum StatutPaiement {
+  PENDING
+  PROCESSING
+  SUCCESSFUL
+  FAILED
+  EXPIRED
+}
+enum StatutCollecte {
+  PENDING
+  SUCCESSFUL
+  FAILED
+  EXPIRED
+}
+enum CanalNotification {
+  EMAIL
+  SMS
+  PUSH
+}
+enum StatutNotification {
+  PENDING
+  PROCESSING
+  SENT
+  FAILED
+  CANCELLED
+}
+enum StatutWebhook {
+  PENDING
+  DELIVERED
+  FAILED
+}
+
+' ---- Références entre services (par identifiant, sans clé étrangère) ----
+CompteClient "1" <-- "0..*" ProfilMarchand : <<id>>
+EspaceDeTravail "0..1" <-- "0..1" ProfilMarchand : <<id>>
+EspaceDeTravail "1" <-- "0..*" ApplicationMarchande : <<id>>
+ApplicationMarchande "1" <-- "0..*" CleApi : <<id>>
+ApplicationMarchande "1" <-- "0..*" Paiement : <<id>>
+CleApi "0..1" <-- "0..*" Paiement : <<id>>
+Paiement "1" -- "0..1" Collecte : <<id>>
+Paiement "1" <-- "0..*" LivraisonWebhook : <<id>>
+EspaceDeTravail "1" <-- "0..*" NotificationEspace : <<id>>
+CompteClient "1" <-- "0..*" DestinataireNotification : <<id>>
+EspaceDeTravail "1" <-- "0..*" ReglageNotification : <<id>>
+CompteAdministrateur "1" <-- "0..*" HistoriqueDemande : <<id>>
+CompteAdministrateur "0..1" <-- "0..*" DemandeMarchande : assignée à <<id>> <
+CompteAdministrateur "0..1" <-- "0..*" SoumissionExigence : examinée par <<id>> <
+CompteClient "0..1" <-- "0..*" DemandeMiseEnProduction : décidée par <<id>> <
+CompteClient "1" <-- "0..*" DemandeMiseEnProduction : demandée par <<id>> <
+CompteClient "1" <-- "0..*" ApplicationMarchande : créée par <<id>> <
+EspaceDeTravail "1" <-- "0..*" Paiement : /rattaché à <<id>> <
+ApplicationMarchande "1" <-- "0..*" LivraisonWebhook : /concerne <<id>> <
+CompteClient "0..1" <-- "0..*" JournalActiviteClient : <<id>>
+EspaceDeTravail "0..1" <-- "0..*" JournalActiviteClient : <<id>>
+Compte "0..1" <-- "0..*" JournalSecurite : <<id>>
+@enduml

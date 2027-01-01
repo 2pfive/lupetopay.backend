@@ -1,0 +1,70 @@
+@startuml paiements
+title Paiements (payment-service)
+' Vue générée depuis ../diagramme-classe-v2.puml (le modèle de référence)
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+left to right direction
+hide empty members
+
+package "Paiements (payment-service)" {
+  class Paiement {
+    - referenceMarchand : String
+    - montant : Decimal
+    - devise : String
+    - environnement : Environnement
+    - msisdnPayeur : String
+    - prenomPayeur : String [0..1]
+    - nomPayeur : String [0..1]
+    - emailPayeur : String [0..1]
+    - codeOperateur : String [0..1]
+    - description : String [0..1]
+    - metadonnees : Json [0..1]
+    - statut : StatutPaiement = PENDING
+    - codeEchec : String [0..1]
+    - motifEchec : String [0..1]
+    - idTransactionOperateur : String [0..1]
+    - tentativesEnvoi : Integer = 0
+    - dateFin : DateTime [0..1]
+    - dateCreation : DateTime
+    - dateMiseAJour : DateTime
+    + {static} creer(cle : CleApi, donnees : Json) : Paiement
+    + transmettre(source : String) : Paiement
+    + appliquerResultatCollecte(collecte : Collecte, source : String) : Paiement
+    + synchroniser() : Paiement
+  }
+  class HistoriqueStatutPaiement {
+    - ancienStatut : StatutPaiement [0..1]
+    - nouveauStatut : StatutPaiement
+    - source : String
+    - motif : String [0..1]
+    - date : DateTime
+  }
+  Paiement "1" *-- "0..*" HistoriqueStatutPaiement
+  note bottom of Paiement
+    {referenceMarchand unique par application}
+  end note
+}
+
+class ApplicationMarchande <<externe>>
+class CleApi <<externe>>
+class Collecte <<externe>>
+class EspaceDeTravail <<externe>>
+class LivraisonWebhook <<externe>>
+enum Environnement {
+  SANDBOX
+  PRODUCTION
+}
+enum StatutPaiement {
+  PENDING
+  PROCESSING
+  SUCCESSFUL
+  FAILED
+  EXPIRED
+}
+
+ApplicationMarchande "1" <-- "0..*" Paiement : <<id>>
+CleApi "0..1" <-- "0..*" Paiement : <<id>>
+Paiement "1" -- "0..1" Collecte : <<id>>
+Paiement "1" <-- "0..*" LivraisonWebhook : <<id>>
+EspaceDeTravail "1" <-- "0..*" Paiement : /rattaché à <<id>> <
+@enduml

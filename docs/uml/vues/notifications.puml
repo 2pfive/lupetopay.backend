@@ -1,0 +1,87 @@
+@startuml notifications
+title Notifications (notification-service)
+' Vue générée depuis ../diagramme-classe-v2.puml (le modèle de référence)
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+left to right direction
+hide empty members
+
+package "Notifications (notification-service)" {
+  class NotificationSortante {
+    - destinataire : String
+    - nomDestinataire : String [0..1]
+    - canal : CanalNotification
+    - objet : String [0..1]
+    - contenu : String
+    - statut : StatutNotification = PENDING
+    - metadonnees : Json [0..1]
+    - dateProgrammee : DateTime [0..1]
+    - dateEnvoi : DateTime [0..1]
+    - dateCreation : DateTime
+    - dateMiseAJour : DateTime
+    + {static} creer(donnees : Json) : NotificationSortante
+    + envoyer() : void
+    + supprimer() : void
+  }
+  class ModeleNotification {
+    - code : String {unique}
+    - nom : String {unique}
+    - objet : String [0..1]
+    - contenu : String
+    - dateCreation : DateTime
+    - dateMiseAJour : DateTime
+  }
+  class JournalNotification {
+    - statut : StatutNotification
+    - message : String [0..1]
+    - fournisseur : String [0..1]
+    - reponse : Json [0..1]
+    - date : DateTime
+  }
+  class LivraisonWebhook {
+    - typeEvenement : String
+    - url : String
+    - chargeUtile : Json
+    - environnement : String
+    - statut : StatutWebhook = PENDING
+    - tentatives : Integer = 0
+    - prochaineTentative : DateTime
+    - dernierStatutHttp : Integer [0..1]
+    - derniereErreur : String [0..1]
+    - dateLivraison : DateTime [0..1]
+    - dateCreation : DateTime
+    + {static} planifier(paiement : Paiement) : void
+    + signer(secret : String, horodatage : Integer) : String
+    + tenterEnvoi() : void
+  }
+
+  ModeleNotification "0..1" -- "0..*" NotificationSortante
+  NotificationSortante "1" *-- "0..*" JournalNotification
+  note bottom of LivraisonWebhook
+    {une seule livraison par couple (paiement, typeEvenement)}
+  end note
+}
+
+class ApplicationMarchande <<externe>>
+class Paiement <<externe>>
+enum CanalNotification {
+  EMAIL
+  SMS
+  PUSH
+}
+enum StatutNotification {
+  PENDING
+  PROCESSING
+  SENT
+  FAILED
+  CANCELLED
+}
+enum StatutWebhook {
+  PENDING
+  DELIVERED
+  FAILED
+}
+
+Paiement "1" <-- "0..*" LivraisonWebhook : <<id>>
+ApplicationMarchande "1" <-- "0..*" LivraisonWebhook : /concerne <<id>> <
+@enduml
