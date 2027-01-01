@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { PartnerService } from "../services/partner.service";
 import { KycReviewService } from "../services/kyc-review.service";
+import { listKycQueue } from "../services/kyc-queue.service";
 import { notifyKyc } from "../utils/notify";
 import { lookupDirectory } from "../utils/directory";
 import { createApiResponse } from "../utils/apiResponse";
@@ -185,7 +186,7 @@ export class PartnerController {
             if (!req.user?.account_id) throw new AppError("Non authentifié", 401);
             assertAdminPermission(req.user, "kyc:read");
 
-            const result = await PartnerService.listKycDossiers()
+            const result = await listKycQueue(req.query as Record<string, unknown>)
 
             res.status(200).json(createApiResponse({
                 success: true,

@@ -7,6 +7,7 @@ import { handleApiResponseError, logger } from "./lib/helper";
 import { WorkspaceInvitaion } from "./workspace";
 import { SECURITY_ACTIONS, recordClientLoginFailure, recordSecurityEvent } from "./admin-management/security-log";
 import { assertPermission, assertSuperAdmin } from "./admin-management/admin-management.service";
+import { listWorkspaces } from "./admin-management/workspace-list.service";
 
 export class AuthControllers {
 
@@ -849,7 +850,7 @@ export class AuthControllers {
             }
 
             assertPermission(req.user, "workspace:read");
-            const result = await AuthService.getAllWorkspaces();
+            const result = await listWorkspaces(req.query as Record<string, unknown>);
 
             res.status(200).json(
                 createApiResponse(true, result, "Liste des workspaces récupérée avec succès")

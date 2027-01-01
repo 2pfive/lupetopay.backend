@@ -1313,44 +1313,6 @@ export class AuthService {
         }
     }
 
-    static async getAllWorkspaces() {
-        const [workspaces, verified] = await Promise.all([this.queryAllWorkspaces(), this.verifiedWorkspaceIds()])
-        return workspaces.map((workspace) => ({ ...workspace, verified: verified.has(workspace.id) }))
-    }
-
-    private static async queryAllWorkspaces() {
-        return await prisma.workspace.findMany({
-            include: {
-                owner: {
-                    select: {
-                        id: true,
-                        firstname: true,
-                        lastname: true,
-                        telephone: true,
-                        email: true,
-                        status: true,
-                        roles: true
-                    }
-                },
-                members: {
-                    select: {
-                        account: {
-                            select: {
-                                id: true,
-                                firstname: true,
-                                lastname: true,
-                                telephone: true,
-                                email: true,
-                                status: true,
-                                roles: true
-                            }
-                        }
-                    }
-                }
-            }
-        });
-    }
-
     static async removeUserFromWorkspace(workspaceId: string, accountId: string, currentUserId?: string) {
         if (!workspaceId) throw new AppError("workspaceId requis", 400);
         if (!accountId) throw new AppError("accountId requis", 400);

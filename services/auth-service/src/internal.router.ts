@@ -3,6 +3,7 @@ import { AppError, createApiResponse, handleApiResponseError } from "@app/shared
 import { config } from "./config/config";
 import { prisma } from "./lib/prisma.client";
 import { ActionOtpService } from "./security/action-otp";
+import { searchDirectory } from "./admin-management/workspace-list.service";
 
 /** Routes réservées aux autres services (secret partagé). */
 const router = Router();
@@ -58,6 +59,9 @@ router.post("/internal/lookup", internal(async (req) => {
         workspaces: Object.fromEntries(workspaces.map(({ id, ...rest }) => [id, rest])),
     };
 }));
+
+// recherche par nom de compte ou de workspace, pour un service qui ne stocke que les identifiants (dossiers KYC)
+router.post("/internal/search", internal(async (req) => searchDirectory(req.body?.q)));
 
 // destinataires possibles des notifications du tableau de bord (gérées par le notification-service)
 router.get("/internal/workspaces/:id/notification-context", internal(async (req) => {

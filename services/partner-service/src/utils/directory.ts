@@ -21,3 +21,19 @@ export async function lookupDirectory(accountIds: string[], workspaceIds: string
         return empty;
     }
 }
+
+
+/**
+ * Identifiants des comptes et workspaces dont le nom correspond à la recherche (auth-service).
+ * Un échec limite la recherche aux champs du dossier.
+ */
+export async function searchDirectory(q: string): Promise<{ account_ids: string[]; workspace_ids: string[] }> {
+    try {
+        const response = await axios.post(`${config.authServiceUrl}/internal/search`, { q },
+            { timeout: 10_000, headers: { "x-service-secret": config.internalServiceSecret } });
+        return response.data.data;
+    } catch (error: any) {
+        console.error("Recherche dans l'annuaire indisponible :", error.message);
+        return { account_ids: [], workspace_ids: [] };
+    }
+}
