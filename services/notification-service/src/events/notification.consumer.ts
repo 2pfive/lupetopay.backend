@@ -10,6 +10,7 @@ import { NotificationChannel } from "../generated/prisma/client";
 import { logger } from "../config";
 import { EmailService } from "../services/email.service";
 import { NotificationService } from "../services/notification.service";
+import { AdminAccountEmailService, type AdminAccountEmailPayload } from "../services/admin-account-email.service";
 import { TemplateEngineService } from "../services/template-engine.service";
 import { WorkspaceEmailService, type WorkspaceEmailPayload } from "../workspace-notifications/workspace-email.service";
 import { handlePaymentEvent, PaymentEventPayload } from "../webhooks/payment-events";
@@ -136,6 +137,7 @@ export class NotificationConsumer {
     private readonly notificationService = new NotificationService();
     private readonly templateEngine = new TemplateEngineService();
     private readonly workspaceEmail = new WorkspaceEmailService();
+    private readonly adminAccountEmail = new AdminAccountEmailService();
 
     /**
      * Une seule souscription à la file : deux abonnés d'une même file se partageraient les messages.
@@ -232,6 +234,11 @@ export class NotificationConsumer {
 
         if (payload?.template === "workspace-notification") {
             await this.workspaceEmail.send(payload as unknown as WorkspaceEmailPayload);
+            return;
+        }
+
+        if (payload?.template === "admin-account") {
+            await this.adminAccountEmail.send(payload as unknown as AdminAccountEmailPayload);
             return;
         }
 

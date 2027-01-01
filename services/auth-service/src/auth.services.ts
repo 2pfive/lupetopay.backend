@@ -804,7 +804,7 @@ export class AuthService {
 
         const { password_hash, ...safeAdmin } = updated;
 
-        return safeAdmin;
+        return { before: admin.status, admin: safeAdmin };
     }
 
     static async updateClientStatus(account_id: string, status: account_status) {

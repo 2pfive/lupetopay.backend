@@ -1,6 +1,7 @@
 import { AppError, type AuthUser } from "@app/shared";
 import { prisma } from "../lib/prisma.client";
 import { AuthService } from "../auth.services";
+import { emailAdminStatusChanged, emailAdminCreated } from "./admin-emails";
 import type { CreateUserDTO } from "../types";
 import type { Prisma } from "../generated/prisma/client";
 
@@ -70,7 +71,8 @@ export class AdminManagementService {
             role: role.name as CreateUserDTO["role"],
         });
         const admin = await prisma.adminAccount.findUniqueOrThrow({ where: { id: created.id }, select: adminSelect });
-        return { admin: toAdminView(admin), temporary_password: created.temporaryPassword ?? null };
+        const email_sent = await emailAdminCreated(admin, role.name, !!created.temporaryPassword, actor?.account_id);
+        return { admin: toAdminView(admin), temporary_password: created.temporaryPassword ?? null, email_sent };
     }
 
     static async updateStatus(actor: AuthUser | undefined, adminId: string, status: string) {
@@ -93,6 +95,7 @@ export class AdminManagementService {
                 data: { revoked_at: new Date() },
             });
         }
+        await emailAdminStatusChanged(updated, target.status, updated.status);
         return { before: target.status, admin: toAdminView(updated) };
     }
 

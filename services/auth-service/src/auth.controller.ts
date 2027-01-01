@@ -7,6 +7,7 @@ import { handleApiResponseError, logger } from "./lib/helper";
 import { WorkspaceInvitaion } from "./workspace";
 import { SECURITY_ACTIONS, recordClientLoginFailure, recordSecurityEvent } from "./admin-management/security-log";
 import { assertPermission, assertSuperAdmin } from "./admin-management/admin-management.service";
+import { emailAdminStatusChanged, emailAdminCreated } from "./admin-management/admin-emails";
 import { listWorkspaces } from "./admin-management/workspace-list.service";
 
 export class AuthControllers {
@@ -46,6 +47,7 @@ export class AuthControllers {
 
             // call service
             const result = await AuthService.createAdmin(adminDto);
+            await emailAdminCreated(result, result.role?.name, !!result.temporaryPassword, req.user?.account_id);
 
             return res.status(201).json(
                 createApiResponse(
@@ -371,7 +373,8 @@ export class AuthControllers {
             assertPermission(req.user, "admin:update");
             const { account_id, status } = req.body;
 
-            const result = await AuthService.updateAdminStatus(account_id, status);
+            const { before, admin: result } = await AuthService.updateAdminStatus(account_id, status);
+            await emailAdminStatusChanged(result, before, result.status);
 
             return res.status(200).json(
                 createApiResponse(
