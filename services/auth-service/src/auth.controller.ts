@@ -61,7 +61,7 @@ export class AuthControllers {
                     null,
                     error.message,
                     undefined,
-                    error.name
+                    error.errorCode
                 )
             )
 
@@ -129,7 +129,7 @@ export class AuthControllers {
                         null,
                         error.message,
                         undefined,
-                        error.name
+                        error.errorCode
                     )
                 );
             }
@@ -236,7 +236,7 @@ export class AuthControllers {
                         null,
                         error.message,
                         undefined,
-                        error.name
+                        error.errorCode
                     )
                 );
             }
@@ -314,7 +314,7 @@ export class AuthControllers {
                         null,
                         error.message,
                         undefined,
-                        error.name
+                        error.errorCode
                     )
                 );
             }
@@ -389,7 +389,7 @@ export class AuthControllers {
                         null,
                         error.message,
                         undefined,
-                        error.name
+                        error.errorCode
                     )
                 );
             }
@@ -429,7 +429,7 @@ export class AuthControllers {
                         null,
                         error.message,
                         undefined,
-                        error.name
+                        error.errorCode
                     )
                 );
             }
@@ -502,7 +502,7 @@ export class AuthControllers {
                         null,
                         error.message,
                         undefined,
-                        error.name
+                        error.errorCode
                     )
                 );
             }
@@ -591,7 +591,7 @@ export class AuthControllers {
                         null,
                         error.message,
                         undefined,
-                        error.name
+                        error.errorCode
                     )
                 );
             }

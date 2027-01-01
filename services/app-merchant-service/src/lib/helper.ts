@@ -85,7 +85,7 @@ export const handleApiResponseError = (error: any, res: Response) => {
     logger.error(error)
     if (error instanceof AppError) {
         return res.status(error.statusCode).json(
-            createApiResponse(false, null, error.message, undefined, error.name)
+            createApiResponse(false, null, error.message, undefined, error.errorCode)
         );
     }
     return res.status(500).json(createApiResponse(false, null, "Internal server error"));

@@ -69,7 +69,7 @@ export const handleApiResponseError = (error: any, res: Response) => {
                 null,
                 error.message,
                 undefined,
-                error.name
+                error.errorCode
             )
         );
     }
