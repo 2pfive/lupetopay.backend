@@ -29,7 +29,7 @@ export class ProductionRequestService {
 
     static async create(applicationId: string, actor: AuditContext) {
         // inutile de solliciter le propriétaire si la bascule est impossible
-        const application = await MerchantApplicationService.assertCanSwitchToProduction(applicationId);
+        const { application } = await MerchantApplicationService.assertCanSwitchToProduction(applicationId);
 
         const pending = await prisma.productionRequest.findFirst({
             where: { application_id: applicationId, status: "PENDING" },

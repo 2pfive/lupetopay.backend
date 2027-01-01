@@ -1,3 +1,4 @@
+import { defaultLimits, grantedLimits, parseLimits, sameLimits } from "../utils/merchant-limits.util";
 import { prisma } from "../lib/prisma.client";
 import { AppError } from "@app/shared";
 import { CreateProfilMerchantDTO } from "../dto/create-profil-merchant.dto";
@@ -288,7 +289,7 @@ export class PartnerService {
                     id: dto.demande_id
                 },
                 include: {
-                    kyc: true
+                    kyc: { include: { policy: true } }
                 }
             });
 
@@ -312,12 +313,18 @@ export class PartnerService {
 
             const previousStatus = request.status;
 
+            // la validation accorde des droits chiffrés, figés sur la demande
+            const limits = dto.status === DemandeStatut.VALIDEE
+                ? parseLimits(dto.limits, defaultLimits(request.kyc.type, request.kyc.policy))
+                : null;
+
             const updatedRequest = await tx.demandeMarchande.update({
                 where: {
                     id: dto.demande_id
                 },
                 data: {
                     status: dto.status,
+                    ...(limits ?? {})
                 }
             });
 
@@ -327,6 +334,7 @@ export class PartnerService {
                 data: {
                     demande_id: request.id,
                     admin_id: dto.admin_id,
+                    ...(limits ? { details: { after: { ...limits } } } : {}),
                     action:
                         dto.status === DemandeStatut.REJETEE ? "REQUEST_REJECTED" : "KYC_COMPLETED",
                     previous_status: previousStatus,
@@ -349,6 +357,71 @@ export class PartnerService {
             }
 
             return updatedRequest;
+        });
+    }
+
+    /**
+     * Ajuste les limites d'un marchand déjà validé. Une baisse ne coupe rien : elle bloque
+     * seulement les prochains ajouts (contrôlés par app-merchant-service).
+     */
+    static async updateDemandeLimits(dto: { demande_id: string; admin_id: string; limits: unknown; comment: unknown }) {
+        const comment = typeof dto.comment === "string" ? dto.comment.trim().slice(0, 500) : "";
+        if (comment.length < 3) throw new AppError("Indiquez le motif de la modification (3 caractères minimum)", 400);
+        if (!dto.limits) throw new AppError("Limites requises", 400);
+
+        return prisma.$transaction(async (tx) => {
+            const demande = await tx.demandeMarchande.findUnique({
+                where: { id: dto.demande_id },
+                include: { kyc: { include: { policy: true } } }
+            });
+            if (!demande) throw new AppError("Demande introuvable.", 404);
+            if (demande.status !== DemandeStatut.VALIDEE) {
+                throw new AppError("Les limites se modifient une fois la demande validée.", 409);
+            }
+
+            const before = grantedLimits(demande, defaultLimits(demande.kyc.type, demande.kyc.policy));
+            const after = parseLimits(dto.limits, before);
+            if (sameLimits(before, after)) throw new AppError("Aucune limite n'a changé.", 400);
+
+            const updated = await tx.demandeMarchande.update({ where: { id: demande.id }, data: after });
+            await tx.demandeMarchandeHistory.create({
+                data: {
+                    demande_id: demande.id,
+                    admin_id: dto.admin_id,
+                    action: "LIMITS_UPDATED",
+                    previous_status: demande.status,
+                    new_status: demande.status,
+                    comment,
+                    details: { before: { ...before }, after: { ...after } }
+                }
+            });
+            return updated;
+        });
+    }
+
+    /** Autres dossiers du même propriétaire : chacun a ses propres limites, l'administrateur doit en voir le cumul. */
+    static async listSiblingDossiers(accountId: string, merchantId: string) {
+        const merchants = await prisma.profilMerchant.findMany({
+            where: { client_api_id: accountId, id: { not: merchantId } },
+            orderBy: { created_at: "asc" },
+            include: {
+                kyc_profile: {
+                    include: { policy: true, demandeMarchandes: { orderBy: { created_at: "desc" }, take: 1 } }
+                }
+            }
+        });
+        return merchants.map((merchant) => {
+            const kyc = merchant.kyc_profile;
+            const demande = kyc?.demandeMarchandes[0];
+            return {
+                merchant_id: merchant.id,
+                workspace_id: merchant.workspace_id,
+                raison_sociale: merchant.raison_sociale,
+                demande_status: demande?.status ?? null,
+                limits: kyc && demande?.status === DemandeStatut.VALIDEE
+                    ? grantedLimits(demande, defaultLimits(kyc.type, kyc.policy))
+                    : null,
+            };
         });
     }
 
@@ -786,7 +859,8 @@ export class PartnerService {
                 merchant_id: merchant.id
             },
             include: {
-                demandeMarchandes: true
+                policy: true,
+                demandeMarchandes: { orderBy: { created_at: "desc" }, take: 1 }
             }
         });
 
@@ -805,7 +879,8 @@ export class PartnerService {
         return {
             eligible,
             kyc_status: kyc.status,
-            demande_status: demande.status
+            demande_status: demande.status,
+            limits: eligible ? grantedLimits(demande, defaultLimits(kyc.type, kyc.policy)) : null
         };
     }
 }

@@ -1,5 +1,6 @@
 import { AppError } from "@app/shared";
 import { prisma } from "../lib/prisma.client";
+import { DEFAULT_LIMITS, parseLimits, pickLimits, type MerchantLimits } from "../utils/merchant-limits.util";
 import { DocumentType, ProfileType, RequirementType } from "../generated/prisma/enums";
 
 const PROFILE_TYPES = Object.values(ProfileType) as string[];
@@ -36,7 +37,9 @@ export class KycPolicyService {
         if (!PROFILE_TYPES.includes(type)) throw new AppError("Type de profil invalide (INDIVIDUAL ou COMPANY)", 400);
         const name = this.text(input.name, "Nom", 3, 80);
         return prisma.kycPolicy.create({
-            data: { type: type as ProfileType, name, description: this.optionalText(input.description, 300), is_active: false },
+            data: { type: type as ProfileType, name, description: this.optionalText(input.description, 300), is_active: false,
+                ...parseLimits(input.limits, DEFAULT_LIMITS[type as ProfileType]),
+            },
         });
     }
 
@@ -45,7 +48,8 @@ export class KycPolicyService {
         const policy = await prisma.kycPolicy.findUnique({ where: { id }, include: { _count: { select: { requirements: true } } } });
         if (!policy) throw new AppError("Profil KYC introuvable", 404);
 
-        const data: { name?: string; description?: string | null; is_active?: boolean } = {};
+        const data: { name?: string; description?: string | null; is_active?: boolean } & Partial<MerchantLimits> = {};
+        if (input.limits !== undefined) Object.assign(data, parseLimits(input.limits, pickLimits(policy)));
         if (input.name !== undefined) data.name = this.text(input.name, "Nom", 3, 80);
         if (input.description !== undefined) data.description = this.optionalText(input.description, 300);
         if (input.is_active !== undefined) {

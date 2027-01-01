@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { MerchantApplicationControllers } from "./app.controller";
-import { guardApplication, requireListScope, requireWorkspaceMember } from "./middlewares/workspace-member";
+import { guardApplication, requireLimitsReader, requireListScope, requireWorkspaceMember } from "./middlewares/workspace-member";
 
 const router = Router();
 const controller = new MerchantApplicationControllers();
@@ -18,6 +18,9 @@ router.get("/workspaces/:workspace_id/webhook-deliveries", requireWorkspaceMembe
 // Demandes de mise en production (validation réservée au propriétaire, vérifiée par le service)
 router.get("/workspaces/:workspace_id/production-requests", requireWorkspaceMember, controller.listProductionRequests.bind(controller));
 router.post("/production-requests/:requestId/:decision(approve|reject)", controller.decideProductionRequest.bind(controller));
+
+// Limites accordées au workspace (applications en production, whitelist) et places occupées
+router.get("/workspaces/:workspace_id/limits", requireLimitsReader, controller.getWorkspaceLimits.bind(controller));
 
 // CRUD
 router.post("/create", controller.createApplication.bind(controller));

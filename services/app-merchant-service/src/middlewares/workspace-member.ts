@@ -1,6 +1,6 @@
 import axios from "axios";
 import type { NextFunction, Request, Response } from "express";
-import { AppError } from "@app/shared";
+import { AppError, adminFromHeader, assertAdminPermission } from "@app/shared";
 import { config } from "../config/config";
 import { prisma } from "../lib/prisma.client";
 
@@ -63,6 +63,18 @@ export async function assertWorkspaceMember(req: Request, workspaceId: string) {
 export async function requireWorkspaceMember(req: Request, _res: Response, next: NextFunction) {
     try {
         await assertWorkspaceMember(req, String(req.params.workspace_id ?? ""));
+        next();
+    } catch (error) {
+        next(error);
+    }
+}
+
+/** Limites d'un workspace : ses membres, ou un administrateur qui peut lire les dossiers KYC. */
+export async function requireLimitsReader(req: Request, res: Response, next: NextFunction) {
+    try {
+        if (callerOf(req)?.account_type !== "admin") return requireWorkspaceMember(req, res, next);
+        assertAdminPermission(adminFromHeader(req.headers["x-user-data"]), "kyc:read");
+        if (!/^[0-9a-f-]{36}$/i.test(String(req.params.workspace_id))) throw new AppError("workspace_id invalide", 400);
         next();
     } catch (error) {
         next(error);

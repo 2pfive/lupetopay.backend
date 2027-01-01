@@ -10,6 +10,7 @@ const router = Router();
 router.post('/',controller.createPartner) // créer une demande marchande 
 router.post('/admin/review/:demande_id',controller.reviewMerchantRequest) //
 router.post('/admin/finalize/:demande_id',controller.finalizeMerchantRequest) // décider du statut final d'une demande marchande, active la mise en production
+router.patch('/admin/demandes/:demande_id/limits',controller.updateDemandeLimits) // ajuster les limites d'un marchand validé
 router.post('/admin/kyc/:kyc_id/requirements/:requirement_id/review',controller.reviewRequirementSubmission) // review d'un requirement kyc
 router.post('/admin/kyc/:kyc_id/close',controller.closeKycProfile) // cloturer un profil KYC || rejected
 router.get('/admin/kyc',controller.listKycDossiers) // file de revue des dossiers KYC (console d'administration)

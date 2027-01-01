@@ -192,6 +192,15 @@ export class MerchantApplicationControllers {
         }
     }
 
+    async getWorkspaceLimits(req: Request, res: Response) {
+        try {
+            const result = await MerchantApplicationService.getWorkspaceLimits(String(req.params.workspace_id));
+            res.status(200).json(createApiResponse(true, result, "Limites du workspace"));
+        } catch (error: any) {
+            handleApiResponseError(error, res);
+        }
+    }
+
     async listProductionRequests(req: Request, res: Response) {
         try {
             const result = await ProductionRequestService.listPending(String(req.params.workspace_id));

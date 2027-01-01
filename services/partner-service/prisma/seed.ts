@@ -1,6 +1,7 @@
 import { prisma } from "../src/lib/prisma.client";
 import { ProfileType, DocumentType, RequirementType } from "../src/generated/prisma/enums";
 import { Prisma } from "../src/generated/prisma/client";
+import { DEFAULT_LIMITS } from "../src/utils/merchant-limits.util";
 
 /**
  * Seed des politiques KYC — IDEMPOTENT.
@@ -178,7 +179,8 @@ async function upsertPolicy(seed: PolicySeed) {
 
     return existing
         ? prisma.kycPolicy.update({ where: { id: existing.id }, data })
-        : prisma.kycPolicy.create({ data });
+        // les limites ne sont posées qu'à la création : elles se règlent ensuite dans la console
+        : prisma.kycPolicy.create({ data: { ...data, ...DEFAULT_LIMITS[seed.type] } });
 }
 
 async function upsertRequirement(policyId: string, seed: RequirementSeed) {

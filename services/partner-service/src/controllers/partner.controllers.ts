@@ -25,6 +25,13 @@ function scopeOf(req: Request): string | undefined {
     return typeof req.query.workspace_id === "string" ? req.query.workspace_id : undefined;
 }
 
+const plural = (count: number, one: string, many: string) => `${count} ${count > 1 ? many : one}`;
+
+/** Limites accordées, en clair, pour les notifications au marchand. */
+function describeLimits(demande: { max_production_apps: number | null; max_whitelist_ips: number | null }) {
+    return `${plural(demande.max_production_apps ?? 0, "application", "applications")}, avec ${plural(demande.max_whitelist_ips ?? 0, "entrée", "entrées")} de whitelist au maximum par application`;
+}
+
 export class PartnerController {
 
     async createPartner(req: Request, res: Response) {
@@ -93,11 +100,11 @@ export class PartnerController {
 
             assertAdminPermission(req.user, "kyc:review");
 
-            const { status, comment } = req.body
+            const { status, comment, limits } = req.body
             const { demande_id } = req.params
 
             const result = await PartnerService.finalizeMerchantRequest({
-                status, demande_id: demande_id as string, comment, admin_id: req.user.account_id
+                status, demande_id: demande_id as string, comment, limits, admin_id: req.user.account_id
             })
 
             const approved = result.status === "VALIDEE";
@@ -105,7 +112,7 @@ export class PartnerController {
                 result.kyc_id,
                 approved ? "Demande marchande validée" : "Demande marchande rejetée",
                 approved
-                    ? "Votre demande marchande est validée : vos applications peuvent passer en production."
+                    ? `Votre demande marchande est validée. Vous pouvez avoir en production : ${describeLimits(result)}.`
                     : `Votre demande marchande a été rejetée.${comment ? ` Motif : ${comment}` : ""}`,
             );
 
@@ -114,6 +121,30 @@ export class PartnerController {
                 data: result,
                 message: "décision finale enregistrée avec succès"
             }))
+        } catch (error: any) {
+            handleApiResponseError(error, res)
+        }
+    }
+
+    async updateDemandeLimits(req: Request, res: Response) {
+        try {
+            if (!req.user?.account_id) throw new AppError("Non authentifié", 401)
+            assertAdminPermission(req.user, "kyc:review");
+
+            const result = await PartnerService.updateDemandeLimits({
+                demande_id: String(req.params.demande_id),
+                admin_id: req.user.account_id,
+                limits: req.body?.limits,
+                comment: req.body?.comment,
+            })
+
+            void notifyKyc(
+                result.kyc_id,
+                "Vos limites de production ont changé",
+                `Vous pouvez désormais avoir en production : ${describeLimits(result)}. Motif : ${String(req.body.comment).trim()}`,
+            );
+
+            res.status(200).json(createApiResponse({ success: true, data: result, message: "limites mises à jour" }))
         } catch (error: any) {
             handleApiResponseError(error, res)
         }
@@ -133,6 +164,7 @@ export class PartnerController {
                     ...onboarding,
                     owner: directory.accounts[onboarding.account_id] ?? null,
                     workspace: onboarding.workspace_id ? directory.workspaces[onboarding.workspace_id] ?? null : null,
+                    other_dossiers: await PartnerService.listSiblingDossiers(onboarding.account_id, onboarding.merchant_id),
                 }
             }
             res.status(200).json(createApiResponse({

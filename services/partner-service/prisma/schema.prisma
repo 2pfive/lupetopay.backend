@@ -125,6 +125,11 @@ model DemandeMarchande {
   kyc KYCProfile @relation(fields: [kyc_id], references: [id])
 
   histories DemandeMarchandeHistory[]
+
+  /// Limites accordées à la validation, ajustables ensuite par un administrateur. Null avant la validation.
+  max_production_apps Int?
+  max_whitelist_ips   Int?
+  min_cidr_prefix     Int?
 }
 
 /**
@@ -146,6 +151,12 @@ model KycPolicy {
 
   /// Profil fourni avec la plateforme : non supprimable.
   is_system Boolean @default(false)
+
+  /// Limites proposées à la validation d'une demande. Les modifier ne change rien aux demandes déjà validées.
+  max_production_apps Int @default(1)
+  max_whitelist_ips   Int @default(3)
+  /// Plus grande plage d'IP autorisée, en préfixe IPv4 (32 = adresses uniques seulement)
+  min_cidr_prefix     Int @default(32)
 }
 
 // Instance statique des documents requis du KYC
@@ -221,6 +232,9 @@ model DemandeMarchandeHistory {
 
   comment String?
 
+  /// Limites accordées : { before?, after }
+  details Json?
+
   admin_id String
 
   created_at DateTime @default(now())
@@ -289,6 +303,7 @@ enum DemandeAction {
   COMMENT_ADDED
   KYC_REQUESTED
   KYC_COMPLETED
+  LIMITS_UPDATED
 }
 
 enum RequirementSubmissionStatus {

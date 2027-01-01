@@ -5,6 +5,10 @@ import { validateCreateMerchantApp, validateUpdateMerchantApp, isValidUrl } from
 import { prisma } from "./lib/prisma.client";
 import { config } from "./config/config";
 import { AuditLogService } from "./audit-log.service";
+import {
+    assertProductionSlot, assertRangesAllowed, assertWhitelistCount, countProductionApps,
+    fetchEligibility, lockWorkspace, requireLimits, type MerchantLimits
+} from "./merchant-limits";
 import { environment_type, status_app } from "./generated/prisma/enums";
 import { Prisma } from "./generated/prisma/client";
 import {
@@ -19,6 +23,7 @@ import {
 } from "./types";
 
 const MAX_REDIRECT_URLS = 5;
+/** Plafond technique, en sandbox ; en production, la limite est celle accordée au marchand. */
 const MAX_WHITELIST_ENTRIES = 50;
 
 export class MerchantApplicationService {
@@ -361,8 +366,10 @@ export class MerchantApplicationService {
     // ENVIRONNEMENT
     // =====================================================
 
-    private static async switchEnvironment(id: string, environment: environment_type, action: string, existing: { environment: environment_type | null }, actor: AuditContext) {
+    private static async switchEnvironment(id: string, environment: environment_type, action: string, existing: { environment: environment_type | null }, actor: AuditContext, guard?: (tx: Prisma.TransactionClient) => Promise<void>) {
         return prisma.$transaction(async (tx) => {
+            await guard?.(tx);
+
             const updated = await tx.merchantApplications.update({
                 where: { id },
                 data: { environment }
@@ -399,11 +406,32 @@ export class MerchantApplicationService {
     // propriétaire de l'application (pas sur un client isolé). Ce service exécute
     // le changement une fois cette éligibilité confirmée et la config technique complète.
     static async switchToProduction(id: string, actor: AuditContext) {
-        const existing = await this.assertCanSwitchToProduction(id);
-        return this.switchEnvironment(id, environment_type.PRODUCTION, "APPLICATION_ENVIRONMENT_SWITCHED_PRODUCTION", existing, actor);
+        const { application, limits } = await this.assertCanSwitchToProduction(id);
+
+        // contrôles refaits sous verrou : deux bascules simultanées ne peuvent pas prendre la même place
+        return this.switchEnvironment(id, environment_type.PRODUCTION, "APPLICATION_ENVIRONMENT_SWITCHED_PRODUCTION", application, actor, async (tx) => {
+            await lockWorkspace(tx, application.workspace_id);
+            const current = await tx.merchantApplications.findUnique({ where: { id }, include: { white_list: true } });
+            if (!current || current.environment === environment_type.PRODUCTION || current.status !== status_app.VALIDE) {
+                throw new AppError("L'application a changé entre-temps, rechargez la page", 409);
+            }
+            this.assertWithinLimits(current.white_list, await countProductionApps(tx, application.workspace_id), limits);
+        });
     }
 
-    /** Conditions du passage en production ; renvoie l'application si elles sont réunies. */
+    private static assertWithinLimits(whitelist: { ip_address: string }[], productionApps: number, limits: MerchantLimits) {
+        assertProductionSlot(productionApps, limits);
+        assertWhitelistCount(whitelist.length, limits);
+        assertRangesAllowed(whitelist.map((entry) => entry.ip_address), limits);
+    }
+
+    /** Limites du workspace et places occupées ; `limits` est null tant que la production ne lui est pas ouverte. */
+    static async getWorkspaceLimits(workspaceId: string) {
+        const [eligibility, used] = await Promise.all([fetchEligibility(workspaceId), countProductionApps(prisma, workspaceId)]);
+        return { production_apps_used: used, limits: eligibility?.limits ?? null };
+    }
+
+    /** Conditions du passage en production ; renvoie l'application et les limites du workspace si elles sont réunies. */
     static async assertCanSwitchToProduction(id: string) {
         const existing = await this.getApplicationById(id);
 
@@ -419,23 +447,10 @@ export class MerchantApplicationService {
             throw new AppError(`Configuration incomplète pour la production: ${configuration.errors.join(", ")}`, 409);
         }
 
-        let eligibility;
-        try {
-            eligibility = await axios.get(
-                `${config.partner_service_url}/workspace/${existing.workspace_id}/verify/status`
-            );
-        } catch (error: any) {
-            if (error.response?.status === 404) {
-                throw new AppError("Aucun dossier KYC pour ce workspace : impossible de passer en production.", 409);
-            }
-            throw new AppError("Impossible de vérifier l'éligibilité du workspace auprès du Partner Service.", 503);
-        }
+        const limits = await requireLimits(existing.workspace_id);
+        this.assertWithinLimits(existing.white_list, await countProductionApps(prisma, existing.workspace_id), limits);
 
-        if (!eligibility.data?.data?.eligible) {
-            throw new AppError("Le workspace n'est pas encore éligible pour la production (KYC ou demande marchande non validés).", 409);
-        }
-
-        return existing;
+        return { application: existing, limits };
     }
 
     private static evaluateConfiguration(app: {
@@ -647,12 +662,9 @@ export class MerchantApplicationService {
         const ip_address = this.validateWhitelistEntry(dto.ip_address);
         const label = this.validateWhitelistLabel(dto.label);
 
-        await this.getApplicationById(id);
-
-        const count = await prisma.applicationIpWhitelists.count({ where: { app_id: id } });
-        if (count >= MAX_WHITELIST_ENTRIES) {
-            throw new AppError(`Limite de ${MAX_WHITELIST_ENTRIES} adresses atteinte : utilisez une plage CIDR`, 400);
-        }
+        const application = await this.getApplicationById(id);
+        const limits = await this.whitelistLimits(application);
+        if (limits) assertRangesAllowed([ip_address], limits);
 
         const duplicate = await prisma.applicationIpWhitelists.findFirst({
             where: { app_id: id, ip_address }
@@ -660,6 +672,13 @@ export class MerchantApplicationService {
         if (duplicate) throw new AppError("Cette IP est déjà dans la whitelist", 409);
 
         return prisma.$transaction(async (tx) => {
+            await this.lockWhitelist(tx, application);
+            const count = await tx.applicationIpWhitelists.count({ where: { app_id: id } });
+            if (limits) assertWhitelistCount(count + 1, limits);
+            else if (count >= MAX_WHITELIST_ENTRIES) {
+                throw new AppError(`Limite de ${MAX_WHITELIST_ENTRIES} adresses atteinte : utilisez une plage CIDR`, 400);
+            }
+
             const created = await tx.applicationIpWhitelists.create({
                 data: { app_id: id, ip_address, label }
             });
@@ -704,7 +723,11 @@ export class MerchantApplicationService {
         const ip_address = dto.ip_address === undefined ? undefined : this.validateWhitelistEntry(dto.ip_address);
         const label = dto.label === undefined ? undefined : this.validateWhitelistLabel(dto.label);
 
+        const application = await this.getApplicationById(id);
         if (ip_address && ip_address !== existing.ip_address) {
+            const limits = await this.whitelistLimits(application);
+            if (limits) assertRangesAllowed([ip_address], limits);
+
             const duplicate = await prisma.applicationIpWhitelists.findFirst({
                 where: { app_id: id, ip_address, NOT: { id: whitelistId } }
             });
@@ -712,6 +735,7 @@ export class MerchantApplicationService {
         }
 
         return prisma.$transaction(async (tx) => {
+            await this.lockWhitelist(tx, application);
             const updated = await tx.applicationIpWhitelists.update({
                 where: { id: whitelistId },
                 data: { ip_address, label }
@@ -739,6 +763,23 @@ export class MerchantApplicationService {
             where: { app_id: id },
             orderBy: { created_at: "desc" }
         });
+    }
+
+    /** Limites applicables à la whitelist : en production seulement, null en sandbox. */
+    private static async whitelistLimits(app: { environment: environment_type | null; workspace_id: string }) {
+        return app.environment === environment_type.PRODUCTION ? requireLimits(app.workspace_id) : null;
+    }
+
+    /** Verrou partagé avec la bascule : l'application ne peut pas passer en production pendant qu'on modifie sa whitelist. */
+    private static async lockWhitelist(
+        tx: Prisma.TransactionClient,
+        app: { id: string; environment: environment_type | null; workspace_id: string }
+    ) {
+        await lockWorkspace(tx, app.workspace_id);
+        const current = await tx.merchantApplications.findUnique({ where: { id: app.id }, select: { environment: true } });
+        if (current?.environment !== app.environment) {
+            throw new AppError("L'application a changé d'environnement entre-temps, réessayez", 409);
+        }
     }
 
     private static validateWhitelistEntry(raw: unknown): string {
